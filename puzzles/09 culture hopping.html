@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Culture Hopping - Offline Puzzle</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --header-bg: #00586F;
+      --sub-header-bg: #004557;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-green: #7bc11b;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --important-green: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.5rem 0.95rem;
+      background: #ffffff;
+      color: #00586F;
+      border: 1px solid #8fb3c2;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: #edf5f8;
+    }
+
+    /* Section 1: Instructions */
+    .instructions-card {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .title-bar {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .title-bar h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .difficulty-badge {
+      background-color: var(--badge-green);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: lowercase;
+    }
+
+    .description-header {
+      background-color: var(--sub-header-bg);
+      padding: 0.5rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-desc-btn {
+      background: none;
+      border: none;
+      color: #e0f2fe;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .instructions-body {
+      background-color: var(--header-bg);
+      padding: 1.5rem;
+    }
+
+    .instructions-body.collapsed p.desc-text {
+      display: none;
+    }
+
+    /* Section 2: Table */
+    .table-card {
+      background-color: var(--surface-teal-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+    }
+
+    th, td {
+      border: 2px solid #1f2937;
+      padding: 0.65rem 0.85rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #a4c4d1;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #111827;
+      text-align: center;
+    }
+
+    td {
+      background-color: #edf5f8;
+      font-size: 0.96rem;
+    }
+
+    .col-date {
+      width: 18%;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .col-festival {
+      width: 30%;
+      text-align: center;
+    }
+
+    .col-country {
+      width: 52%;
+    }
+
+    .letter-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.22rem;
+    }
+
+    .word-gap {
+      width: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .letter-box {
+      width: 1.45rem;
+      height: 2.1rem;
+      border: none;
+      border-bottom: 2px solid #1f2937;
+      background-color: transparent;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #111827;
+    }
+
+    .letter-box:focus {
+      outline: 2px solid var(--header-bg);
+      outline-offset: -1px;
+      background-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .letter-box.solved {
+      background-color: var(--correct-bg);
+      border-bottom-color: var(--correct-border);
+      color: #15803d;
+    }
+
+    .letter-box.wrong {
+      background-color: var(--wrong-bg);
+      border-bottom-color: var(--wrong-border);
+      color: var(--wrong-border);
+    }
+
+    /* Green highlight for all important slots [1]-[13] with number in the background */
+    .marked-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.95rem;
+      height: 2.25rem;
+      border-bottom: 2px solid #1f2937;
+      border-radius: 3px 3px 0 0;
+      background-color: var(--important-green);
+      overflow: hidden;
+    }
+
+    .marked-slot.solved {
+      border-bottom-color: var(--correct-border);
+      box-shadow: inset 0 0 0 2px var(--correct-bg);
+    }
+
+    .marked-slot.wrong {
+      border-bottom-color: var(--wrong-border);
+      box-shadow: inset 0 0 0 2px var(--wrong-bg);
+    }
+
+    .slot-bg-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0 2px 1px 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.65rem;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(20, 83, 45, 0.78);
+      pointer-events: none;
+      user-select: none;
+      z-index: 4;
+    }
+
+    .marked-letter-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent !important;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #111827;
+    }
+
+    .marked-letter-input:focus {
+      outline: 2px solid var(--header-bg);
+      outline-offset: -2px;
+    }
+
+    .marked-letter-input.solved {
+      color: #15803d;
+    }
+
+    .marked-letter-input.wrong {
+      color: var(--wrong-border);
+    }
+
+    .table-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .table-feedback {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #004557;
+    }
+
+    .btn-check-table {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-check-table:hover {
+      opacity: 0.9;
+    }
+
+    /* Section 3: Final Answers & Scoring */
+    .answers-card {
+      background-color: var(--surface-teal-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .answer-subsection {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid #94b8c7;
+    }
+
+    .answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.25rem;
+    }
+
+    .answer-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .question-score-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: #d3e5ed;
+      border: 1px solid #8fb3c2;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .question-score-box.earned {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #15803d;
+    }
+
+    .question-score-box.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-border);
+    }
+
+    .btn-check-q {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-check-q:hover {
+      opacity: 0.9;
+    }
+
+    .answers-help {
+      font-size: 0.9rem;
+      color: #374151;
+      margin-bottom: 0.55rem;
+    }
+
+    .answer-input-single {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      background-color: #edf5f8;
+      color: var(--text-main);
+    }
+
+    .answer-input-single:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--header-bg);
+      box-shadow: 0 0 0 3px rgba(0, 88, 111, 0.18);
+    }
+
+    .answer-status-line {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 1.15em;
+    }
+
+    .answer-status-line.correct {
+      color: #15803d;
+    }
+
+    .answer-status-line.incorrect {
+      color: var(--wrong-border);
+    }
+
+    .total-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background-color: #a4c4d1;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .total-score-value {
+      font-size: 1.1rem;
+      color: var(--header-bg);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .answers-card .btn-clear,
+    .answers-card .btn-grade-all {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .answers-card button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-grade-all {
+      background-color: var(--header-bg);
+      color: #ffffff;
+    }
+
+    .btn-clear {
+      background-color: #edf5f8;
+      color: #1f2937;
+      border: 1px solid #7c9fae;
+    }
+
+    .btn-clear:disabled {
+      background-color: #cbd5e1;
+      color: #64748b;
+      border-color: #94a3b8;
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: #15803d;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .save-status.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <!-- SECTION 1: INSTRUCTIONS -->
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Culture Hopping</h1>
+          <span class="difficulty-badge">easy</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">
+            A year-long itinerary has been planned for you in 2024, taking in lots of different cultural festivals around the world month by month. You are really excited about your trip, but the travel agent has only put the month and festival on your travel document, so you have no idea where you are going! Work out from the month and festival where your year-long round the world trip will take you, country by country. Note that the country you're looking for is where the festival is said to originate from.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ITINERARY TABLE -->
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">Itinerary &amp; Countries</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-date">Date</th>
+                <th class="col-festival">Festival</th>
+                <th class="col-country">Country</th>
+              </tr>
+            </thead>
+            <tbody id="itinerary-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <span id="table-feedback" class="table-feedback"></span>
+          <button type="button" class="btn-check-table" id="check-table-btn">Check Countries</button>
+        </div>
+      </section>
+
+      <!-- SECTION 3: FINAL ANSWERS & SCORING -->
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Your Answers</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="clue-with-flag" class="answer-label">1. Clue Including the Flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Read the numbered letters [1] through [13] in order (including the flag).</p>
+          <input type="text" id="clue-with-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="word-without-flag" class="answer-label">2. Word Without the Flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Type the resulting word once you remove the flag from the clue above.</p>
+          <input type="text" id="word-without-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="word-meaning" class="answer-label">3. Country this festival originates from</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Write the country this festival originates from.</p>
+          <input type="text" id="word-meaning" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="total-score-banner">
+          <span>Total Final Answer Score:</span>
+          <span class="total-score-value" id="total-score-display">0 / 40 pts</span>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear All</button>
+          <span id="save-status" class="save-status">Saved to browser storage!</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PUZZLE_ID = 'culture_hopping';
+
+      const ROWS = [
+        {
+          date: '2nd January',
+          festival: 'Kaapse Klopse',
+          country: 'SOUTHAFRICA',
+          parts: [
+            { type: 'blanks', count: 5 },
+            { type: 'gap' },
+            { type: 'blanks', count: 2 },
+            { type: 'slot', num: 7 },
+            { type: 'blanks', count: 3 }
+          ]
+        },
+        {
+          date: '11th February',
+          festival: 'Sauti za Busara',
+          country: 'TANZANIA',
+          parts: [
+            { type: 'blanks', count: 1 },
+            { type: 'slot', num: 3 },
+            { type: 'blanks', count: 6 }
+          ]
+        },
+        {
+          date: 'March',
+          festival: 'Hanami (Cherry Blossom Festival)',
+          country: 'JAPAN',
+          parts: [
+            { type: 'blanks', count: 3 },
+            { type: 'slot', num: 6 },
+            { type: 'blanks', count: 1 }
+          ]
+        },
+        {
+          date: '27th April',
+          festival: 'Koningsdag',
+          country: 'NETHERLANDS',
+          parts: [
+            { type: 'blanks', count: 5 },
+            { type: 'slot', num: 11 },
+            { type: 'blanks', count: 1 },
+            { type: 'slot', num: 12 },
+            { type: 'blanks', count: 3 }
+          ]
+        },
+        {
+          date: '5th May',
+          festival: 'Cinco de Mayo',
+          country: 'MEXICO',
+          parts: [
+            { type: 'slot', num: 5 },
+            { type: 'blanks', count: 5 }
+          ]
+        },
+        {
+          date: 'June',
+          festival: 'Sagra Delle Fragole a Nemi',
+          country: 'ITALY',
+          parts: [
+            { type: 'blanks', count: 3 },
+            { type: 'slot', num: 2 },
+            { type: 'blanks', count: 1 }
+          ]
+        },
+        {
+          date: '14th July',
+          festival: 'Bastille Day',
+          country: 'FRANCE',
+          parts: [
+            { type: 'slot', num: 1 },
+            { type: 'blanks', count: 5 }
+          ]
+        },
+        {
+          date: '20th August',
+          festival: "St. Istvan's Day",
+          country: 'HUNGARY',
+          parts: [
+            { type: 'blanks', count: 3 },
+            { type: 'slot', num: 10 },
+            { type: 'blanks', count: 3 }
+          ]
+        },
+        {
+          date: '16th September',
+          festival: 'Oktoberfest',
+          country: 'GERMANY',
+          parts: [
+            { type: 'slot', num: 4 },
+            { type: 'blanks', count: 6 }
+          ]
+        },
+        {
+          date: '22nd October',
+          festival: 'MassKara Festival',
+          country: 'PHILIPPINES',
+          parts: [
+            { type: 'blanks', count: 2 },
+            { type: 'slot', num: 9 },
+            { type: 'blanks', count: 8 }
+          ]
+        },
+        {
+          date: '12th November',
+          festival: 'Diwali',
+          country: 'INDIA',
+          parts: [
+            { type: 'blanks', count: 2 },
+            { type: 'slot', num: 8 },
+            { type: 'blanks', count: 2 }
+          ]
+        },
+        {
+          date: '21st December',
+          festival: 'Chawmos',
+          country: 'PAKISTAN',
+          parts: [
+            { type: 'blanks', count: 4 },
+            { type: 'slot', num: 13 },
+            { type: 'blanks', count: 3 }
+          ]
+        }
+      ];
+
+      function saveHubScore(id, perQuestion, max) {
+        try {
+          const all = JSON.parse(localStorage.getItem('puzzlehub_scores_v1') || '{}');
+          const prev = (all[id] && all[id].q) || {};
+          const merged = {};
+          let sum = 0;
+          Object.keys(perQuestion).forEach(function (k) {
+            merged[k] = Math.max(Number(prev[k]) || 0, Number(perQuestion[k]) || 0);
+            sum += merged[k];
+          });
+          all[id] = { q: merged, points: sum, max: max };
+          localStorage.setItem('puzzlehub_scores_v1', JSON.stringify(all));
+        } catch (_) {}
+      }
+
+      const tbody = document.getElementById('itinerary-tbody');
+      const letterBoxes = [];
+
+      ROWS.forEach((row, rowIndex) => {
+        const tr = document.createElement('tr');
+
+        const tdDate = document.createElement('td');
+        tdDate.className = 'col-date';
+        tdDate.textContent = row.date;
+
+        const tdFestival = document.createElement('td');
+        tdFestival.className = 'col-festival';
+        tdFestival.textContent = row.festival;
+
+        const tdCountry = document.createElement('td');
+        tdCountry.className = 'col-country';
+
+        const slotsWrap = document.createElement('div');
+        slotsWrap.className = 'letter-slots';
+
+        let letterIdx = 0;
+
+        row.parts.forEach((part) => {
+          if (part.type === 'gap') {
+            const gap = document.createElement('span');
+            gap.className = 'word-gap';
+            gap.setAttribute('aria-hidden', 'true');
+            slotsWrap.appendChild(gap);
+            return;
+          }
+
+          if (part.type === 'blanks') {
+            for (let i = 0; i < part.count; i++) {
+              const expectedLetter = row.country[letterIdx] || '';
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.maxLength = 1;
+              input.className = 'letter-box';
+              input.autocomplete = 'off';
+              input.setAttribute('autocapitalize', 'characters');
+              input.spellcheck = false;
+              input.dataset.id = `${rowIndex}-${letterIdx}`;
+              input.setAttribute('aria-label', `${row.festival} letter ${letterIdx + 1}`);
+
+              slotsWrap.appendChild(input);
+              letterBoxes.push({ input, slotEl: null, expectedLetter });
+              letterIdx += 1;
+            }
+            return;
+          }
+
+          if (part.type === 'slot') {
+            const expectedLetter = row.country[letterIdx] || '';
+
+            const slotEl = document.createElement('span');
+            slotEl.className = 'marked-slot';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.className = 'marked-letter-input';
+            input.autocomplete = 'off';
+            input.setAttribute('autocapitalize', 'characters');
+            input.spellcheck = false;
+            input.dataset.id = `${rowIndex}-${letterIdx}`;
+            input.setAttribute('aria-label', `${row.festival} letter ${letterIdx + 1}, slot ${part.num}`);
+
+            const bgNum = document.createElement('span');
+            bgNum.className = 'slot-bg-num';
+            bgNum.textContent = String(part.num);
+            bgNum.setAttribute('aria-hidden', 'true');
+
+            slotEl.appendChild(input);
+            slotEl.appendChild(bgNum);
+            slotsWrap.appendChild(slotEl);
+
+            letterBoxes.push({ input, slotEl, expectedLetter });
+            letterIdx += 1;
+          }
+        });
+
+        tdCountry.appendChild(slotsWrap);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdFestival);
+        tr.appendChild(tdCountry);
+        tbody.appendChild(tr);
+      });
+
+      const STORAGE_KEY = 'culture_hopping_scored_answers_v9_guest';
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      const checkTableBtn = document.getElementById('check-table-btn');
+      const tableFeedback = document.getElementById('table-feedback');
+
+      const clueWithFlag = document.getElementById('clue-with-flag');
+      const wordWithoutFlag = document.getElementById('word-without-flag');
+      const wordMeaning = document.getElementById('word-meaning');
+
+      const checkQ1Btn = document.getElementById('check-q1-btn');
+      const checkQ2Btn = document.getElementById('check-q2-btn');
+      const checkQ3Btn = document.getElementById('check-q3-btn');
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+
+      const scoreBoxQ1 = document.getElementById('score-box-q1');
+      const scoreBoxQ2 = document.getElementById('score-box-q2');
+      const scoreBoxQ3 = document.getElementById('score-box-q3');
+
+      const scoreTextQ1 = document.getElementById('score-text-q1');
+      const scoreTextQ2 = document.getElementById('score-text-q2');
+      const scoreTextQ3 = document.getElementById('score-text-q3');
+
+      const statusQ1 = document.getElementById('status-q1');
+      const statusQ2 = document.getElementById('status-q2');
+      const statusQ3 = document.getElementById('status-q3');
+      const totalScoreDisplay = document.getElementById('total-score-display');
+
+      const clearBtn = document.getElementById('clear-btn');
+      const saveStatus = document.getElementById('save-status');
+
+      const questionScores = { q1: 0, q2: 0, q3: 0 };
+
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      letterBoxes.forEach(({ input, slotEl }, idx) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+          if (tableFeedback) tableFeedback.textContent = '';
+          if (input.value && idx + 1 < letterBoxes.length) {
+            letterBoxes[idx + 1].input.focus();
+          }
+          saveProgress();
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            e.preventDefault();
+            letterBoxes[idx - 1].input.focus();
+            letterBoxes[idx - 1].input.select();
+          }
+        });
+      });
+
+      function validateCountries() {
+        let correctCount = 0;
+        letterBoxes.forEach(({ input, slotEl, expectedLetter }) => {
+          const val = input.value.trim().toUpperCase();
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+          if (!val) return;
+          if (val === expectedLetter) {
+            correctCount += 1;
+            input.classList.add('solved');
+            if (slotEl) slotEl.classList.add('solved');
+          } else {
+            input.classList.add('wrong');
+            if (slotEl) slotEl.classList.add('wrong');
+          }
+        });
+        if (tableFeedback) {
+          tableFeedback.textContent = `Checked: ${correctCount} / ${letterBoxes.length} letters correct.`;
+        }
+        saveProgress();
+      }
+
+      checkTableBtn.addEventListener('click', validateCountries);
+
+      function updateScoreUI() {
+        scoreTextQ1.textContent = `Score: ${questionScores.q1} / 10`;
+        scoreTextQ2.textContent = `Score: ${questionScores.q2} / 10`;
+        scoreTextQ3.textContent = `Score: ${questionScores.q3} / 20`;
+
+        scoreBoxQ1.classList.toggle('earned', questionScores.q1 === 10);
+        scoreBoxQ2.classList.toggle('earned', questionScores.q2 === 10);
+        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
+
+        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+        totalScoreDisplay.textContent = `${total} / 40 pts`;
+
+        if (clearBtn) {
+          const isMaxed = total >= 40;
+          clearBtn.disabled = isMaxed;
+          clearBtn.title = isMaxed ? 'Puzzle completed — answers locked' : '';
+        }
+
+        saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+      }
+
+      function applyQuestionResult(n, input, scoreBox, status, maxPoints, isCorrect, shouldSave, sourceLabel, earnedPoints) {
+        if (!input) return;
+        scoreBox.classList.remove('earned', 'wrong');
+        const suffix = sourceLabel === 'dev-local' ? ' (local dev)' : '';
+        if (isCorrect) {
+          const awarded = Number.isFinite(Number(earnedPoints)) ? Number(earnedPoints) : maxPoints;
+          questionScores['q' + n] = awarded;
+          scoreBox.classList.add('earned');
+          status.textContent = `Correct (+${awarded} pts)${suffix}`;
+          status.className = 'answer-status-line correct';
+        } else {
+          questionScores['q' + n] = 0;
+          scoreBox.classList.add('wrong');
+          status.textContent = `Incorrect (0 / ${maxPoints} pts)${suffix}`;
+          status.className = 'answer-status-line incorrect';
+        }
+        updateScoreUI();
+        if (shouldSave) saveProgress();
+      }
+
+      async function gradeRemoteQuestion(n, input, scoreBox, status, points, itemKey, shouldSave) {
+        if (!input) return;
+        scoreBox.classList.remove('earned', 'wrong');
+        status.textContent = 'Checking...';
+        status.className = 'answer-status-line';
+
+        if (!window.PuzzleGrader || typeof window.PuzzleGrader.check !== 'function') {
+          status.textContent = 'Grader unavailable';
+          status.className = 'answer-status-line incorrect';
+          return;
+        }
+
+        try {
+          const result = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey,
+            guess: input.value.trim(),
+            fallbackPoints: points,
+          });
+          const isCorrect = Boolean(result && result.correct);
+          const rawPoints = result && result.points !== undefined ? Number(result.points) : points;
+          const earned = isCorrect ? (Number.isFinite(rawPoints) ? rawPoints : points) : 0;
+          applyQuestionResult(
+            n,
+            input,
+            scoreBox,
+            status,
+            points,
+            isCorrect,
+            shouldSave,
+            result && result.source,
+            earned
+          );
+        } catch (_) {
+          questionScores['q' + n] = 0;
+          scoreBox.classList.remove('earned', 'wrong');
+          status.textContent = 'Could not verify answer — check connection';
+          status.className = 'answer-status-line incorrect';
+          updateScoreUI();
+        }
+      }
+
+      async function gradeQ1(shouldSave = true) {
+        await gradeRemoteQuestion(1, clueWithFlag, scoreBoxQ1, statusQ1, 10, 'q1', shouldSave);
+      }
+
+      async function gradeQ2(shouldSave = true) {
+        await gradeRemoteQuestion(2, wordWithoutFlag, scoreBoxQ2, statusQ2, 10, 'q2', shouldSave);
+      }
+
+      async function gradeQ3(shouldSave = true) {
+        await gradeRemoteQuestion(3, wordMeaning, scoreBoxQ3, statusQ3, 20, 'q3', shouldSave);
+      }
+
+      async function gradeAllQuestions() {
+        await Promise.all([
+          gradeQ1(false),
+          gradeQ2(false),
+          gradeQ3(false)
+        ]);
+        saveProgress();
+      }
+
+      function resetQuestionFeedback(qNum) {
+        const map = {
+          1: [scoreBoxQ1, statusQ1],
+          2: [scoreBoxQ2, statusQ2],
+          3: [scoreBoxQ3, statusQ3]
+        };
+        const pair = map[qNum];
+        questionScores['q' + qNum] = 0;
+        pair[0].classList.remove('earned', 'wrong');
+        pair[1].textContent = '';
+        pair[1].className = 'answer-status-line';
+        updateScoreUI();
+      }
+
+      function saveProgress() {
+        const gridValues = {};
+        const solvedKeys = [];
+        letterBoxes.forEach(({ input, expectedLetter }) => {
+          const id = input.dataset.id;
+          const val = input.value.trim().toUpperCase();
+          if (input.classList.contains('solved') && val === expectedLetter) {
+            gridValues[id] = val;
+            solvedKeys.push(id);
+          }
+        });
+
+        const q1Solved = questionScores.q1 === 10;
+        const q2Solved = questionScores.q2 === 10;
+        const q3Solved = questionScores.q3 === 20;
+
+        const data = {
+          gridValues,
+          solvedKeys,
+          clueWithFlag: q1Solved ? clueWithFlag.value : '',
+          wordWithoutFlag: q2Solved ? wordWithoutFlag.value : '',
+          meaning: q3Solved ? wordMeaning.value : '',
+          scores: {
+            q1: q1Solved ? 10 : 0,
+            q2: q2Solved ? 10 : 0,
+            q3: q3Solved ? 20 : 0
+          },
+          feedback: {
+            q1: q1Solved ? { text: statusQ1.textContent, cls: statusQ1.className } : { text: '', cls: 'answer-status-line' },
+            q2: q2Solved ? { text: statusQ2.textContent, cls: statusQ2.className } : { text: '', cls: 'answer-status-line' },
+            q3: q3Solved ? { text: statusQ3.textContent, cls: statusQ3.className } : { text: '', cls: 'answer-status-line' }
+          }
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          saveStatus.classList.add('visible');
+          setTimeout(() => saveStatus.classList.remove('visible'), 1800);
+        } catch (_) {}
+      }
+
+      function resetPuzzleView() {
+        letterBoxes.forEach(({ input, slotEl }) => {
+          input.value = '';
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+        });
+        if (tableFeedback) tableFeedback.textContent = '';
+        clueWithFlag.value = '';
+        wordWithoutFlag.value = '';
+        wordMeaning.value = '';
+        questionScores.q1 = 0;
+        questionScores.q2 = 0;
+        questionScores.q3 = 0;
+        [statusQ1, statusQ2, statusQ3].forEach((el) => {
+          el.textContent = '';
+          el.className = 'answer-status-line';
+        });
+        [scoreBoxQ1, scoreBoxQ2, scoreBoxQ3].forEach((box) => {
+          box.classList.remove('earned', 'wrong');
+        });
+        updateScoreUI();
+      }
+
+      function restoreFeedback(fb, statusEl, boxEl, earnedScore, score) {
+        if (!fb) return;
+        statusEl.textContent = fb.text || '';
+        statusEl.className = fb.cls || 'answer-status-line';
+        if (boxEl) {
+          if (score === earnedScore) boxEl.classList.add('earned');
+          else if (statusEl.textContent) boxEl.classList.add('wrong');
+        }
+      }
+
+      function loadProgress() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(STORAGE_KEY);
+        } catch (_) {}
+        if (!saved) {
+          updateScoreUI();
+          return;
+        }
+        try {
+          const data = JSON.parse(saved);
+
+          const solvedSet = new Set(Array.isArray(data.solvedKeys) ? data.solvedKeys : []);
+          if (data.gridValues) {
+            letterBoxes.forEach(({ input, slotEl, expectedLetter }) => {
+              const id = input.dataset.id;
+              const val = (data.gridValues[id] || '').trim().toUpperCase();
+              if (val === expectedLetter && (solvedSet.size === 0 || solvedSet.has(id))) {
+                input.value = val;
+                input.classList.add('solved');
+                if (slotEl) slotEl.classList.add('solved');
+              } else {
+                input.value = '';
+                input.classList.remove('solved', 'wrong');
+                if (slotEl) slotEl.classList.remove('solved', 'wrong');
+              }
+            });
+          }
+
+          if (data.scores) {
+            questionScores.q1 = Number(data.scores.q1) === 10 ? 10 : 0;
+            questionScores.q2 = Number(data.scores.q2) === 10 ? 10 : 0;
+            questionScores.q3 = Number(data.scores.q3) === 20 ? 20 : 0;
+          }
+
+          clueWithFlag.value = questionScores.q1 === 10 && data.clueWithFlag !== undefined ? data.clueWithFlag : '';
+          wordWithoutFlag.value = questionScores.q2 === 10 && data.wordWithoutFlag !== undefined ? data.wordWithoutFlag : '';
+          wordMeaning.value = questionScores.q3 === 20 && data.meaning !== undefined ? data.meaning : '';
+
+          if (data.feedback) {
+            if (questionScores.q1 === 10) restoreFeedback(data.feedback.q1, statusQ1, scoreBoxQ1, 10, questionScores.q1);
+            if (questionScores.q2 === 10) restoreFeedback(data.feedback.q2, statusQ2, scoreBoxQ2, 10, questionScores.q2);
+            if (questionScores.q3 === 20) restoreFeedback(data.feedback.q3, statusQ3, scoreBoxQ3, 20, questionScores.q3);
+          }
+        } catch (_) {}
+        updateScoreUI();
+        saveProgress();
+      }
+
+      clueWithFlag.addEventListener('input', () => { resetQuestionFeedback(1); saveProgress(); });
+      wordWithoutFlag.addEventListener('input', () => { resetQuestionFeedback(2); saveProgress(); });
+      wordMeaning.addEventListener('input', () => { resetQuestionFeedback(3); saveProgress(); });
+
+      [[clueWithFlag, gradeQ1], [wordWithoutFlag, gradeQ2], [wordMeaning, gradeQ3]].forEach(([input, grade]) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            grade(true);
+          }
+        });
+      });
+
+      checkQ1Btn.addEventListener('click', () => gradeQ1(true));
+      checkQ2Btn.addEventListener('click', () => gradeQ2(true));
+      checkQ3Btn.addEventListener('click', () => gradeQ3(true));
+      gradeAllBtn.addEventListener('click', gradeAllQuestions);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
+          if (confirm('Clear all your typed entries, answers, and scores?')) {
+            resetPuzzleView();
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          }
+        });
+      }
+
+      resetPuzzleView();
+      loadProgress();
+
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+          resetPuzzleView();
+          loadProgress();
+        }
+      });
+    })();
+  </script>
+  <script src="../assets/grader.js"></script>
+  <script>
+    if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
+      const devScript = document.createElement('script');
+      devScript.src = '../assets/answers.dev.js';
+      document.currentScript.after(devScript);
+    }
+  </script>
+<script>
+(function(){
+ const TABS_KEY='puzzlehub_active_tabs_v1', LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1', NAV_KEY='puzzlehub_navigating_v1';
+ const TAB_ID='puzzle_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+ function touch(){try{sessionStorage.removeItem(NAV_KEY);const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');const now=Date.now();const c={};Object.keys(t).forEach(k=>{if(now-Number(t[k])<6000)c[k]=Number(t[k]);});c[TAB_ID]=now;localStorage.setItem(TABS_KEY,JSON.stringify(c));}catch(_){}}
+ document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a.back-link,a[href]');if(!a)return;try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}},true);
+ function onClose(e){if(e&&e.persisted)return;try{const navTs=Number(sessionStorage.getItem(NAV_KEY)||'0');if(navTs&&Date.now()-navTs<4000)return;const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');delete t[TAB_ID];localStorage.setItem(TABS_KEY,JSON.stringify(t));if(!Object.keys(t).length){localStorage.setItem(LOGOUT_SIGNAL_KEY,String(Date.now()));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('puzzlehub_')||k.startsWith('plague_of_rats_')||k.endsWith('_guest')||k.startsWith('sb-')))localStorage.removeItem(k);}for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&(k.startsWith('sb-')||k.startsWith('puzzlehub_')))sessionStorage.removeItem(k);}}}catch(_){}}
+ touch();
+ setInterval(touch,2000);
+ window.addEventListener('pageshow',touch);
+ window.addEventListener('pagehide',onClose);
+ window.addEventListener('beforeunload',onClose);
+})();
+</script>
+</body>
+</html>

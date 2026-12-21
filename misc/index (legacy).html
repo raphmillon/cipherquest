@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puzzle Hub - Login &amp; Homepage</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+      margin: 0;
+      padding: 2rem 1rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .auth-card { max-width: 440px; margin: 2rem auto; }
+    h1 { margin: 0 0 0.4rem; font-size: 1.65rem; color: #00586F; }
+    .subtitle { margin: 0 0 1.25rem; color: #475569; font-size: 0.95rem; }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      background: #f1f5f9;
+      padding: 0.25rem;
+      border-radius: 8px;
+    }
+    .tab-btn {
+      padding: 0.55rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #00586F;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    .hint { margin: 0.3rem 0 0; color: #64748b; font-size: 0.82rem; }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #f8fafc;
+    }
+    input:focus {
+      outline: none;
+      border-color: #00586F;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 88, 111, 0.15);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1.15rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { width: 100%; background: #00586F; color: #ffffff; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: #1f2937; }
+    .btn-admin { background: #0f766e; color: #ffffff; }
+    .link-row { margin-top: 0.85rem; text-align: center; color: #64748b; font-size: 0.88rem; }
+    .msg-box {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg-box.visible { display: block; }
+    .msg-box.error { background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; }
+    .msg-box.success { background: #dcfce7; border: 1px solid #86efac; color: #15803d; }
+    .msg-box.info { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .user-meta { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .username-label { font-weight: 700; font-size: 1.05rem; color: #0f172a; }
+    .role-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #e0f2fe;
+      color: #00586F;
+      border: 1px solid #bae6fd;
+    }
+    .role-badge.admin { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .actions-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .puzzle-card {
+      background: #B9D2DC;
+      border: 1px solid #8fb3c2;
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .puzzle-card h2 { margin: 0 0 0.35rem; font-size: 1.2rem; color: #0f172a; }
+    .puzzle-card p { margin: 0; color: #1f2937; font-size: 0.92rem; }
+    .puzzle-link {
+      align-self: flex-start;
+      background: #00586F;
+      color: #ffffff;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .puzzle-link:hover, .btn:hover { opacity: 0.92; }
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #00586F;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+    }
+    .score-banner .score-value { font-size: 1.3rem; }
+    .card-score { margin-top: 0.5rem !important; font-weight: 700; color: #00586F !important; }
+    .solved-badge {
+      display: none;
+      align-self: flex-start;
+      margin-top: 0.5rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 1px solid #16a34a;
+      color: #15803d;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .puzzle-card.solved { background: #cfe9d6; border-color: #16a34a; }
+    .puzzle-card.solved .solved-badge { display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="authView" class="card auth-card">
+      <h1 id="authTitle">Sign In</h1>
+      <p id="authSubtitle" class="subtitle">Log in with your username and password.</p>
+
+      <div id="modeTabs" class="mode-tabs">
+        <button id="tabSignIn" type="button" class="tab-btn active">Sign In</button>
+        <button id="tabSignUp" type="button" class="tab-btn">Create Account</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginIdentifier">Username</label>
+          <input id="loginIdentifier" type="text" autocomplete="username" placeholder="Enter your username">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary">Sign In</button>
+        <div class="link-row">Forgot your password? Ask an admin to reset it for you.</div>
+      </form>
+
+      <form id="signupForm" style="display: none;">
+        <div class="field">
+          <label for="signupUsername">Username</label>
+          <input id="signupUsername" type="text" autocomplete="username" placeholder="Choose a username">
+          <p class="hint">2–24 characters: letters, numbers, dot, underscore, hyphen.</p>
+        </div>
+        <div class="field">
+          <label for="signupPassword">Password</label>
+          <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+        </div>
+        <div class="field">
+          <label for="signupPasswordConfirm">Confirm Password</label>
+          <input id="signupPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat password">
+        </div>
+        <button id="signupBtn" type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+
+      <div id="authMessage" class="msg-box" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="homeView" class="card" style="display: none;">
+      <div class="topbar">
+        <div>
+          <h1 id="homeTitle">Puzzle Homepage</h1>
+          <div class="user-meta">
+            <span>Signed in as</span>
+            <span id="displayUsername" class="username-label">User</span>
+            <span id="displayRole" class="role-badge">user</span>
+          </div>
+        </div>
+        <div class="actions-row">
+          <a id="adminLink" href="./admin.html" class="btn btn-admin" style="display: none;">Admin Panel</a>
+          <button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button>
+        </div>
+      </div>
+
+      <div class="score-banner">
+        <span>Your total score</span>
+        <span><span id="totalScore" class="score-value">0 / 600 pts</span> <button type="button" id="resetScoresBtn" class="btn btn-secondary" style="margin-left: 0.6rem; padding: 0.35rem 0.7rem; font-size: 0.8rem;">Reset scores</button></span>
+      </div>
+
+      <div class="puzzle-grid">
+        <article id="bingoCard" class="puzzle-card">
+          <div>
+            <h2>International Bingo</h2>
+            <p>Translate numbers from multiple languages into English across 25 letter spaces and extract the clue.</p>
+            <p id="bingoScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="bingoLink" class="puzzle-link" href="./puzzles/02%20international%20bingo.html">Open International Bingo</a>
+        </article>
+
+        <article id="ratsCard" class="puzzle-card">
+          <div>
+            <h2>A Plague of Rats</h2>
+            <p>Work through the puzzle clues and submit your answers to solve the challenge.</p>
+            <p id="ratsScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="ratsLink" class="puzzle-link" href="./puzzles/01%20a%20plague%20of%20rats.html">Open A Plague of Rats</a>
+        </article>
+
+        <article id="german_compoundCard" class="puzzle-card">
+          <div>
+            <h2>German Compound</h2>
+            <p>Combine pairs of German words to form animal names, then extract the clue from the table.</p>
+            <p id="german_compoundScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="germanLink" class="puzzle-link" href="./puzzles/03%20german%20compound.html">Open German Compound</a>
+        </article>
+
+        <article id="borrowedCard" class="puzzle-card">
+          <div>
+            <h2>Borrowed</h2>
+            <p>Find the language each English word was borrowed from and extract the clue letters.</p>
+            <p id="borrowedScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="borrowedLink" class="puzzle-link" href="./puzzles/04%20borrowed.html">Open Borrowed</a>
+        </article>
+
+        <article id="sortedCard" class="puzzle-card">
+          <div>
+            <h2>Sorted</h2>
+            <p>Match each sentence beginning to the language it is written in, then extract the clue.</p>
+            <p id="sortedScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="sortedLink" class="puzzle-link" href="./puzzles/05%20sorted.html">Open Sorted</a>
+        </article>
+
+        <article id="classroom_culturesCard" class="puzzle-card">
+          <div>
+            <h2>Classroom Cultures</h2>
+            <p>Match festival foods to the festivals they belong to, then extract the clue letters.</p>
+            <p id="classroom_culturesScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="culturesLink" class="puzzle-link" href="./puzzles/06%20classroom%20cultures.html">Open Classroom Cultures</a>
+        </article>
+
+        <article id="confusing_countriesCard" class="puzzle-card">
+          <div>
+            <h2>Confusing Countries</h2>
+            <p>Match country names written in their native scripts to their English names, then extract the clue.</p>
+            <p id="confusing_countriesScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="countriesLink" class="puzzle-link" href="./puzzles/07%20confusing%20countries.html">Open Confusing Countries</a>
+        </article>
+
+        <article id="cross_through_your_plansCard" class="puzzle-card">
+          <div>
+            <h2>Cross Through Your Plans</h2>
+            <p>Complete the crossword with local festival names and read the highlighted yellow letters to extract the clue.</p>
+            <p id="cross_through_your_plansScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="plansLink" class="puzzle-link" href="./puzzles/08%20cross%20through%20your%20plans.html">Open Cross Through Your Plans</a>
+        </article>
+
+        <article id="culture_hoppingCard" class="puzzle-card">
+          <div>
+            <h2>Culture Hopping</h2>
+            <p>Match each festival date and event to its country of origin and read the numbered slots to extract the clue.</p>
+            <p id="culture_hoppingScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="hoppingLink" class="puzzle-link" href="./puzzles/09%20culture%20hopping.html">Open Culture Hopping</a>
+        </article>
+
+        <article id="multicultural_melodiesCard" class="puzzle-card">
+          <div>
+            <h2>Multicultural Melodies</h2>
+            <p>Match each song title to its language and read the numbered slots in order to extract the clue.</p>
+            <p id="multicultural_melodiesScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="melodiesLink" class="puzzle-link" href="./puzzles/10%20multicultural%20melodies.html">Open Multicultural Melodies</a>
+        </article>
+
+        <article id="eurecyclingCard" class="puzzle-card">
+          <div>
+            <h2>Eurecycling</h2>
+            <p>Identify the language and English translation of each labelled object and read the numbered slots to extract the clue.</p>
+            <p id="eurecyclingScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="recyclingLink" class="puzzle-link" href="./puzzles/11%20eurecycling.html">Open Eurecycling</a>
+        </article>
+
+        <article id="eurosportCard" class="puzzle-card">
+          <div>
+            <h2>Eurosport</h2>
+            <p>Identify the language and English translation of each sport and read the numbered slots to extract the clue.</p>
+            <p id="eurosportScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="sportLink" class="puzzle-link" href="./puzzles/12%20eurosport.html">Open Eurosport</a>
+        </article>
+
+        <article id="film_fiestaCard" class="puzzle-card">
+          <div>
+            <h2>Film Fiesta</h2>
+            <p>Arrange the films on the festival board by language and extract the clue from the board.</p>
+            <p id="film_fiestaScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="filmLink" class="puzzle-link" href="./puzzles/13%20film%20fiesta.html">Open Film Fiesta</a>
+        </article>
+
+        <article id="a_frantic_phonetic_fanaticCard" class="puzzle-card">
+          <div>
+            <h2>A Frantic Phonetic Fanatic</h2>
+            <p>Decode the hidden message in the undercover agent's phonetic letter and submit your answers.</p>
+            <p id="a_frantic_phonetic_fanaticScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="phoneticLink" class="puzzle-link" href="./puzzles/14%20a%20frantic%20phonetic%20fanatic.html">Open A Frantic Phonetic Fanatic</a>
+        </article>
+
+        <article id="where_in_the_worldCard" class="puzzle-card">
+          <div>
+            <h2>Where in the World?</h2>
+            <p>Match place name descriptions to city and town names and extract the clue from the highlighted letters.</p>
+            <p id="where_in_the_worldScore" class="card-score">Score: 0 / 40</p>
+            <span class="solved-badge">&#10003; Solved</span>
+          </div>
+          <a id="worldLink" class="puzzle-link" href="./puzzles/15%20where%20in%20the%20world.html">Open Where in the World?</a>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://gxhqaeybkjplooscyuat.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5";
+      const USERNAME_EMAIL_DOMAIN = "puzzles.example.com";
+
+      // Puzzle pages are in the puzzles subfolder. Update these if you rename or move them.
+      const PUZZLE_PATHS = {
+        bingo: "./puzzles/02%20international%20bingo.html",
+        rats: "./puzzles/01%20a%20plague%20of%20rats.html",
+        german: "./puzzles/03%20german%20compound.html",
+        borrowed: "./puzzles/04%20borrowed.html",
+        sorted: "./puzzles/05%20sorted.html",
+        cultures: "./puzzles/06%20classroom%20cultures.html",
+        countries: "./puzzles/07%20confusing%20countries.html",
+        plans: "./puzzles/08%20cross%20through%20your%20plans.html",
+        hopping: "./puzzles/09%20culture%20hopping.html",
+        melodies: "./puzzles/10%20multicultural%20melodies.html",
+        recycling: "./puzzles/11%20eurecycling.html",
+        sport: "./puzzles/12%20eurosport.html",
+        film: "./puzzles/13%20film%20fiesta.html",
+        phonetic: "./puzzles/14%20a%20frantic%20phonetic%20fanatic.html",
+        world: "./puzzles/15%20where%20in%20the%20world.html"
+      };
+
+      const MIN_PASSWORD_LENGTH = 8;
+      const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{2,24}$/;
+
+      const authView = document.getElementById("authView");
+      const homeView = document.getElementById("homeView");
+      const authTitle = document.getElementById("authTitle");
+      const authSubtitle = document.getElementById("authSubtitle");
+      const tabSignIn = document.getElementById("tabSignIn");
+      const tabSignUp = document.getElementById("tabSignUp");
+
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+
+      const loginBtn = document.getElementById("loginBtn");
+      const signupBtn = document.getElementById("signupBtn");
+
+      const loginIdentifier = document.getElementById("loginIdentifier");
+      const loginPassword = document.getElementById("loginPassword");
+      const signupUsername = document.getElementById("signupUsername");
+      const signupPassword = document.getElementById("signupPassword");
+      const signupPasswordConfirm = document.getElementById("signupPasswordConfirm");
+
+      const authMessage = document.getElementById("authMessage");
+      const displayUsername = document.getElementById("displayUsername");
+      const displayRole = document.getElementById("displayRole");
+      const adminLink = document.getElementById("adminLink");
+      const bingoLink = document.getElementById("bingoLink");
+      const ratsLink = document.getElementById("ratsLink");
+      const germanLink = document.getElementById("germanLink");
+      const borrowedLink = document.getElementById("borrowedLink");
+      const sortedLink = document.getElementById("sortedLink");
+      const culturesLink = document.getElementById("culturesLink");
+      const countriesLink = document.getElementById("countriesLink");
+      const plansLink = document.getElementById("plansLink");
+      const hoppingLink = document.getElementById("hoppingLink");
+      const melodiesLink = document.getElementById("melodiesLink");
+      const recyclingLink = document.getElementById("recyclingLink");
+      const sportLink = document.getElementById("sportLink");
+      const filmLink = document.getElementById("filmLink");
+      const phoneticLink = document.getElementById("phoneticLink");
+      const worldLink = document.getElementById("worldLink");
+
+      if (bingoLink) bingoLink.setAttribute("href", PUZZLE_PATHS.bingo);
+      if (ratsLink) ratsLink.setAttribute("href", PUZZLE_PATHS.rats);
+      if (germanLink) germanLink.setAttribute("href", PUZZLE_PATHS.german);
+      if (borrowedLink) borrowedLink.setAttribute("href", PUZZLE_PATHS.borrowed);
+      if (sortedLink) sortedLink.setAttribute("href", PUZZLE_PATHS.sorted);
+      if (culturesLink) culturesLink.setAttribute("href", PUZZLE_PATHS.cultures);
+      if (countriesLink) countriesLink.setAttribute("href", PUZZLE_PATHS.countries);
+      if (plansLink) plansLink.setAttribute("href", PUZZLE_PATHS.plans);
+      if (hoppingLink) hoppingLink.setAttribute("href", PUZZLE_PATHS.hopping);
+      if (melodiesLink) melodiesLink.setAttribute("href", PUZZLE_PATHS.melodies);
+      if (recyclingLink) recyclingLink.setAttribute("href", PUZZLE_PATHS.recycling);
+      if (sportLink) sportLink.setAttribute("href", PUZZLE_PATHS.sport);
+      if (filmLink) filmLink.setAttribute("href", PUZZLE_PATHS.film);
+      if (phoneticLink) phoneticLink.setAttribute("href", PUZZLE_PATHS.phonetic);
+      if (worldLink) worldLink.setAttribute("href", PUZZLE_PATHS.world);
+
+      const SCORE_KEY = "puzzlehub_scores_v1";
+      const PUZZLE_MAX = {
+        bingo: 40,
+        rats: 40,
+        german_compound: 40,
+        borrowed: 40,
+        sorted: 40,
+        classroom_cultures: 40,
+        confusing_countries: 40,
+        cross_through_your_plans: 40,
+        culture_hopping: 40,
+        multicultural_melodies: 40,
+        eurecycling: 40,
+        eurosport: 40,
+        film_fiesta: 40,
+        a_frantic_phonetic_fanatic: 40,
+        where_in_the_world: 40
+      };
+
+      function renderScores() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(SCORE_KEY) || "{}"); } catch (_e) {}
+        let total = 0;
+        let max = 0;
+        Object.keys(PUZZLE_MAX).forEach(function (id) {
+          const entry = saved[id] || {};
+          let raw = Number(entry.points) || 0;
+          if (entry.q) {
+            raw = Object.keys(entry.q).reduce(function (sum, k) { return sum + (Number(entry.q[k]) || 0); }, 0);
+          }
+          const pts = Math.min(raw, PUZZLE_MAX[id]);
+          total += pts;
+          max += PUZZLE_MAX[id];
+          const el = document.getElementById(id + "Score");
+          if (el) el.textContent = "Score: " + pts + " / " + PUZZLE_MAX[id];
+          const card = document.getElementById(id + "Card");
+          if (card) card.classList.toggle("solved", pts >= PUZZLE_MAX[id]);
+        });
+        const totalEl = document.getElementById("totalScore");
+        if (totalEl) totalEl.textContent = total + " / " + max + " pts";
+      }
+
+      let supabaseClient = null;
+
+      function setDisplay(el, value) {
+        if (el) el.style.display = value;
+      }
+
+      function toAuthEmail(username) {
+        return username.trim().toLowerCase() + "@" + USERNAME_EMAIL_DOMAIN;
+      }
+
+      function showMessage(message, type) {
+        if (!authMessage) return;
+        authMessage.textContent = message;
+        let kind = "error";
+        if (type === "success") kind = "success";
+        if (type === "info") kind = "info";
+        authMessage.className = "msg-box visible " + kind;
+        authMessage.style.display = "block";
+      }
+
+      function clearMessage() {
+        if (!authMessage) return;
+        authMessage.textContent = "";
+        authMessage.className = "msg-box";
+        authMessage.style.display = "none";
+      }
+
+      function setAuthMode(mode) {
+        clearMessage();
+
+        setDisplay(loginForm, mode === "signin" ? "block" : "none");
+        setDisplay(signupForm, mode === "signup" ? "block" : "none");
+
+        if (tabSignIn) tabSignIn.classList.toggle("active", mode === "signin");
+        if (tabSignUp) tabSignUp.classList.toggle("active", mode === "signup");
+
+        if (mode === "signin") {
+          if (authTitle) authTitle.textContent = "Sign In";
+          if (authSubtitle) authSubtitle.textContent = "Log in with your username and password.";
+        } else {
+          if (authTitle) authTitle.textContent = "Create Account";
+          if (authSubtitle) authSubtitle.textContent = "Choose a username and password to create your account.";
+          if (signupUsername) signupUsername.focus();
+        }
+
+        if (!supabaseClient) {
+          showMessage("Set SUPABASE_URL and SUPABASE_ANON_KEY in index.html to connect live login.", "info");
+        }
+      }
+
+      async function loadUserProfile(user) {
+        let username = "User";
+        if (user && user.user_metadata && user.user_metadata.username) {
+          username = user.user_metadata.username;
+        }
+
+        let role = "user";
+
+        if (supabaseClient && user) {
+          const res = await supabaseClient
+            .from("profiles")
+            .select("username, role")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          if (res && !res.error && res.data) {
+            if (res.data.username) username = res.data.username;
+            if (res.data.role === "admin" || res.data.role === "user") {
+              role = res.data.role;
+            }
+          }
+        }
+
+        if (displayUsername) displayUsername.textContent = username;
+        if (displayRole) {
+          displayRole.textContent = role;
+          displayRole.classList.toggle("admin", role === "admin");
+        }
+        setDisplay(adminLink, role === "admin" ? "inline-flex" : "none");
+      }
+
+      async function syncUiWithSession(session) {
+        if (!session || !session.user) {
+          setDisplay(homeView, "none");
+          setDisplay(authView, "block");
+          return;
+        }
+
+        await loadUserProfile(session.user);
+        setDisplay(authView, "none");
+        setDisplay(homeView, "block");
+        renderScores();
+      }
+
+      document.addEventListener("click", async function (e) {
+        const target = e.target;
+        if (!target || !target.id) return;
+
+        if (target.id === "tabSignIn") {
+          setAuthMode("signin");
+        } else if (target.id === "tabSignUp") {
+          setAuthMode("signup");
+        } else if (target.id === "logoutBtn") {
+          if (supabaseClient) {
+            await supabaseClient.auth.signOut();
+          }
+          await syncUiWithSession(null);
+          setAuthMode("signin");
+        }
+      });
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          clearMessage();
+
+          const rawId = loginIdentifier ? loginIdentifier.value.trim() : "";
+          const rawPass = loginPassword ? loginPassword.value : "";
+
+          if (!rawId || !rawPass) {
+            showMessage("Please enter both a username and password.", "error");
+            return;
+          }
+          if (!supabaseClient) {
+            showMessage("Configure SUPABASE_URL and SUPABASE_ANON_KEY first.", "error");
+            return;
+          }
+
+          if (loginBtn) {
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Signing in...";
+          }
+
+          try {
+            const res = await supabaseClient.auth.signInWithPassword({
+              email: toAuthEmail(rawId),
+              password: rawPass
+            });
+            if (res.error) {
+              showMessage("Invalid username or password.", "error");
+              return;
+            }
+            if (loginPassword) loginPassword.value = "";
+            await syncUiWithSession(res.data ? res.data.session : null);
+          } catch (_err) {
+            showMessage("Unexpected sign-in error. Please try again.", "error");
+          } finally {
+            if (loginBtn) {
+              loginBtn.disabled = false;
+              loginBtn.textContent = "Sign In";
+            }
+          }
+        });
+      }
+
+      if (signupForm) {
+        signupForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          clearMessage();
+
+          const cleanUsername = signupUsername ? signupUsername.value.trim() : "";
+          const rawPassword = signupPassword ? signupPassword.value : "";
+          const confirmPassword = signupPasswordConfirm ? signupPasswordConfirm.value : "";
+
+          if (!USERNAME_PATTERN.test(cleanUsername)) {
+            showMessage("Username must be 2–24 characters: letters, numbers, dot, underscore or hyphen.", "error");
+            return;
+          }
+          if (rawPassword.length < MIN_PASSWORD_LENGTH) {
+            showMessage("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.", "error");
+            return;
+          }
+          if (rawPassword !== confirmPassword) {
+            showMessage("Passwords do not match.", "error");
+            return;
+          }
+          if (!supabaseClient) {
+            showMessage("Configure SUPABASE_URL and SUPABASE_ANON_KEY first.", "error");
+            return;
+          }
+
+          if (signupBtn) {
+            signupBtn.disabled = true;
+            signupBtn.textContent = "Creating account...";
+          }
+
+          try {
+            const res = await supabaseClient.auth.signUp({
+              email: toAuthEmail(cleanUsername),
+              password: rawPassword,
+              options: { data: { username: cleanUsername } }
+            });
+            if (res.error) {
+              const msg = (res.error.message || "").toLowerCase();
+              if (msg.indexOf("already") !== -1 || msg.indexOf("database error") !== -1) {
+                showMessage("That username is already taken. Please choose another.", "error");
+              } else {
+                showMessage(res.error.message || "Could not create account.", "error");
+              }
+              return;
+            }
+            if (res.data && res.data.user && res.data.user.identities && res.data.user.identities.length === 0) {
+              showMessage("That username is already taken. Please choose another.", "error");
+              return;
+            }
+            if (signupPassword) signupPassword.value = "";
+            if (signupPasswordConfirm) signupPasswordConfirm.value = "";
+
+            const activeSession = res.data ? res.data.session : null;
+            if (activeSession) {
+              await syncUiWithSession(activeSession);
+            } else {
+              setAuthMode("signin");
+              if (loginIdentifier) loginIdentifier.value = cleanUsername;
+              showMessage(
+                "Account created for " + cleanUsername + "! You can now sign in. " +
+                "(If sign-in fails, turn off \"Confirm email\" in Supabase Auth settings.)",
+                "success"
+              );
+            }
+          } catch (_err) {
+            showMessage("Unexpected error creating account. Please try again.", "error");
+          } finally {
+            if (signupBtn) {
+              signupBtn.disabled = false;
+              signupBtn.textContent = "Create Account";
+            }
+          }
+        });
+      }
+
+      setAuthMode("signin");
+      renderScores();
+      const resetBtn = document.getElementById("resetScoresBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          if (window.confirm("Reset your score to 0 for all puzzles?")) {
+            try { localStorage.removeItem(SCORE_KEY); } catch (_e) {}
+            renderScores();
+          }
+        });
+      }
+      window.addEventListener("pageshow", renderScores);
+      window.addEventListener("focus", renderScores);
+      window.addEventListener("storage", renderScores);
+
+      const keysReady =
+        SUPABASE_URL.indexOf("YOUR_SUPABASE_URL") === -1 &&
+        SUPABASE_ANON_KEY.indexOf("YOUR_SUPABASE_ANON_KEY") === -1;
+
+      if (keysReady && window.supabase && typeof window.supabase.createClient === "function") {
+        try {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          clearMessage();
+          supabaseClient.auth.onAuthStateChange(function (_event, session) {
+            setTimeout(function () { syncUiWithSession(session); }, 0);
+          });
+          supabaseClient.auth.getSession().then(function (res) {
+            syncUiWithSession(res && res.data ? res.data.session : null);
+          }).catch(function () {
+            setAuthMode("signin");
+          });
+        } catch (_err) {
+          setAuthMode("signin");
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
