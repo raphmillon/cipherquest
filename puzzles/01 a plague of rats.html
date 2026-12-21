@@ -639,6 +639,7 @@
   </div>
 
   <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
   <script>
     if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
       const devScript = document.createElement('script');
@@ -648,6 +649,12 @@
   </script>
   <script>
     const PUZZLE_ID = 'rats';
+    const PUZZLE_MAX_POINTS = 40;
+    const TOTAL_HUB_MAX_POINTS = 1040;
+
+    let puzzleSupabaseClient = null;
+    let puzzleUserId = null;
+    let congratsShown = false;
 
     const PUZZLE_ROWS = [
       {
@@ -801,7 +808,7 @@
     }
 
     let STORAGE_KEY = 'plague_of_rats_scored_answers_v2_guest';
-      const BASE_PROGRESS_KEY = STORAGE_KEY;
+    const BASE_PROGRESS_KEY = STORAGE_KEY;
 
     const tbody = document.getElementById('clues-tbody');
 
@@ -1083,6 +1090,82 @@
 
     buildTable();
 
+    async function maybeShowPuzzleCongrats(earnedPoints) {
+      if (congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+        return;
+      }
+
+      let client = puzzleSupabaseClient;
+      let userId = puzzleUserId;
+
+      if (!client && window.supabase?.createClient) {
+        client = window.supabase.createClient(
+          'https://gxhqaeybkjplooscyuat.supabase.co',
+          'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
+          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+        );
+        puzzleSupabaseClient = client;
+      }
+
+      if (client && !userId) {
+        try {
+          const { data } = await client.auth.getUser();
+          userId = data?.user?.id || null;
+          puzzleUserId = userId;
+        } catch (_) {}
+      }
+
+      let verifiedPoints = earnedPoints;
+      if (client && userId) {
+        try {
+          const { data: scoreRow, error: scoreErr } = await client
+            .from('puzzle_scores')
+            .select('points')
+            .eq('user_id', userId)
+            .eq('puzzle_id', PUZZLE_ID)
+            .maybeSingle();
+
+          if (!scoreErr && scoreRow && Number(scoreRow.points) >= PUZZLE_MAX_POINTS) {
+            verifiedPoints = Number(scoreRow.points);
+          } else {
+            const { data: itemRows, error: itemErr } = await client
+              .from('puzzle_item_scores')
+              .select('item_key,points')
+              .eq('user_id', userId)
+              .eq('puzzle_id', PUZZLE_ID);
+
+            if (!itemErr && Array.isArray(itemRows)) {
+              const byKey = {};
+              itemRows.forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
+              const sum = (byKey.q1 || 0) + (byKey.q2 || 0) + (byKey.q3 || 0);
+              if (sum < PUZZLE_MAX_POINTS) return;
+              verifiedPoints = sum;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not verify completion in Supabase:', err);
+          return;
+        }
+      }
+
+      congratsShown = true;
+      try {
+        await window.showPuzzleCongrats({
+          supabaseClient: client,
+          userId,
+          puzzleId: PUZZLE_ID,
+          earnedPoints: verifiedPoints,
+          maxPoints: PUZZLE_MAX_POINTS,
+          totalMax: TOTAL_HUB_MAX_POINTS,
+          homeHref: '../index.html',
+          exploreHref: '../index.html#puzzleGrid'
+        });
+      } catch (err) {
+        congratsShown = false;
+        console.warn('Could not display completion modal:', err);
+      }
+    }
+
     function updateScoreUI() {
       scoreTextQ1.textContent = `Score: ${questionScores.q1} / 10`;
       scoreTextQ2.textContent = `Score: ${questionScores.q2} / 10`;
@@ -1129,7 +1212,10 @@
         }
 
         updateScoreUI();
-        if (shouldSave) saveProgress(questionScores[itemKey] > 0);
+        if (shouldSave) {
+          saveProgress(questionScores[itemKey] > 0);
+          await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2 + questionScores.q3);
+        }
       } catch (err) {
         console.error(`Failed to grade ${itemKey}:`, err);
         statusEl.textContent = 'Could not verify answer — check connection';
@@ -1152,7 +1238,9 @@
         gradeQ2(false),
         gradeQ3(false)
       ]);
-      saveProgress(questionScores.q1 + questionScores.q2 + questionScores.q3 > 0);
+      const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+      saveProgress(total > 0);
+      await maybeShowPuzzleCongrats(total);
     }
 
     function resetQuestionFeedback(qNum) {
@@ -1357,8 +1445,10 @@
           'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
           { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
         );
+        puzzleSupabaseClient = client;
         const { data: auth, error: authError } = await client.auth.getUser();
         if (authError || !auth?.user) throw new Error('Sign in required');
+        puzzleUserId = auth.user.id;
         STORAGE_KEY = BASE_PROGRESS_KEY + '_user_' + auth.user.id;
         // Only this user's local intermediate progress is restored.
         resetPuzzleView();
@@ -1370,16 +1460,19 @@
         if (error) throw error;
         const byKey = {};
         (data || []).forEach(row => { byKey[row.item_key] = row.points; });
-      questionScores.q1 = Number(byKey.q1) === 10 ? 10 : 0;
-      questionScores.q2 = Number(byKey.q2) === 10 ? 10 : 0;
-      questionScores.q3 = Number(byKey.q3) === 20 ? 20 : 0;
-      updateScoreUI();
-      [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
-        if (questionScores[key] > 0) {
-          el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
-          el.className = 'answer-status-line correct';
+        questionScores.q1 = Number(byKey.q1) === 10 ? 10 : 0;
+        questionScores.q2 = Number(byKey.q2) === 10 ? 10 : 0;
+        questionScores.q3 = Number(byKey.q3) === 20 ? 20 : 0;
+        updateScoreUI();
+        [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
+          if (questionScores[key] > 0) {
+            el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
+            el.className = 'answer-status-line correct';
+          }
+        });
+        if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= PUZZLE_MAX_POINTS) {
+          congratsShown = true;
         }
-      });
 
         notice.textContent = 'Saved scores loaded from Supabase.';
       } catch (err) {
@@ -1413,3 +1506,4 @@
 </script>
 </body>
 </html>
+```[cite: 1]

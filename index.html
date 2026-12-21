@@ -62,11 +62,11 @@
 <div class="rank-panel"><div class="rank-main"><span id="rankIcon" class="rank-icon" aria-hidden="true">🧩</span><div class="rank-text"><div class="rank-label">Your rank</div><div id="rankTitle" class="rank-title">Unranked</div></div><div id="rankNext" class="rank-next"></div></div><div class="rank-bar"><div id="rankFill" class="rank-fill"></div></div><details class="rank-ladder"><summary>See all 10 ranks</summary><ol id="rankList" class="rank-list"></ol></details></div>
 <section id="achievementsPanel" class="ach-panel" aria-label="Achievements">
 <div class="ach-head"><h2 class="ach-title">🏅 Achievements</h2><span id="achievementsCount" class="ach-count">0 / 9 unlocked</span></div>
-<details class="ach-reveal"><summary>Show badges</summary><div id="achievementsGrid" class="ach-grid"></div></details>
+<details id="achievementsReveal" class="ach-reveal"><summary id="achievementsSummary">Show badges</summary><div id="achievementsGrid" class="ach-grid"></div></details>
 </section>
 <section class="lb-panel" aria-label="Leaderboard">
 <h2 class="lb-title">🏆 Leaderboard <span class="lb-sub">Top 10 + your place</span></h2>
-<details class="lb-reveal"><summary>Show leaderboard</summary><p id="lbMessage" class="lb-message">Loading...</p><ol id="lbList" class="lb-list"></ol></details>
+<details id="leaderboardReveal" class="lb-reveal"><summary id="leaderboardSummary">Show leaderboard</summary><p id="lbMessage" class="lb-message">Loading...</p><ol id="lbList" class="lb-list"></ol></details>
 </section>
 <section class="tier" data-tier="easy"><div class="tier-head"><h2 class="tier-title">Easy Puzzles</h2><span id="tierCount" class="tier-count">0 / 26 solved</span></div><p class="tier-sub">Warm-up round. Solve a puzzle to light up its slot.</p><div id="tierTracker" class="tier-tracker"><div class="tracker-header"><div class="tracker-label">Clue tracker</div><button id="toggleTrackerBtn" type="button" class="tracker-toggle" aria-expanded="true" aria-controls="clueSlots">Hide slots</button></div><div class="tracker-bar"><div id="trackerFill" class="tracker-fill"></div></div><div id="clueSlots" class="clue-slots" aria-label="Clue tracker slots"></div></div>
 <div class="controls-bar" aria-label="Filter and sort puzzles">
@@ -75,7 +75,7 @@
    <button type="button" class="filter-btn active" data-filter="all">All puzzles</button>
    <button type="button" class="filter-btn" data-filter="not_started">Not started</button>
    <button type="button" class="filter-btn" data-filter="in_progress">In progress</button>
-   <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+   <button type="button" class="filter-btn" data-filter="completed">Solved</button>
    <button type="button" class="filter-btn" data-filter="codes">Scripts &amp; Codes</button>
    <button type="button" class="filter-btn" data-filter="languages">Languages</button>
    <button type="button" class="filter-btn" data-filter="culture">Culture</button>
@@ -172,6 +172,15 @@ const $=id=>document.getElementById(id);
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function markInternalNav(){try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}}
 function isRecentInternalNav(){try{const ts=Number(sessionStorage.getItem(NAV_KEY)||'0');return !!(ts&&Date.now()-ts<5000);}catch(_){return false;}}
+
+function bindDetailsToggle(detailsEl,summaryEl,showText,hideText){
+ if(!detailsEl||!summaryEl)return;
+ const sync=()=>{summaryEl.textContent=detailsEl.open?hideText:showText;};
+ detailsEl.addEventListener('toggle',sync);
+ sync();
+}
+bindDetailsToggle($('achievementsReveal'),$('achievementsSummary'),'Show badges','Hide badges');
+bindDetailsToggle($('leaderboardReveal'),$('leaderboardSummary'),'Show leaderboard','Hide leaderboard');
 
 let activeFilter='all',activeSort='number';
 let trackerCollapsed=matchMedia('(max-width: 600px)').matches;
