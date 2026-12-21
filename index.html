@@ -31,7 +31,7 @@
 </script>
 <section id="authView" class="card auth-card">
 <script>if(document.documentElement.dataset.prepaintAuth==='1'){document.currentScript.parentElement.style.display='none';}</script>
-<div class="hero"><div class="hero-tiles" aria-hidden="true"><span style="--c:#6d28d9;--i:0">A</span><span style="--c:#0369a1;--i:1">Ω</span><span style="--c:#be185d;--i:2">Ж</span><span style="--c:#6d28d9;--i:3">あ</span><span style="--c:#0369a1;--i:4">文</span><span style="--c:#B45309;--i:5">?</span></div><p class="hero-name">Cipher Quest</p><p class="hero-sub">St Chris's Puzzle Club Hub</p><ul class="hero-stats"><li>26 puzzles</li><li>1040 points</li><li>10 ranks</li></ul><p class="hero-line">Crack codes, explore languages, discover cultures.</p></div>
+<div class="hero"><div class="hero-tiles" aria-hidden="true"><span style="--c:#6d28d9;--i:0">A</span><span style="--c:#0369a1;--i:1">Ω</span><span style="--c:#be185d;--i:2">Ж</span><span style="--c:#6d28d9;--i:3">あ</span><span style="--c:#0369a1;--i:4">文</span><span style="--c:#B45309;--i:5">?</span></div><p class="hero-name">Cipher Quest</p><p class="hero-sub">St Chris's Puzzle Club Hub</p><ul class="hero-stats"><li><span data-count="puzzles">26</span> puzzles</li><li><span data-count="points">1040</span> points</li><li><span data-count="ranks">10</span> ranks</li></ul><p class="hero-line">Crack codes, explore languages, discover cultures.</p></div>
 <h1 id="authTitle">Sign In</h1><p id="authSubtitle" class="subtitle">Log in with your username and password.</p>
 <div class="mode-tabs"><button id="tabSignIn" type="button" class="tab-btn active">Sign In</button><button id="tabSignUp" type="button" class="tab-btn">Create Account</button></div>
 <form id="loginForm"><div class="field"><label for="loginIdentifier">Username</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="Enter your username"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password"></div><button id="loginBtn" type="submit" class="btn btn-primary">Sign In</button><div class="link-row">Forgot your password? Ask an admin to reset it for you.</div></form>
@@ -53,7 +53,7 @@
 <div class="topbar"><div><h1>Cipher Quest</h1><p class="home-sub">St Chris's Puzzle Club Hub</p><div class="user-meta"><span>Signed in as</span><span id="displayUsername" class="username-label">User</span><span id="displayRole" class="role-badge">user</span></div></div><div class="actions-row"><a id="adminLink" href="./admin.html" class="btn btn-admin" style="display:none">Admin Panel</a><button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button></div></div>
 <section class="intro-banner" aria-label="Welcome and how to play">
 <h2 class="intro-title">Welcome to the Puzzle Challenge!</h2>
-<p class="intro-lead">Travel through languages, cultures and secret codes as you tackle 26 puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
+<p class="intro-lead">Travel through languages, cultures and secret codes as you tackle <span data-count="puzzles">26</span> puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
 <ol class="intro-steps">
 <li>Choose a puzzle.</li>
 <li>Solve the clues and submit your answers.</li>
@@ -62,7 +62,7 @@
 </section>
 <div class="score-banner"><span>Your total score</span><span id="totalScore" class="score-value">0 / 1040 pts</span></div>
 <div class="sync-status" id="syncPanel" style="display:none"><span id="syncStatus" role="status" aria-live="polite">Checking cloud scores...</span> <button id="retrySyncBtn" type="button" class="btn btn-secondary" style="display:none;margin-left:.5rem;padding:.3rem .65rem;font-size:.8rem">Retry sync</button></div>
-<div class="rank-panel"><div class="rank-main"><span id="rankIcon" class="rank-icon" aria-hidden="true">🧩</span><div class="rank-text"><div class="rank-label">Your rank</div><div id="rankTitle" class="rank-title">Unranked</div></div><div id="rankNext" class="rank-next"></div></div><div class="rank-bar"><div id="rankFill" class="rank-fill"></div></div><details class="rank-ladder"><summary>See all 10 ranks</summary><ol id="rankList" class="rank-list"></ol></details></div>
+<div class="rank-panel"><div class="rank-main"><span id="rankIcon" class="rank-icon" aria-hidden="true">🧩</span><div class="rank-text"><div class="rank-label">Your rank</div><div id="rankTitle" class="rank-title">Unranked</div></div><div id="rankNext" class="rank-next"></div></div><div class="rank-bar"><div id="rankFill" class="rank-fill"></div></div><details class="rank-ladder"><summary>See all <span data-count="ranks">10</span> ranks</summary><ol id="rankList" class="rank-list"></ol></details></div>
 <section id="achievementsPanel" class="ach-panel" aria-label="Achievements">
 <div class="ach-head"><h2 class="ach-title">🏅 Achievements</h2><span id="achievementsCount" class="ach-count">0 / 9 unlocked</span></div>
 <details id="achievementsReveal" class="ach-reveal"><summary id="achievementsSummary">Show badges</summary><div id="achievementsGrid" class="ach-grid"></div></details>
@@ -188,10 +188,12 @@ const ACHIEVEMENTS=[
  {id:'polyglot_trio',icon:'🌐',name:'Polyglot Trio',desc:'Complete at least 1 puzzle in every category',check:s=>s.byCategory.languages>=1&&s.byCategory.codes>=1&&s.byCategory.culture>=1},
  {id:'momentum_starter',icon:'⚡',name:'Momentum Starter',desc:'Earn 200+ total points',check:s=>s.totalPoints>=200},
  {id:'perfect_solver',icon:'⭐',name:'Perfect Solver',desc:'Complete ten puzzles',check:s=>s.solvedCount>=10},
- {id:'halfway_hero',icon:'💎',name:'Halfway Hero',desc:'Complete 13 puzzles',check:s=>s.solvedCount>=13},
- {id:'puzzle_master',icon:'👑',name:'Puzzle Master',desc:'Complete all 26 puzzles',check:s=>s.solvedCount>=PUZZLE_COUNT}
+ {id:'halfway_hero',icon:'💎',name:'Halfway Hero',desc:'Complete '+Math.ceil(PUZZLES.length/2)+' puzzles',check:s=>s.solvedCount>=Math.ceil(PUZZLE_COUNT/2)},
+ {id:'puzzle_master',icon:'👑',name:'Puzzle Master',desc:'Complete all '+PUZZLES.length+' puzzles',check:s=>s.solvedCount>=PUZZLE_COUNT}
 ];
 const TOTAL_MAX=Object.values(PUZZLE_MAX).reduce((a,b)=>a+b,0),PUZZLE_COUNT=PUZZLES.length;
+const COUNTS={puzzles:PUZZLE_COUNT,points:TOTAL_MAX,ranks:RANKS.length};
+document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=COUNTS[el.dataset.count];});
 function rankThreshold(i){return Math.ceil(TOTAL_MAX*(i+1)/RANKS.length);}
 const $=id=>document.getElementById(id);
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
