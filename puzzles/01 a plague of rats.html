@@ -800,7 +800,8 @@
       } catch (_) {}
     }
 
-    const STORAGE_KEY = 'plague_of_rats_scored_answers_v2_guest';
+    let STORAGE_KEY = 'plague_of_rats_scored_answers_v2_guest';
+      const BASE_PROGRESS_KEY = STORAGE_KEY;
 
     const tbody = document.getElementById('clues-tbody');
 
@@ -1121,7 +1122,7 @@
           statusEl.textContent = `Correct (+${pts} pts)${devTag}`;
           statusEl.className = 'answer-status-line correct';
         } else {
-          questionScores[itemKey] = 0;
+          questionScores[itemKey] = Math.max(0, questionScores[itemKey]);
           scoreBox.classList.add('wrong');
           statusEl.textContent = `Incorrect (0 / ${maxPoints} pts)${devTag}`;
           statusEl.className = 'answer-status-line incorrect';
@@ -1342,7 +1343,52 @@
     });
 
     resetPuzzleView();
-    loadProgress();
+    async function restoreCloudScores() {
+      const notice = document.createElement('p');
+      notice.setAttribute('role', 'status');
+      notice.style.cssText = 'margin:.6rem 0;color:#075985;font-weight:600';
+      notice.textContent = 'Loading saved scores from Supabase...';
+      const section = document.querySelector('.answers-card') || document.querySelector('section[aria-label="Your Answers"]');
+      if (section) section.prepend(notice);
+      try {
+        if (!window.supabase?.createClient) throw new Error('Supabase library unavailable');
+        const client = window.supabase.createClient(
+          'https://gxhqaeybkjplooscyuat.supabase.co',
+          'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
+          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+        );
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || !auth?.user) throw new Error('Sign in required');
+        STORAGE_KEY = BASE_PROGRESS_KEY + '_user_' + auth.user.id;
+        // Only this user's local intermediate progress is restored.
+        resetPuzzleView();
+        loadProgress();
+        const { data, error } = await client.from('puzzle_item_scores')
+          .select('item_key,points')
+          .eq('user_id', auth.user.id)
+          .eq('puzzle_id', PUZZLE_ID);
+        if (error) throw error;
+        const byKey = {};
+        (data || []).forEach(row => { byKey[row.item_key] = row.points; });
+      questionScores.q1 = Number(byKey.q1) === 10 ? 10 : 0;
+      questionScores.q2 = Number(byKey.q2) === 10 ? 10 : 0;
+      questionScores.q3 = Number(byKey.q3) === 20 ? 20 : 0;
+      updateScoreUI();
+      [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
+        if (questionScores[key] > 0) {
+          el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
+          el.className = 'answer-status-line correct';
+        }
+      });
+
+        notice.textContent = 'Saved scores loaded from Supabase.';
+      } catch (err) {
+        console.error('Could not restore cloud question scores:', err);
+        notice.textContent = 'Could not load saved scores. Please reload or check your connection before submitting answers.';
+        notice.style.color = '#991b1b';
+      }
+    }
+    restoreCloudScores();
 
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>International Bingo</title>
@@ -166,7 +166,8 @@
         } catch (_) {}
       }
 
-      const STORAGE_KEY = 'international_bingo_scored_answers_v1_guest';
+      let STORAGE_KEY = 'international_bingo_scored_answers_v1_guest';
+      const BASE_PROGRESS_KEY = STORAGE_KEY;
       const TOTAL_SLOTS = 25;
       const rowsData = [
         { word: "四", lang: "zh-Hans", presetAns: "", key: 1, preset: false },
@@ -498,7 +499,7 @@
           });
           const isCorrect = Boolean(result && result.correct);
           const earned = isCorrect ? (Number(result.points) || cfg.maxPts) : 0;
-          scores[`q${num}`] = earned;
+          scores[`q${num}`] = Math.max(scores[`q${num}`], earned);
 
           pill.textContent = `Score: ${earned} / ${cfg.maxPts}`;
           pill.classList.toggle("earned", isCorrect);
@@ -507,7 +508,7 @@
           if (shouldSave) saveProgress(isCorrect);
         } catch (err) {
           console.error(`Failed to grade q${num}:`, err);
-          scores[`q${num}`] = 0;
+          scores[`q${num}`] = Math.max(0, scores[`q${num}`]);
           pill.textContent = `Verify error (0 / ${cfg.maxPts})`;
           pill.classList.add("wrong");
           updateTotals();
@@ -517,7 +518,7 @@
       function resetQuestionFeedback(num) {
         const cfg = questionConfig[num];
         const pill = document.getElementById(`p${num}`);
-        scores[`q${num}`] = 0;
+        scores[`q${num}`] = Math.max(0, scores[`q${num}`]);
         if (pill && cfg) {
           pill.textContent = `Score: 0 / ${cfg.maxPts}`;
           pill.classList.remove("earned", "wrong");
@@ -542,7 +543,7 @@
           const cfg = questionConfig[num];
           const input = document.getElementById(`q${num}`);
           const pill = document.getElementById(`p${num}`);
-          scores[`q${num}`] = 0;
+          scores[`q${num}`] = Math.max(0, scores[`q${num}`]);
           if (input) input.value = "";
           if (pill && cfg) {
             pill.textContent = `Score: 0 / ${cfg.maxPts}`;
@@ -652,7 +653,52 @@
       renderRows();
       initAnswers();
       resetPuzzleView();
-      loadProgress();
+    async function restoreCloudScores() {
+      const notice = document.createElement('p');
+      notice.setAttribute('role', 'status');
+      notice.style.cssText = 'margin:.6rem 0;color:#075985;font-weight:600';
+      notice.textContent = 'Loading saved scores from Supabase...';
+      const section = document.querySelector('.answers-card') || document.querySelector('section[aria-label="Your Answers"]');
+      if (section) section.prepend(notice);
+      try {
+        if (!window.supabase?.createClient) throw new Error('Supabase library unavailable');
+        const client = window.supabase.createClient(
+          'https://gxhqaeybkjplooscyuat.supabase.co',
+          'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
+          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+        );
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || !auth?.user) throw new Error('Sign in required');
+        STORAGE_KEY = BASE_PROGRESS_KEY + '_user_' + auth.user.id;
+        // Only this user's local intermediate progress is restored.
+        resetPuzzleView();
+        loadProgress();
+        const { data, error } = await client.from('puzzle_item_scores')
+          .select('item_key,points')
+          .eq('user_id', auth.user.id)
+          .eq('puzzle_id', PUZZLE_ID);
+        if (error) throw error;
+        const byKey = {};
+        (data || []).forEach(row => { byKey[row.item_key] = row.points; });
+      [1, 2, 3].forEach((n) => {
+        const key = 'q' + n;
+        const max = questionConfig[n].maxPts;
+        scores[key] = Number(byKey[key]) === max ? max : 0;
+        const pill = document.getElementById('p' + n);
+        pill.textContent = scores[key] ? 'Already earned: ' + scores[key] + ' / ' + max : 'Score: 0 / ' + max;
+        pill.classList.toggle('earned', scores[key] > 0);
+        pill.classList.remove('wrong');
+      });
+      updateTotals();
+
+        notice.textContent = 'Saved scores loaded from Supabase.';
+      } catch (err) {
+        console.error('Could not restore cloud question scores:', err);
+        notice.textContent = 'Could not load saved scores. Please reload or check your connection before submitting answers.';
+        notice.style.color = '#991b1b';
+      }
+    }
+      restoreCloudScores();
 
       window.addEventListener("pageshow", (e) => {
         if (e.persisted) {
