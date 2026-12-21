@@ -10,6 +10,7 @@
 #authView{overflow:hidden}.hero{margin:-1.75rem -1.75rem 1.5rem;padding:1.5rem 1.25rem 1.25rem;background:#0b2f3a;color:white;text-align:center}.hero-tiles{display:flex;justify-content:center;gap:.4rem;margin-bottom:.9rem}.hero-tiles span{width:2.6rem;height:2.9rem;display:grid;place-items:center;border-radius:8px;background:white;color:#0b2f3a;font-size:1.35rem;font-weight:800;border-bottom:4px solid var(--c);animation:tile-in .45s both;animation-delay:calc(var(--i)*90ms)}.hero-tiles span:last-child{background:#FFC400}.hero-name{margin:0;font-size:1.7rem;font-weight:800}.hero-sub{margin:0 0 .8rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFC400}.hero-line{margin:.8rem 0 0;color:#cbd5e1;font-size:.95rem}.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.hero-stats li{padding:.2rem .7rem;border-radius:999px;border:1px solid #ffffff40;font-size:.8rem;font-weight:700;color:#5eead4}@keyframes tile-in{from{opacity:0;transform:translateY(-10px) rotate(-8deg)}}@media(max-width:420px){.hero{margin:-1rem -1rem 1.25rem}.hero-tiles span{width:2.2rem;height:2.5rem;font-size:1.15rem}}@media(prefers-reduced-motion:reduce){.hero-tiles span{animation:none}}
 .home-sub{margin:0 0 .6rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#92400e}
 .site-version{margin-top:1rem;text-align:center;font-size:.75rem;color:#64748b}
+.topbar{flex-wrap:nowrap;align-items:center}.home-title{flex:1;min-width:0}.home-title h1,.home-sub{margin:0;white-space:nowrap;line-height:1.15}.home-title span{display:inline-block}.home-sub{margin-top:.2rem}.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}@media(max-width:600px){.topbar{flex-direction:column;align-items:stretch}.home-title{flex:none}}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@
 <div id="forcePasswordMessage" class="msg-box" role="status" aria-live="polite"></div>
 </section>
 <section id="homeView" class="card" style="display:none">
-<div class="topbar"><div><h1>Cipher Quest</h1><p class="home-sub">St Chris's Puzzle Club Hub</p><div class="user-meta"><span>Signed in as</span><span id="displayUsername" class="username-label">User</span><span id="displayRole" class="role-badge">user</span></div></div><div class="actions-row"><a id="adminLink" href="./admin.html" class="btn btn-admin" style="display:none">Admin Panel</a><button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button></div></div>
+<div class="topbar"><div class="home-title"><h1><span>Cipher Quest</span></h1><p class="home-sub"><span>St Chris's Puzzle Club Hub</span></p></div><div class="top-right"><div class="actions-row"><a id="adminLink" href="./admin.html" class="btn btn-admin" style="display:none">Admin Panel</a><button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button></div><div class="user-meta"><span>Signed in as</span><span id="displayUsername" class="username-label">User</span><span id="displayRole" class="role-badge">user</span></div></div></div>
 <section class="intro-banner" aria-label="Welcome and how to play">
 <h2 class="intro-title">Welcome to the Puzzle Challenge!</h2>
 <p class="intro-lead">Travel through languages, cultures and secret codes as you tackle <span data-count="puzzles">26</span> puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
@@ -250,6 +251,19 @@ PUZZLES.forEach(([id,title,file,description,category],i)=>{
  });slots.appendChild(slot);
 });
 $('adminLink').addEventListener('click',markInternalNav);
+// Size the homepage title and subtitle so each fills the width beside the buttons.
+const titleBox=document.querySelector('.home-title');
+function fitTitle(){
+ const width=titleBox.clientWidth;
+ if(!width)return;
+ titleBox.querySelectorAll('span').forEach(span=>{
+  const line=span.parentElement;
+  line.style.fontSize='100px';
+  line.style.fontSize=Math.floor(100*(width-2)/span.getBoundingClientRect().width*10)/10+'px';
+ });
+}
+if(window.ResizeObserver)new ResizeObserver(fitTitle).observe(titleBox);
+if(document.fonts)document.fonts.ready.then(fitTitle);
 
 function getPuzzleStatus(id,points,maxPts){
  const done=maxPts>0&&points>=maxPts;
