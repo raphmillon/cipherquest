@@ -695,20 +695,7 @@
     (function () {
       const PUZZLE_ID = 'borrowed';
 
-      const TABLE_RULES = [
-        { id: 'lang-1',  valid: ['french'] },
-        { id: 'lang-2',  valid: ['swahili'] },
-        { id: 'lang-3',  valid: ['japanese'] },
-        { id: 'lang-4',  valid: ['gaelic (scottish)', 'scottish gaelic', 'gaelic'] },
-        { id: 'lang-5',  valid: ['german'] },
-        { id: 'lang-6',  valid: ['dutch'] },
-        { id: 'lang-7',  valid: ['italian'] },
-        { id: 'lang-8',  valid: ['russian'] },
-        { id: 'lang-9',  valid: ['spanish'] },
-        { id: 'lang-10', valid: ['urdu'] },
-        { id: 'lang-11', valid: ['hindi'] }
-      ];
-
+        const TABLE_RULES = Array.from({length: 11}, (_, i) => ({id: 'lang-' + (i + 1)}));
       function saveHubScore(id, perQuestion, max) {
         try {
           const all = JSON.parse(localStorage.getItem('puzzlehub_scores_v1') || '{}');
@@ -779,44 +766,54 @@
         });
       });
 
-      function validateTable() {
-        let correctCount = 0;
-        const seen = new Set();
-        let duplicateFound = false;
-
-        tableInputs.forEach(({ input, valid }) => {
-          if (!input) return;
-          const val = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
-          input.classList.remove('solved', 'wrong');
-          if (!val) return;
-
-          if (valid.includes(val)) {
-            const canonical = valid[0];
-            if (seen.has(canonical)) {
-              duplicateFound = true;
-              input.classList.add('wrong');
-            } else {
-              seen.add(canonical);
-              correctCount += 1;
-              input.classList.add('solved');
-            }
-          } else {
-            input.classList.add('wrong');
+        async function validateTable() {
+          if (!cloudReady || checkTableBtn.disabled) return;
+          checkTableBtn.disabled = true;
+          checkTableBtn.textContent = 'Checking...';
+          let duplicateFound = false;
+          let unavailable = false;
+          const normalizeLanguage = v => v.trim().toLowerCase().replace(/\s+/g, ' ');
+          // Enforce the one-language-once rule without storing the answer key in HTML.
+          const entries = tableInputs.map(({input}) => ({input, value: normalizeLanguage(input?.value || '')}));
+          const counts = new Map();
+          entries.forEach(({value}) => { if (value) counts.set(value, (counts.get(value) || 0) + 1); });
+          try {
+            await Promise.all(entries.map(async ({input, value}) => {
+              if (!input || !value) return;
+              if (counts.get(value) > 1) {
+                duplicateFound = true;
+                input.classList.remove('solved');
+                input.classList.add('wrong');
+                return;
+              }
+              if (input.classList.contains('solved')) return;
+              input.readOnly = true;
+              try {
+                const result = await window.PuzzleGrader.check({
+                  puzzleId: PUZZLE_ID, itemKey: input.id, guess: value
+                });
+                input.classList.toggle('solved', result?.correct === true);
+                input.classList.toggle('wrong', result?.correct !== true);
+              } catch (err) {
+                unavailable = true;
+                console.error('Verification failed for ' + input.id, err);
+                input.classList.remove('wrong');
+              } finally {
+                input.readOnly = input.classList.contains('solved');
+              }
+            }));
+            const correctCount = tableInputs.filter(({input}) => input?.classList.contains('solved')).length;
+            if (tableFeedback) tableFeedback.textContent =
+              `Checked: ${correctCount} / ${tableInputs.length} correct.` +
+              (duplicateFound ? ' Each language must be used once.' : '') +
+              (unavailable ? ' Some answers could not be verified; please retry.' : '');
+            saveProgress(correctCount > 0);
+          } finally {
+            checkTableBtn.disabled = false;
+            checkTableBtn.textContent = 'Check Table Entries';
           }
-        });
-
-        if (tableFeedback) {
-          tableFeedback.textContent = duplicateFound
-            ? `Checked: ${correctCount} / ${tableInputs.length} correct (each language must be used once).`
-            : `Checked: ${correctCount} / ${tableInputs.length} correct.`;
         }
-        saveProgress(tableInputs.some(({ input }) => input && input.classList.contains('solved')));
-      }
-
-      if (checkTableBtn) {
-        checkTableBtn.addEventListener('click', validateTable);
-      }
-
+        if (checkTableBtn) checkTableBtn.addEventListener('click', validateTable);
       function updateScoreUI() {
         if (scoreTextQ1) scoreTextQ1.textContent = `Score: ${questionScores.q1} / 10`;
         if (scoreTextQ2) scoreTextQ2.textContent = `Score: ${questionScores.q2} / 10`;
@@ -1093,8 +1090,58 @@
         });
       }
 
+        async function restoreCloudScores() {
+          cloudReady = false;
+          const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, checkTableBtn, clearBtn].filter(Boolean);
+          buttons.forEach(b => { b.disabled = true; });
+          let notice = document.getElementById('cloud-score-status');
+          if (!notice) {
+            notice = document.createElement('p');
+            notice.id = 'cloud-score-status';
+            notice.setAttribute('role','status');
+            notice.style.cssText = 'margin:0 0 1rem;color:#075985;font-weight:600';
+            document.querySelector('.answers-card').prepend(notice);
+          }
+          notice.textContent = 'Loading saved scores from Supabase...';
+          try {
+            if (!window.supabase?.createClient) throw new Error('Supabase unavailable');
+            const client = window.supabase.createClient(
+              'https://gxhqaeybkjplooscyuat.supabase.co',
+              'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
+              {auth:{storage:window.sessionStorage,persistSession:true,detectSessionInUrl:false}}
+            );
+            const {data:auth,error:authErr} = await client.auth.getUser();
+            if (authErr || !auth?.user) throw new Error('Sign in required');
+            STORAGE_KEY = BASE_STORAGE_KEY + '_user_' + auth.user.id;
+            resetPuzzleView();
+            loadProgress();
+            const {data,error} = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id',auth.user.id).eq('puzzle_id',PUZZLE_ID);
+            if (error) throw error;
+            const byKey = {};
+            (data || []).forEach(r => {byKey[r.item_key] = Number(r.points) || 0;});
+            questionScores.q1 = byKey.q1 === 10 ? 10 : 0;
+            questionScores.q2 = byKey.q2 === 10 ? 10 : 0;
+            questionScores.q3 = byKey.q3 === 20 ? 20 : 0;
+            updateScoreUI();
+            [['q1',statusQ1],['q2',statusQ2],['q3',statusQ3]].forEach(([key,el]) => {
+              if (el && questionScores[key] > 0) {
+                el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
+                el.className = 'answer-status-line correct';
+              }
+            });
+            cloudReady = true;
+            notice.textContent = 'Saved scores loaded from Supabase.';
+            buttons.forEach(b => {b.disabled = false;});
+            updateScoreUI();
+          } catch (err) {
+            console.error('Score restoration failed:',err);
+            notice.textContent = 'Could not load saved scores. Reload or check your connection.';
+            notice.style.color = '#991b1b';
+          }
+        }
       resetPuzzleView();
-      loadProgress();
+      restoreCloudScores();
 
       window.addEventListener('pageshow', (e) => {
         if (e.persisted) {
