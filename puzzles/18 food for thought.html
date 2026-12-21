@@ -74,6 +74,12 @@
     .save-status { font-size: 0.85rem; color: #15803d; font-weight: 600; opacity: 0; transition: opacity 0.3s; }
     .save-status.visible { opacity: 1; }
   </style>
+<!-- Puzzle Hub authentication guard -->
+<style>
+  html:not(.auth-verified) #puzzle-app { display: none !important; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="../assets/auth-guard.js"></script>
 </head>
 <body>
   <div id="puzzle-app">
