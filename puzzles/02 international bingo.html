@@ -179,19 +179,6 @@
         { word: "五十二", lang: "zh-Hans", presetAns: "", key: 3, preset: false }
       ];
 
-      const normWord = (str) => str.toLowerCase().replace(/[-\s]+/g, " ").trim();
-
-      const ROW_ANSWERS = {
-        "row-1": ["four"],
-        "row-2": ["eleven"],
-        "row-3": ["three thousand and twenty"],
-        "row-4": ["forty eight"],
-        "row-5": ["thirty"],
-        "row-6": ["eighty seven"],
-        "row-7": ["sixty four"],
-        "row-8": ["fifty two"]
-      };
-
       const scores = { q1: 0, q2: 0, q3: 0 };
       const questionConfig = {
         1: { itemKey: 'q1', maxPts: 10 },
@@ -381,24 +368,54 @@
             saveProgress();
           };
 
-          const validateRow = () => {
-            if (ctrl.solved || ctrl.checking) return;
-            const typed = normWord(inputs.map((el) => el.value).join(""));
-            const accepted = ROW_ANSWERS[ctrl.id] || [];
-            const isCorrect = accepted.some((ans) => normWord(ans) === typed);
-
-            if (isCorrect) {
-              setRowSolved(ctrl, true, true);
-              saveProgress(true);
-            } else {
-              tr.classList.add("wrong");
-              retryRowBtn.classList.add("visible");
-              msgSpan.textContent = typed ? "Wrong answer" : "Empty";
-              msgSpan.className = "row-msg err";
-              saveProgress();
-            }
-          };
-
+          const validateRow = async () => {
+              if (ctrl.solved || ctrl.checking) return;
+              const typed = inputs.map((el) => el.value).join("").trim();
+              if (!typed) {
+                tr.classList.add("wrong");
+                retryRowBtn.classList.add("visible");
+                msgSpan.textContent = "Empty";
+                msgSpan.className = "row-msg err";
+                return;
+              }
+              ctrl.checking = true;
+              checkRowBtn.disabled = true;
+              checkRowBtn.textContent = "Checking...";
+              retryRowBtn.classList.remove("visible");
+              msgSpan.textContent = "Verifying...";
+              msgSpan.className = "row-msg";
+              // Prevent edits while the request is in flight, without changing saved progress.
+              inputs.forEach((el) => { el.readOnly = true; });
+              try {
+                const result = await window.PuzzleGrader.check({
+                  puzzleId: PUZZLE_ID,
+                  itemKey: ctrl.id,
+                  guess: typed
+                });
+                if (result && result.correct === true) {
+                  setRowSolved(ctrl, true, true);
+                  saveProgress(true);
+                } else {
+                  tr.classList.add("wrong");
+                  retryRowBtn.classList.add("visible");
+                  msgSpan.textContent = "Wrong answer";
+                  msgSpan.className = "row-msg err";
+                  saveProgress();
+                }
+              } catch (err) {
+                console.error("Failed to verify " + ctrl.id + ":", err);
+                tr.classList.remove("wrong");
+                msgSpan.textContent = "Verification unavailable. Try again.";
+                msgSpan.className = "row-msg err";
+              } finally {
+                ctrl.checking = false;
+                if (!ctrl.solved) {
+                  inputs.forEach((el) => { el.readOnly = false; });
+                  checkRowBtn.disabled = false;
+                  checkRowBtn.textContent = "Check";
+                }
+              }
+            };
           inputs.forEach((inp, colIdx) => {
             inp.addEventListener("input", () => {
               if (inp.readOnly) return;
