@@ -711,7 +711,9 @@
         } catch (_) {}
       }
 
-      const STORAGE_KEY = 'borrowed_scored_answers_v1_guest';
+      const BASE_STORAGE_KEY = 'borrowed_scored_answers_v1_guest';
+      let STORAGE_KEY = null;
+      let cloudReady = false;
 
       const toggleDescBtn = document.getElementById('toggle-desc-btn');
       const instructionsBody = document.getElementById('instructions-body');
@@ -1145,8 +1147,7 @@
 
       window.addEventListener('pageshow', (e) => {
         if (e.persisted) {
-          resetPuzzleView();
-          loadProgress();
+          restoreCloudScores();
         }
       });
     })();
