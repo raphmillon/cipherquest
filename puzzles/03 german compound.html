@@ -735,10 +735,29 @@
     const PUZZLE_ID = 'german_compound';
     const PUZZLE_MAX_POINTS = 40;
     const TOTAL_HUB_MAX_POINTS = 1040;
+    const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
 
     let puzzleSupabaseClient = null;
     let puzzleUserId = null;
     let congratsShown = false;
+
+    function getPuzzleSupabaseClient() {
+      if (puzzleSupabaseClient) return puzzleSupabaseClient;
+      if (window.__puzzleHubSupabaseClient) {
+        puzzleSupabaseClient = window.__puzzleHubSupabaseClient;
+        return puzzleSupabaseClient;
+      }
+      if (window.supabase?.createClient) {
+        puzzleSupabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY,
+          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+        );
+        window.__puzzleHubSupabaseClient = puzzleSupabaseClient;
+      }
+      return puzzleSupabaseClient;
+    }
 
     const TABLE_RULES = Array.from({ length: 6 }, (_, i) => [
       { id: `row-${i + 1}-left` }, { id: `row-${i + 1}-right` }
@@ -865,17 +884,8 @@
         return;
       }
 
-      let client = puzzleSupabaseClient;
+      const client = getPuzzleSupabaseClient();
       let userId = puzzleUserId;
-
-      if (!client && window.supabase?.createClient) {
-        client = window.supabase.createClient(
-          'https://gxhqaeybkjplooscyuat.supabase.co',
-          'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
-          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
-        );
-        puzzleSupabaseClient = client;
-      }
 
       if (client && !userId) {
         try {
@@ -1179,13 +1189,8 @@
       }
       notice.textContent = 'Loading saved scores from Supabase...';
       try {
-        if (!window.supabase?.createClient) throw new Error('Supabase unavailable');
-        const client = window.supabase.createClient(
-          'https://gxhqaeybkjplooscyuat.supabase.co',
-          'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
-          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
-        );
-        puzzleSupabaseClient = client;
+        const client = getPuzzleSupabaseClient();
+        if (!client) throw new Error('Supabase unavailable');
         const { data: auth, error: authErr } = await client.auth.getUser();
         if (authErr || !auth?.user) throw new Error('Sign in required');
         puzzleUserId = auth.user.id;
@@ -1258,3 +1263,4 @@
 </script>
 </body>
 </html>
+```[cite: 16]

@@ -13,9 +13,12 @@
   async function verify() {
     if (!window.supabase || typeof window.supabase.createClient !== 'function') return deny();
     try {
-      const client = window.supabase.createClient(URL, KEY, {
-        auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false }
-      });
+      const client =
+        window.__puzzleHubSupabaseClient ||
+        window.supabase.createClient(URL, KEY, {
+          auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false }
+        });
+      window.__puzzleHubSupabaseClient = client;
       const sessionResult = await client.auth.getSession();
       if (sessionResult.error || !sessionResult.data?.session?.access_token) return deny();
       const result = await client.auth.getUser();

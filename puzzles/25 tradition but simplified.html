@@ -293,6 +293,7 @@
 
   <script src="../assets/grader.js"></script>
   <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
   <script>
     if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
       const devScript = document.createElement('script');
@@ -302,12 +303,30 @@
   </script>
   <script>
     (function () {
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
       const PUZZLE_ID = 'tradition_but_simplified';
       const MAX_TOTAL = 40;
       const TOTAL_HUB_MAX_POINTS = 1040;
       let puzzleSupabaseClient = null;
       let puzzleUserId = null;
       let congratsShown = false;
+
+      function getPuzzleSupabaseClient() {
+        if (puzzleSupabaseClient) return puzzleSupabaseClient;
+        if (window.__puzzleHubSupabaseClient) {
+          puzzleSupabaseClient = window.__puzzleHubSupabaseClient;
+          return puzzleSupabaseClient;
+        }
+        if (!window.supabase?.createClient) return null;
+        puzzleSupabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY,
+          { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+        );
+        window.__puzzleHubSupabaseClient = puzzleSupabaseClient;
+        return puzzleSupabaseClient;
+      }
 
       // Prompt-only Traditional characters (no answer keys stored here)
       const TRAD_ROWS = [
@@ -509,6 +528,7 @@
         if (window.PuzzleGrader && typeof window.PuzzleGrader.saveHubScore === 'function') {
           window.PuzzleGrader.saveHubScore(PUZZLE_ID, { ...questionScores }, MAX_TOTAL);
         }
+        window.PuzzleHints?.refresh();
       }
 
       async function maybeShowPuzzleCongrats(earnedPoints) {
@@ -516,17 +536,8 @@
           return;
         }
 
-        let client = puzzleSupabaseClient;
+        const client = getPuzzleSupabaseClient();
         let userId = puzzleUserId;
-
-        if (!client && window.supabase?.createClient) {
-          client = window.supabase.createClient(
-            'https://gxhqaeybkjplooscyuat.supabase.co',
-            'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
-            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
-          );
-          puzzleSupabaseClient = client;
-        }
 
         if (client && !userId) {
           try {
@@ -718,16 +729,23 @@
         }
         notice.textContent = 'Loading saved scores from Supabase...';
         try {
-          if (!window.supabase?.createClient) throw new Error('Supabase unavailable');
-          const client = window.supabase.createClient(
-            'https://gxhqaeybkjplooscyuat.supabase.co',
-            'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',
-            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
-          );
-          puzzleSupabaseClient = client;
+          const client = getPuzzleSupabaseClient();
+          if (!client) throw new Error('Supabase unavailable');
           const { data: auth, error: authErr } = await client.auth.getUser();
           if (authErr || !auth?.user) throw new Error('Sign in required');
           puzzleUserId = auth.user.id;
+          const { data: profileRow, error: resetError } = await client.from('profiles')
+            .select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (resetError) console.warn('Could not check for a score reset:', resetError);
+          else {
+            const resetMark = profileRow?.scores_reset_at || null;
+            try {
+              const markerKey = 'puzzlehub_reset_mark_' + PUZZLE_ID + '_' + auth.user.id;
+              if (sessionStorage.getItem(markerKey) !== (resetMark || '')) {
+                sessionStorage.setItem(markerKey, resetMark || '');
+              }
+            } catch (_) {}
+          }
           const { data, error } = await client.from('puzzle_item_scores')
             .select('item_key,points')
             .eq('user_id', auth.user.id)
@@ -745,12 +763,11 @@
               el.className = 'answer-status-line correct';
             }
           });
-          if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_TOTAL) {
-            congratsShown = true;
-          }
+          congratsShown = questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_TOTAL;
           notice.textContent = 'Saved scores loaded from Supabase.';
           buttons.forEach(b => { b.disabled = false; });
           updateScoreUI();
+          window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.querySelector('main.container'), scores: questionScores });
         } catch (err) {
           console.error('Score restoration failed:', err);
           notice.textContent = 'Could not load saved scores. Reload or check your connection.';
