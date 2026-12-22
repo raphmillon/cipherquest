@@ -141,6 +141,7 @@
 
   <script src="../assets/grader.js"></script>
   <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
   <script>
     if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
       const devScript = document.createElement('script');
@@ -175,6 +176,7 @@
 
       let STORAGE_KEY = 'international_bingo_scored_answers_v1_guest';
       const BASE_PROGRESS_KEY = STORAGE_KEY;
+      let resetMark = null; // Changes whenever an admin resets this player's scores.
       const TOTAL_SLOTS = 25;
       const rowsData = [
         { word: "四", lang: "zh-Hans", presetAns: "", key: 1, preset: false },
@@ -219,6 +221,7 @@
           const done = (n) => scores["q" + n] === questionConfig[n].maxPts;
           const keep = (n) => (done(n) ? (document.getElementById("q" + n)?.value || "") : "");
           const data = {
+            resetMark,
             slots,
             solvedRows,
             q1: keep(1),
@@ -244,6 +247,7 @@
         }
 
         saveHubScore(PUZZLE_ID, { q1: scores.q1, q2: scores.q2, q3: scores.q3 }, 40);
+        window.PuzzleHints?.refresh();
       }
 
       async function maybeShowPuzzleCongrats(earnedPoints) {
@@ -740,7 +744,9 @@
       initAnswers();
       resetPuzzleView();
       async function restoreCloudScores() {
+        document.getElementById('restore-notice')?.remove();
         const notice = document.createElement('p');
+        notice.id = 'restore-notice';
         notice.setAttribute('role', 'status');
         notice.style.cssText = 'margin:.6rem 0;color:#075985;font-weight:600';
         notice.textContent = 'Loading saved scores from Supabase...';
@@ -758,6 +764,17 @@
           if (authError || !auth?.user) throw new Error('Sign in required');
           puzzleUserId = auth.user.id;
           STORAGE_KEY = BASE_PROGRESS_KEY + '_user_' + auth.user.id;
+          // Discard answers saved in this browser before an admin reset.
+          const { data: profileRow, error: resetError } = await client.from('profiles')
+            .select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (resetError) console.warn('Could not check for a score reset:', resetError);
+          else {
+            resetMark = profileRow?.scores_reset_at || null;
+            try {
+              const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+              if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
+            } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+          }
           resetPuzzleView();
           loadProgress();
           const { data, error } = await client.from('puzzle_item_scores')
@@ -777,11 +794,10 @@
             pill.classList.remove('wrong');
           });
           updateTotals();
-          if (scores.q1 + scores.q2 + scores.q3 >= PUZZLE_MAX_POINTS) {
-            congratsShown = true;
-          }
+          congratsShown = scores.q1 + scores.q2 + scores.q3 >= PUZZLE_MAX_POINTS;
 
           notice.textContent = 'Saved scores loaded from Supabase.';
+          window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.getElementById('puzzle-app'), scores });
         } catch (err) {
           console.error('Could not restore cloud question scores:', err);
           notice.textContent = 'Could not load saved scores. Please reload or check your connection before submitting answers.';
@@ -791,9 +807,10 @@
       restoreCloudScores();
 
       window.addEventListener("pageshow", (e) => {
+        // Coming back with the Back button: check Supabase again in case of a reset.
         if (e.persisted) {
           resetPuzzleView();
-          loadProgress();
+          restoreCloudScores();
         }
       });
     })();

@@ -545,7 +545,7 @@
           </div>
 
           <p class="image-caption">
-            Image description: a word cloud, with the following words in: tier, maus, see, schwein, fleder, faul, nackt, stink, schncecke, stachel, hund.
+            Image description: a word cloud, with the following words in: tier, maus, see, schwein, fleder, faul, nackt, stink, schnecke, stachel, hund.
           </p>
         </div>
       </section>
@@ -723,6 +723,7 @@
 
   <script src="../assets/grader.js"></script>
   <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
   <script>
     if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
       const devScript = document.createElement('script');
@@ -760,6 +761,7 @@
     const BASE_STORAGE_KEY = 'german_compound_scored_answers_v1_guest';
     let STORAGE_KEY = null;
     let cloudReady = false;
+    let resetMark = null; // Changes whenever an admin resets this player's scores.
 
     const toggleDescBtn = document.getElementById('toggle-desc-btn');
     const instructionsBody = document.getElementById('instructions-body');
@@ -855,6 +857,7 @@
       clearBtn.title = isMaxed ? 'Puzzle completed — answers locked' : '';
 
       saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+      window.PuzzleHints?.refresh();
     }
 
     async function maybeShowPuzzleCongrats(earnedPoints) {
@@ -1028,6 +1031,7 @@
       const blank = { text: '', cls: 'answer-status-line' };
 
       const data = {
+        resetMark,
         tableValues,
         solvedInputs,
         clueWithFlag: q1Done ? clueWithFlag.value : '',
@@ -1056,6 +1060,7 @@
       tableInputs.forEach(({ input }) => {
         if (!input) return;
         input.value = '';
+        input.readOnly = false;
         input.classList.remove('solved', 'wrong');
       });
       clueWithFlag.value = '';
@@ -1185,6 +1190,17 @@
         if (authErr || !auth?.user) throw new Error('Sign in required');
         puzzleUserId = auth.user.id;
         STORAGE_KEY = BASE_STORAGE_KEY + '_user_' + auth.user.id;
+        // Discard answers saved in this browser before an admin reset.
+        const { data: profileRow, error: resetError } = await client.from('profiles')
+          .select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+        if (resetError) console.warn('Could not check for a score reset:', resetError);
+        else {
+          resetMark = profileRow?.scores_reset_at || null;
+          try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
+          } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+        }
         resetPuzzleView();
         loadProgress();
         const { data, error } = await client.from('puzzle_item_scores')
@@ -1203,13 +1219,12 @@
             el.className = 'answer-status-line correct';
           }
         });
-        if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= PUZZLE_MAX_POINTS) {
-          congratsShown = true;
-        }
+        congratsShown = questionScores.q1 + questionScores.q2 + questionScores.q3 >= PUZZLE_MAX_POINTS;
         cloudReady = true;
         notice.textContent = 'Saved scores loaded from Supabase.';
         actions.forEach(b => { b.disabled = false; });
         updateScoreUI();
+        window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.querySelector('main.container'), scores: questionScores });
       } catch (err) {
         console.error('Score restoration failed:', err);
         notice.textContent = 'Could not load saved scores. Reload or check your connection.';
@@ -1220,9 +1235,10 @@
     restoreCloudScores();
 
     window.addEventListener('pageshow', (e) => {
+      // Coming back with the Back button: check Supabase again in case of a reset.
       if (e.persisted) {
         resetPuzzleView();
-        loadProgress();
+        restoreCloudScores();
       }
     });
   </script>
