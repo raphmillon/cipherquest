@@ -181,7 +181,7 @@
 
       <p class="note">
         Under <strong>Action</strong>, you can promote or demote admin roles. Under <strong>Reset</strong>,
-        <strong>Reset scores</strong> resets a user's scores to <code id="noteZeroMax">0 / 1040 pts</code> and
+        <strong>Reset Player</strong> permanently clears a player's puzzle scores, hint purchases, Cipher Coins, wallet history, purchased cosmetics and equipped items. Their account and role are preserved. Their score returns to <code id="noteZeroMax">0 / 1040 pts</code>. <br>
         <strong>Reset password</strong> generates a one-time temporary password and shows it to you once.
       </p>
     </section>
@@ -400,7 +400,11 @@
 
         const label = targetUsername || targetUserId;
         const confirmed = window.confirm(
-          "Reset all scores for " + label + " to 0? This deletes all of their saved puzzle scores. They can solve the puzzles again afterwards."
+          "FULL PLAYER RESET\n\n" +
+            "Reset " + label + " completely?\n\n" +
+            "This permanently removes all puzzle scores and progress, purchased hints, Cipher Coins, wallet history, purchased avatars and stickers, and equipped cosmetics.\n\n" +
+            "The username, password and account role will be preserved.\n\n" +
+            "THIS CANNOT BE UNDONE. Continue?"
         );
         if (!confirmed) return;
 
@@ -413,7 +417,7 @@
           if (delRes.error) {
             showMessage(
               adminMessage,
-              "Could not reset cloud scores for " + label + ": " + delRes.error.message,
+              "Could not reset player " + label + ": " + delRes.error.message,
               "error"
             );
             return;
@@ -426,13 +430,13 @@
           renderRows();
           showMessage(
             adminMessage,
-            "All scores reset to 0 for " + label + ".",
+            "Player " + label + " has been fully reset successfully.",
             "success"
           );
         } catch (err) {
           showMessage(
             adminMessage,
-            "Something went wrong while resetting scores for " + label + ": " + (err && err.message ? err.message : String(err)),
+            "Something went wrong while resetting player " + label + ": " + (err && err.message ? err.message : String(err)),
             "error"
           );
         } finally {
@@ -553,7 +557,7 @@
           const resetBtn = document.createElement("button");
           resetBtn.type = "button";
           resetBtn.className = "btn btn-sm btn-reset-row";
-          resetBtn.textContent = "Reset scores";
+          resetBtn.textContent = "Reset Player";
           resetBtn.addEventListener("click", function () {
             resetUserProgress(p.id, p.username, resetBtn);
           });
