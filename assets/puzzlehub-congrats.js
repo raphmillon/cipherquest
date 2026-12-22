@@ -221,6 +221,7 @@
         <div class="ph-congrats-badge" aria-hidden="true">&#127942;</div>
         <h2 class="ph-congrats-title">Puzzle Cleared!</h2>
         <p class="ph-congrats-score"><span id="ph-score-num">0</span> / ${maxPts} pts</p>
+        <p class="ph-congrats-hints" id="ph-hints-used" style="position:relative;margin:-0.75rem 0 1.25rem" hidden></p>
         <div class="ph-congrats-actions">
           <a class="ph-btn ph-btn-primary" href="${homeHref}">Back to Hub</a>
           <button type="button" class="ph-btn ph-btn-ghost" id="ph-replay-btn">Replay FX</button>
@@ -231,6 +232,16 @@
 
       backdrop.append(canvas, card);
       document.body.appendChild(backdrop);
+
+      // Shown only for puzzles that offer hints; revealed hints come back with their text.
+      if (opts.supabaseClient && opts.puzzleId) {
+        Promise.resolve(opts.supabaseClient.rpc('get_hints', { p_puzzle: opts.puzzleId })).then(({ data }) => {
+          if (!data || !data.length) return;
+          const line = card.querySelector('#ph-hints-used');
+          line.textContent = 'Hints used: ' + data.filter((h) => h.hint_text !== null).length;
+          line.hidden = false;
+        }).catch((err) => console.warn('Could not load hint count:', err));
+      }
 
       let stopConfetti = launchConfetti(canvas);
       playVictoryFanfare();
