@@ -1,0 +1,1 @@
+window.CIPHER_QUEST_VERSION = '1.0';
