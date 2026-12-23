@@ -119,10 +119,11 @@
  <div id="shopMessage" class="shop-msg" role="status" aria-live="polite"></div>
  <div id="shopItems"></div>
 </aside>
+<script src="./assets/version.js"></script>
 <footer class="site-version">Cipher Quest v<span id="siteVersion"></span><span id="siteUpdated"></span></footer>
 <script>
 (function(){
- const VERSION='1.0';
+ const VERSION=window.CIPHER_QUEST_VERSION||'1.0';
  document.getElementById('siteVersion').textContent=VERSION;
  const d=new Date(document.lastModified);
  if(!isNaN(d))document.getElementById('siteUpdated').textContent=' · Updated '+d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
