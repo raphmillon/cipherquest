@@ -18,7 +18,6 @@
       --correct-border: #16a34a;
       --wrong-bg: #fee2e2;
       --wrong-border: #dc2626;
-      --highlight-bg: #fef08a;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,43 +39,66 @@
     }
     .back-link:hover { background: #edf5f8; }
 
-    .instructions-card { background-color: var(--header-bg); color: var(--text-light); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+    .instructions-card {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+    }
     .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
     .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
-    .difficulty-badge { background-color: var(--badge-green); color: #ffffff; font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase; }
-    .description-header { background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+    .difficulty-badge {
+      background-color: var(--badge-green);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.12rem 0.55rem;
+      border-radius: 3px;
+      text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg);
+      padding: 0.45rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
     .instructions-body { background-color: var(--header-bg); padding: 1.1rem 1.5rem 1.35rem; }
-    .instructions-body.collapsed p.desc-text { display: none; }
+    .instructions-body.collapsed .desc-text { display: none; }
 
-    .table-card, .answers-card {
-      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    .letter-card, .answers-card {
+      background-color: var(--surface-teal-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
     }
-    .section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; background-color: #ffffff; }
-    th, td { border: 1.5px solid #9ca3af; padding: 0.65rem 0.85rem; text-align: left; vertical-align: middle; }
-    th { background-color: #f8fafc; font-weight: 700; color: #111827; }
-    .pig-latin { font-family: "Courier New", Courier, monospace; font-weight: 700; color: var(--header-bg); }
-    .word-input {
-      width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #94a3b8; border-radius: 4px;
-      font-family: "Courier New", Courier, monospace; font-size: 0.98rem; font-weight: 700; text-transform: uppercase;
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
     }
-    .word-input.ok { background: var(--correct-bg); border-color: var(--correct-border); color: #14532d; }
-    .word-input.bad { background: var(--wrong-bg); border-color: var(--wrong-border); color: #991b1b; }
-    .btn-check-row {
-      padding: 0.32rem 0.65rem; font-size: 0.8rem; font-weight: 700; border: none; border-radius: 4px;
-      background: var(--header-bg); color: #ffffff; cursor: pointer;
+    .letter-box {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      border-radius: 6px;
+      padding: 1.25rem 1.5rem;
+      font-family: "Courier New", Courier, monospace;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.75;
     }
-    .row-status { margin-left: 0.45rem; font-size: 0.8rem; font-weight: 700; }
-    .row-status.ok { color: #15803d; }
-    .row-status.bad { color: var(--wrong-border); }
-
-    .table-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.85rem; }
-    .table-feedback { font-size: 0.9rem; font-weight: 700; color: var(--header-bg); }
-    .btn-check-table { padding: 0.48rem 1rem; font-size: 0.9rem; font-weight: 700; border: none; border-radius: 5px; background: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .letter-box p + p { margin-top: 1rem; }
 
     .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
     .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
@@ -101,12 +123,10 @@
     .save-status { font-size: 0.85rem; color: #15803d; font-weight: 600; opacity: 0; transition: opacity 0.3s; }
     .save-status.visible { opacity: 1; }
   </style>
-<!-- Puzzle Hub authentication guard -->
-<style>
-  html:not(.auth-verified) #puzzle-app { display: none !important; }
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
-<script src="../assets/auth-guard.js"></script>
+  <!-- Puzzle Hub authentication guard -->
+  <style>html:not(.auth-verified) #puzzle-app { display: none !important; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
 </head>
 <body>
   <div id="puzzle-app">
@@ -124,29 +144,17 @@
         </div>
         <div class="instructions-body" id="instructions-body">
           <p class="desc-text">
-            Translate each Pig Latin phrase back into English, then extract the hidden clue and final answer.
+            A colleague brings a letter into work which they received through their door yesterday &ndash; they think it could be from an old friend who is currently undercover, but they have no idea how to decode it! They ask you, well known in the department for your incredible codebreaking skills, to take a look and see what you can do. Can you work out the code?
           </p>
         </div>
       </section>
 
-      <section class="table-card" aria-labelledby="table-heading">
-        <h2 id="table-heading" class="section-title">Translation Table</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Pig Latin</th>
-                <th>English Translation</th>
-                <th>Check</th>
-              </tr>
-            </thead>
-            <tbody id="pig-tbody"></tbody>
-          </table>
-        </div>
-        <div class="table-actions">
-          <span id="table-feedback" class="table-feedback"></span>
-          <button type="button" class="btn-check-table" id="check-table-btn">Check All Rows</button>
+      <section class="letter-card" aria-labelledby="letter-heading">
+        <h2 id="letter-heading" class="section-title">Encoded Letter</h2>
+        <div class="letter-box">
+          <p>ymay earday iendfray ,</p>
+          <p>i amyay endingsay isthay etterlay otay elltay ouyay atthay ayhemmay isyay afootyay! omorrowtay, ayay anmay illway omecay otay ouryay oorday andyay emandday atthay ouyay ivegay imhay ayay odecay. iyay annotcay iskray anyoneyay elseyay indingfay outyay ethay odecay, osay i&rsquo;veyay ivengay ityay otay ouyay inyay igpay atinlay osay onay oneyay ancay etectday ityay! ethay odecay isyay asyay ollowsfay: agflay orcuspay .</p>
+          <p>estbay ofyay ucklay!</p>
         </div>
       </section>
 
@@ -155,28 +163,41 @@
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="clue-with-flag" class="answer-label">1. Extracted Clue Including the Flag</label>
+            <label for="clue-with-flag" class="answer-label">1. Clue including the flag</label>
             <div class="question-score-box" id="score-box-q1">
-              <span id="score-text-q1">Score: 0 / 20</span>
+              <span id="score-text-q1">Score: 0 / 10</span>
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Enter the extracted clue including the flag.</p>
+          <p class="answers-help">Enter the clue including the flag.</p>
           <input type="text" id="clue-with-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q1" class="answer-status-line"></div>
         </div>
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="word-without-flag" class="answer-label">2. Answer Without the Flag</label>
+            <label for="word-without-flag" class="answer-label">2. Answer without the flag</label>
             <div class="question-score-box" id="score-box-q2">
-              <span id="score-text-q2">Score: 0 / 20</span>
+              <span id="score-text-q2">Score: 0 / 10</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Enter the final answer after removing the flag.</p>
+          <p class="answers-help">Enter the answer without the flag.</p>
           <input type="text" id="word-without-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="word-meaning-english" class="answer-label">3. What this word means in English</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Enter what this word means in English.</p>
+          <input type="text" id="word-meaning-english" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q3" class="answer-status-line"></div>
         </div>
 
         <div class="total-score-banner">
@@ -210,8 +231,9 @@
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
       const BASE_STORAGE_KEY = 'igpay_atinlay_scored_answers_v1_guest';
       let STORAGE_KEY = BASE_STORAGE_KEY;
-      const Q1_POINTS = 20;
-      const Q2_POINTS = 20;
+      const Q1_POINTS = 10;
+      const Q2_POINTS = 10;
+      const Q3_POINTS = 20;
       const MAX_POINTS = 40;
       const TOTAL_HUB_MAX_POINTS = 1040;
       let cloudReady = false;
@@ -236,104 +258,43 @@
         return puzzleSupabaseClient;
       }
 
-      const ROWS = [
-        { num: 1, pig: 'igpay', answer: 'PIG' },
-        { num: 2, pig: 'atinlay', answer: 'LATIN' },
-        { num: 3, pig: 'anguagelay', answer: 'LANGUAGE' },
-        { num: 4, pig: 'uzzlepay', answer: 'PUZZLE' }
-      ];
-
-      const tbody = document.getElementById('pig-tbody');
-      const rowInputs = [];
-      const rowStatuses = [];
-      const rowCheckBtns = [];
-
-      ROWS.forEach((row, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${row.num}</td>
-          <td class="pig-latin">${row.pig}</td>
-          <td><input type="text" class="word-input" autocomplete="off" placeholder="English word"></td>
-          <td>
-            <button type="button" class="btn-check-row">Check</button>
-            <span class="row-status"></span>
-          </td>
-        `;
-        const input = tr.querySelector('.word-input');
-        const btn = tr.querySelector('.btn-check-row');
-        const status = tr.querySelector('.row-status');
-        rowCheckBtns.push(btn);
-
-        btn.addEventListener('click', () => {
-          validateRow(idx, true);
-        });
-        input.addEventListener('input', () => {
-          input.classList.remove('ok', 'bad');
-          status.textContent = '';
-          status.className = 'row-status';
-          saveProgress();
-        });
-
-        tbody.appendChild(tr);
-        rowInputs.push(input);
-        rowStatuses.push(status);
-      });
-
-      function validateRow(idx, shouldSave = true) {
-        const row = ROWS[idx];
-        const input = rowInputs[idx];
-        const status = rowStatuses[idx];
-        const val = input.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
-        input.classList.remove('ok', 'bad');
-        if (!val) {
-          status.textContent = 'Empty';
-          status.className = 'row-status bad';
-          if (shouldSave) saveProgress();
-          return false;
-        }
-        const ok = val === row.answer;
-        input.classList.add(ok ? 'ok' : 'bad');
-        status.textContent = ok ? 'OK' : 'Try again';
-        status.className = `row-status ${ok ? 'ok' : 'bad'}`;
-        if (shouldSave) saveProgress();
-        return ok;
-      }
-
-      const tableFeedback = document.getElementById('table-feedback');
-      const checkTableBtn = document.getElementById('check-table-btn');
-      checkTableBtn.addEventListener('click', () => {
-        let okCount = 0;
-        ROWS.forEach((_, i) => { if (validateRow(i, false)) okCount += 1; });
-        tableFeedback.textContent = `Checked rows: ${okCount} / ${ROWS.length} match.`;
-        saveProgress();
-      });
-
       const clueInput = document.getElementById('clue-with-flag');
       const wordInput = document.getElementById('word-without-flag');
+      const meaningInput = document.getElementById('word-meaning-english');
       const scoreBoxQ1 = document.getElementById('score-box-q1');
       const scoreBoxQ2 = document.getElementById('score-box-q2');
+      const scoreBoxQ3 = document.getElementById('score-box-q3');
       const scoreTextQ1 = document.getElementById('score-text-q1');
       const scoreTextQ2 = document.getElementById('score-text-q2');
+      const scoreTextQ3 = document.getElementById('score-text-q3');
       const statusQ1 = document.getElementById('status-q1');
       const statusQ2 = document.getElementById('status-q2');
+      const statusQ3 = document.getElementById('status-q3');
       const totalScoreDisplay = document.getElementById('total-score-display');
       const checkQ1Btn = document.getElementById('check-q1-btn');
       const checkQ2Btn = document.getElementById('check-q2-btn');
+      const checkQ3Btn = document.getElementById('check-q3-btn');
       const gradeAllBtn = document.getElementById('grade-all-btn');
       const clearBtn = document.getElementById('clear-btn');
       const saveStatus = document.getElementById('save-status');
-      const questionScores = { q1: 0, q2: 0 };
+      const questionScores = { q1: 0, q2: 0, q3: 0 };
 
       function updateScoreUI() {
         scoreTextQ1.textContent = `Score: ${questionScores.q1} / ${Q1_POINTS}`;
         scoreTextQ2.textContent = `Score: ${questionScores.q2} / ${Q2_POINTS}`;
+        scoreTextQ3.textContent = `Score: ${questionScores.q3} / ${Q3_POINTS}`;
         scoreBoxQ1.classList.toggle('earned', questionScores.q1 === Q1_POINTS);
         scoreBoxQ2.classList.toggle('earned', questionScores.q2 === Q2_POINTS);
-        const total = questionScores.q1 + questionScores.q2;
+        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === Q3_POINTS);
+        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
         totalScoreDisplay.textContent = `${total} / ${MAX_POINTS} pts`;
         if (clearBtn) clearBtn.disabled = total >= MAX_POINTS;
         if (window.PuzzleGrader && typeof window.PuzzleGrader.saveHubScore === 'function') {
-          window.PuzzleGrader.saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2 }, MAX_POINTS);
+          window.PuzzleGrader.saveHubScore(
+            PUZZLE_ID,
+            { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 },
+            MAX_POINTS
+          );
         }
         window.PuzzleHints?.refresh();
       }
@@ -376,7 +337,7 @@
               if (!itemErr && Array.isArray(itemRows)) {
                 const byKey = {};
                 itemRows.forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
-                const sum = (byKey.q1 || 0) + (byKey.q2 || 0);
+                const sum = (byKey.q1 || 0) + (byKey.q2 || 0) + (byKey.q3 || 0);
                 if (sum < MAX_POINTS) return;
                 verifiedPoints = sum;
               }
@@ -440,7 +401,7 @@
           updateScoreUI();
           if (shouldSave) {
             saveProgress();
-            await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2);
+            await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2 + questionScores.q3);
           }
         } catch (err) {
           console.error(`Failed to grade ${itemKey}:`, err);
@@ -453,20 +414,22 @@
         }
       }
 
-      const gradeQ1 = (s = true) =>
-        gradeQuestion('q1', Q1_POINTS, clueInput, scoreBoxQ1, statusQ1, s);
-
-      const gradeQ2 = (s = true) =>
-        gradeQuestion('q2', Q2_POINTS, wordInput, scoreBoxQ2, statusQ2, s);
+      const gradeQ1 = (s = true) => gradeQuestion('q1', Q1_POINTS, clueInput, scoreBoxQ1, statusQ1, s);
+      const gradeQ2 = (s = true) => gradeQuestion('q2', Q2_POINTS, wordInput, scoreBoxQ2, statusQ2, s);
+      const gradeQ3 = (s = true) => gradeQuestion('q3', Q3_POINTS, meaningInput, scoreBoxQ3, statusQ3, s);
 
       async function gradeAll() {
-        await Promise.all([
-          gradeQ1(false),
-          gradeQ2(false)
-        ]);
-        const total = questionScores.q1 + questionScores.q2;
-        saveProgress();
-        await maybeShowPuzzleCongrats(total);
+        if (gradeAllBtn) gradeAllBtn.disabled = true;
+        try {
+          await gradeQ1(false);
+          await gradeQ2(false);
+          await gradeQ3(false);
+          const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+          saveProgress();
+          await maybeShowPuzzleCongrats(total);
+        } finally {
+          if (gradeAllBtn && cloudReady) gradeAllBtn.disabled = false;
+        }
       }
 
       function resetQuestionFeedback(key, box, status) {
@@ -482,9 +445,9 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             resetMark,
-            rows: rowInputs.map((inp) => inp.value),
             clueWithFlag: clueInput.value,
             wordWithoutFlag: wordInput.value,
+            wordMeaningEnglish: meaningInput.value,
             scores: { ...questionScores }
           }));
           saveStatus.classList.add('visible');
@@ -493,15 +456,14 @@
       }
 
       function resetPuzzleView() {
-        rowInputs.forEach((inp) => { inp.value = ''; inp.classList.remove('ok', 'bad'); });
-        rowStatuses.forEach((st) => { st.textContent = ''; st.className = 'row-status'; });
-        tableFeedback.textContent = '';
         clueInput.value = '';
         wordInput.value = '';
+        meaningInput.value = '';
         questionScores.q1 = 0;
         questionScores.q2 = 0;
-        [statusQ1, statusQ2].forEach((el) => { el.textContent = ''; el.className = 'answer-status-line'; });
-        [scoreBoxQ1, scoreBoxQ2].forEach((b) => b.classList.remove('earned', 'wrong'));
+        questionScores.q3 = 0;
+        [statusQ1, statusQ2, statusQ3].forEach((el) => { el.textContent = ''; el.className = 'answer-status-line'; });
+        [scoreBoxQ1, scoreBoxQ2, scoreBoxQ3].forEach((b) => b.classList.remove('earned', 'wrong'));
         updateScoreUI();
       }
 
@@ -511,14 +473,13 @@
         if (!saved) { updateScoreUI(); return; }
         try {
           const data = JSON.parse(saved);
-          if (Array.isArray(data.rows)) {
-            rowInputs.forEach((inp, i) => { inp.value = data.rows[i] || ''; });
-          }
           clueInput.value = data.clueWithFlag || '';
           wordInput.value = data.wordWithoutFlag || '';
+          meaningInput.value = data.wordMeaningEnglish || '';
           if (data.scores) {
             questionScores.q1 = Number(data.scores.q1) === Q1_POINTS ? Q1_POINTS : 0;
             questionScores.q2 = Number(data.scores.q2) === Q2_POINTS ? Q2_POINTS : 0;
+            questionScores.q3 = Number(data.scores.q3) === Q3_POINTS ? Q3_POINTS : 0;
           }
         } catch (_) {}
         updateScoreUI();
@@ -530,15 +491,17 @@
       });
       clueInput.addEventListener('input', () => { resetQuestionFeedback('q1', scoreBoxQ1, statusQ1); saveProgress(); });
       wordInput.addEventListener('input', () => { resetQuestionFeedback('q2', scoreBoxQ2, statusQ2); saveProgress(); });
-      [[clueInput, gradeQ1], [wordInput, gradeQ2]].forEach(([inp, gr]) => {
+      meaningInput.addEventListener('input', () => { resetQuestionFeedback('q3', scoreBoxQ3, statusQ3); saveProgress(); });
+      [[clueInput, gradeQ1], [wordInput, gradeQ2], [meaningInput, gradeQ3]].forEach(([inp, gr]) => {
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); gr(true); } });
       });
       checkQ1Btn.addEventListener('click', () => gradeQ1(true));
       checkQ2Btn.addEventListener('click', () => gradeQ2(true));
-      gradeAllBtn.addEventListener('click', gradeAll);
+      checkQ3Btn.addEventListener('click', () => gradeQ3(true));
+      if (gradeAllBtn) gradeAllBtn.addEventListener('click', gradeAll);
       clearBtn.addEventListener('click', () => {
-        if (questionScores.q1 + questionScores.q2 >= MAX_POINTS) return;
-        if (confirm('Clear all your typed entries, answers, and scores?')) {
+        if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_POINTS) return;
+        if (confirm('Clear all your typed answers and scores?')) {
           resetPuzzleView();
           try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
         }
@@ -546,7 +509,7 @@
 
       async function restoreCloudScores() {
         cloudReady = false;
-        const buttons = [checkQ1Btn, checkQ2Btn, gradeAllBtn, checkTableBtn, clearBtn, ...rowCheckBtns].filter(Boolean);
+        const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, clearBtn].filter(Boolean);
         buttons.forEach(b => { b.disabled = true; });
         let notice = document.getElementById('cloud-score-status');
         if (!notice) {
@@ -585,14 +548,15 @@
           (data || []).forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
           questionScores.q1 = byKey.q1 === Q1_POINTS ? Q1_POINTS : 0;
           questionScores.q2 = byKey.q2 === Q2_POINTS ? Q2_POINTS : 0;
+          questionScores.q3 = byKey.q3 === Q3_POINTS ? Q3_POINTS : 0;
           updateScoreUI();
-          [['q1', statusQ1], ['q2', statusQ2]].forEach(([key, el]) => {
+          [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
             if (el && questionScores[key] > 0) {
               el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
               el.className = 'answer-status-line correct';
             }
           });
-          congratsShown = questionScores.q1 + questionScores.q2 >= MAX_POINTS;
+          congratsShown = questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_POINTS;
           cloudReady = true;
           notice.textContent = 'Saved scores loaded from Supabase.';
           buttons.forEach(b => { b.disabled = false; });

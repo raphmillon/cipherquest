@@ -121,10 +121,6 @@
     }
 
     .instructions-body p {
-      margin-bottom: 1rem;
-    }
-
-    .instructions-body p:last-child {
       margin-bottom: 0;
     }
 
@@ -132,7 +128,7 @@
       display: none;
     }
 
-    /* Section 2: Table */
+    /* Section 2: Table & Foods Box */
     .clues-card {
       background-color: var(--surface-teal-light);
       border-radius: 8px;
@@ -177,35 +173,30 @@
 
     td {
       background-color: #edf5f8;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
     }
 
-    .col-student {
-      width: 24%;
+    .col-festival {
+      width: 38%;
       font-weight: 600;
     }
 
-    .col-country {
-      width: 28%;
+    .col-match {
+      width: 62%;
     }
 
-    .col-rule {
-      width: 30%;
-    }
-
-    .col-letter {
-      width: 18%;
-      text-align: center;
-      font-family: "Courier New", Courier, monospace;
-      font-weight: 700;
-      color: #004557;
+    .row-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .table-input {
-      width: 100%;
-      padding: 0.38rem 0.55rem;
+      flex: 1;
+      min-width: 0;
+      padding: 0.4rem 0.6rem;
       font-family: "Courier New", Courier, monospace;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       border: 1px solid #7c9fae;
       border-radius: 4px;
@@ -231,33 +222,92 @@
       color: var(--wrong-border);
     }
 
+    .btn-check-row {
+      padding: 0.38rem 0.68rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-check-row:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .foods-box {
+      margin-top: 1.5rem;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #7c9fae;
+    }
+
+    .foods-header {
+      background-color: var(--sub-header-bg);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.55rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .foods-list {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      padding: 1rem 2.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.25rem 1.25rem;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+    }
+
     .table-actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.75rem;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
     }
 
     .table-feedback {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: #004557;
     }
 
-    .btn-check-table {
-      padding: 0.45rem 0.95rem;
+    .table-buttons {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-check-table,
+    .btn-clear-table {
+      padding: 0.5rem 1rem;
       font-size: 0.88rem;
-      font-weight: 600;
-      border: none;
+      font-weight: 700;
       border-radius: 5px;
-      background-color: var(--header-bg);
-      color: #ffffff;
       cursor: pointer;
     }
 
-    .btn-check-table:hover {
+    .btn-check-table {
+      border: none;
+      background-color: var(--header-bg);
+      color: #ffffff;
+    }
+
+    .btn-clear-table {
+      background-color: #edf5f8;
+      color: #1f2937;
+      border: 1px solid #7c9fae;
+    }
+
+    .btn-check-table:hover:not(:disabled),
+    .btn-clear-table:hover:not(:disabled) {
       opacity: 0.9;
     }
 
@@ -327,7 +377,7 @@
       cursor: pointer;
     }
 
-    .btn-check-q:hover {
+    .btn-check-q:hover:not(:disabled) {
       opacity: 0.9;
     }
 
@@ -451,6 +501,11 @@
         padding: 0.5rem 0.45rem;
         font-size: 0.86rem;
       }
+
+      .row-check-wrap {
+        flex-direction: column;
+        align-items: stretch;
+      }
     }
   </style>
   <!-- Puzzle Hub authentication guard -->
@@ -476,80 +531,139 @@
         </div>
         <div class="instructions-body" id="instructions-body">
           <p>
-            Students from around the world have shared customs and norms from their classrooms. Match each student to their country and school norm, then extract the indicated letter to form the clue.
+            In a classroom there are lots of different children from many countries who are sharing information on the foods associated with their various countries, religions and festivals. Unfortunately, the pieces of paper with all the foods and countries have got muddled up and you need to help the pupils match the foods to the correct festivals so that they can learn about each other&rsquo;s cultures.
           </p>
         </div>
       </section>
 
-      <!-- SECTION 2: TABLE -->
+      <!-- SECTION 2: TABLE & FOODS BOX -->
       <section class="clues-card" aria-labelledby="clues-heading">
-        <h2 id="clues-heading" class="section-title">Students, Countries, Norms &amp; Extracted Letters</h2>
+        <h2 id="clues-heading" class="section-title">Festivals &amp; Matched Foods</h2>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th class="col-student">Student / Clue</th>
-                <th class="col-country">Country</th>
-                <th class="col-rule">Classroom norm</th>
-                <th class="col-letter">Letter to take</th>
+                <th class="col-festival">Festival</th>
+                <th class="col-match">Matched Food</th>
               </tr>
             </thead>
             <tbody id="cultures-tbody">
               <tr>
-                <td class="col-student">Bow to teacher before class</td>
-                <td class="col-country"><input type="text" id="country-1" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-1" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">1st</td>
+                <td class="col-festival">Bastille Day</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-1" data-answer-key="cult-food-1" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="0">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">Remove shoes at door</td>
-                <td class="col-country"><input type="text" id="country-2" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-2" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">3rd</td>
+                <td class="col-festival">Eid</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-2" data-answer-key="cult-food-2" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="1">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">Clean classrooms daily</td>
-                <td class="col-country"><input type="text" id="country-3" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-3" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">2nd</td>
+                <td class="col-festival">Day of the Dead</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-3" data-answer-key="cult-food-3" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="2">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">First-name teachers</td>
-                <td class="col-country"><input type="text" id="country-4" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-4" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">1st</td>
+                <td class="col-festival">Holi</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-4" data-answer-key="cult-food-4" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="3">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">Oral exams standard</td>
-                <td class="col-country"><input type="text" id="country-5" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-5" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">4th</td>
+                <td class="col-festival">Shrove Tuesday</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-5" data-answer-key="cult-food-5" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="4">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">Uniforms with ties</td>
-                <td class="col-country"><input type="text" id="country-6" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-6" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">2nd</td>
+                <td class="col-festival">Chinese New Year</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-6" data-answer-key="cult-food-6" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="5">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">Outdoor recess breaks</td>
-                <td class="col-country"><input type="text" id="country-7" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-7" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">5th</td>
+                <td class="col-festival">Diwali</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-7" data-answer-key="cult-food-7" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="6">Check</button>
+                  </div>
+                </td>
               </tr>
               <tr>
-                <td class="col-student">No homework in primary</td>
-                <td class="col-country"><input type="text" id="country-8" class="table-input" placeholder="Country..." autocomplete="off"></td>
-                <td class="col-rule"><input type="text" id="rule-8" class="table-input" placeholder="Norm..." autocomplete="off"></td>
-                <td class="col-letter">1st</td>
+                <td class="col-festival">Semana Santa</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-8" data-answer-key="cult-food-8" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="7">Check</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-festival">Thanksgiving</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-9" data-answer-key="cult-food-9" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="8">Check</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-festival">Songkran</td>
+                <td class="col-match">
+                  <div class="row-check-wrap">
+                    <input type="text" id="match-10" data-answer-key="cult-food-10" class="table-input" placeholder="Matched food..." autocomplete="off">
+                    <button type="button" class="btn-check-row" data-row-index="9">Check</button>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
 
+        <div class="foods-box">
+          <div class="foods-header">Foods:</div>
+          <ul class="foods-list">
+            <li>T[u]rkey</li>
+            <li>Chiro[t]e</li>
+            <li>Torri[j]as</li>
+            <li>Bak[l]ava</li>
+            <li>Chicken [t]amales</li>
+            <li>Kaeng [K]hanun</li>
+            <li>[F]rench Onion Soup</li>
+            <li>[P]ancakes</li>
+            <li>Gu[g]iya</li>
+            <li>Sweet rice b[a]lls</li>
+          </ul>
+        </div>
+
         <div class="table-actions">
           <span id="table-feedback" class="table-feedback"></span>
-          <button type="button" class="btn-check-table" id="check-table-btn">Check Table Entries</button>
+          <div class="table-buttons">
+            <button type="button" class="btn-check-table" id="check-table-btn">Check All 10 Rows</button>
+            <button type="button" class="btn-clear-table" id="clear-table-btn">Clear Table</button>
+          </div>
         </div>
       </section>
 
@@ -559,40 +673,40 @@
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="clue-with-flag" class="answer-label">1. Clue Including the Flag</label>
+            <label for="answer-q1" class="answer-label">1. Clue including the flag</label>
             <div class="question-score-box" id="score-box-q1">
               <span id="score-text-q1">Score: 0 / 10</span>
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Combine the 8 extracted letters in table order (including the flag).</p>
-          <input type="text" id="clue-with-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <p class="answers-help">Enter the clue including the flag.</p>
+          <input type="text" id="answer-q1" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q1" class="answer-status-line"></div>
         </div>
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="word-without-flag" class="answer-label">2. Word Without the Flag</label>
+            <label for="answer-q2" class="answer-label">2. Answer without the flag</label>
             <div class="question-score-box" id="score-box-q2">
               <span id="score-text-q2">Score: 0 / 10</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Type the resulting word once you remove the flag from the clue above.</p>
-          <input type="text" id="word-without-flag" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <p class="answers-help">Enter the answer without the flag.</p>
+          <input type="text" id="answer-q2" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q2" class="answer-status-line"></div>
         </div>
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="word-meaning" class="answer-label">3. Meaning of That Word</label>
+            <label for="answer-q3" class="answer-label">3. English equivalent of this dish</label>
             <div class="question-score-box" id="score-box-q3">
               <span id="score-text-q3">Score: 0 / 20</span>
               <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Write the meaning, in English, of the word written in the second section.</p>
-          <input type="text" id="word-meaning" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <p class="answers-help">Enter the English equivalent of this dish.</p>
+          <input type="text" id="answer-q3" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q3" class="answer-status-line"></div>
         </div>
 
@@ -612,6 +726,7 @@
 
   <script src="../assets/grader.js"></script>
   <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
   <script>
     if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
       const devScript = document.createElement('script');
@@ -630,6 +745,7 @@
       let puzzleSupabaseClient = null;
       let puzzleUserId = null;
       let congratsShown = false;
+      let answersCache = null;
 
       function getPuzzleSupabaseClient() {
         if (puzzleSupabaseClient) return puzzleSupabaseClient;
@@ -647,25 +763,6 @@
         }
         return puzzleSupabaseClient;
       }
-
-      const TABLE_RULES = [
-        { id: 'country-1', valid: ['japan'] },
-        { id: 'rule-1',    valid: ['respect', 'greeting', 'etiquette'] },
-        { id: 'country-2', valid: ['japan', 'south korea', 'korea'] },
-        { id: 'rule-2',    valid: ['indoor shoes', 'uwabaki', 'cleanliness'] },
-        { id: 'country-3', valid: ['japan'] },
-        { id: 'rule-3',    valid: ['o-soji', 'cleaning', 'responsibility'] },
-        { id: 'country-4', valid: ['finland', 'sweden', 'norway', 'united states', 'usa'] },
-        { id: 'rule-4',    valid: ['informality', 'equality'] },
-        { id: 'country-5', valid: ['germany', 'france', 'austria'] },
-        { id: 'rule-5',    valid: ['assessment', 'testing'] },
-        { id: 'country-6', valid: ['united kingdom', 'uk', 'england', 'britain'] },
-        { id: 'rule-6',    valid: ['dress code', 'uniforms'] },
-        { id: 'country-7', valid: ['finland'] },
-        { id: 'rule-7',    valid: ['breaks', 'wellbeing'] },
-        { id: 'country-8', valid: ['finland'] },
-        { id: 'rule-8',    valid: ['workload', 'homework'] }
-      ];
 
       function saveHubScore(id, perQuestion, max) {
         try {
@@ -690,11 +787,13 @@
       const toggleDescBtn = document.getElementById('toggle-desc-btn');
       const instructionsBody = document.getElementById('instructions-body');
       const checkTableBtn = document.getElementById('check-table-btn');
+      const clearTableBtn = document.getElementById('clear-table-btn');
       const tableFeedback = document.getElementById('table-feedback');
+      const rowCheckBtns = Array.from(document.querySelectorAll('.btn-check-row'));
 
-      const clueWithFlag = document.getElementById('clue-with-flag');
-      const wordWithoutFlag = document.getElementById('word-without-flag');
-      const wordMeaning = document.getElementById('word-meaning');
+      const answerQ1 = document.getElementById('answer-q1');
+      const answerQ2 = document.getElementById('answer-q2');
+      const answerQ3 = document.getElementById('answer-q3');
 
       const checkQ1Btn = document.getElementById('check-q1-btn');
       const checkQ2Btn = document.getElementById('check-q2-btn');
@@ -719,10 +818,17 @@
 
       const questionScores = { q1: 0, q2: 0, q3: 0 };
 
-      const tableInputs = TABLE_RULES.map(rule => ({
-        input: document.getElementById(rule.id),
-        valid: rule.valid
-      }));
+      const tableInputs = Array.from(document.querySelectorAll('#cultures-tbody tr')).map((row, idx) => {
+        const input = row.querySelector('.table-input');
+        const btn = row.querySelector('.btn-check-row');
+        const festival = (row.querySelector('.col-festival')?.textContent || `Row ${idx + 1}`).trim();
+        return {
+          input,
+          btn,
+          festival,
+          key: input?.getAttribute('data-answer-key') || `cult-food-${idx + 1}`
+        };
+      });
 
       if (toggleDescBtn && instructionsBody) {
         toggleDescBtn.addEventListener('click', () => {
@@ -731,38 +837,149 @@
         });
       }
 
-      tableInputs.forEach(({ input }) => {
+      function normalizeAnswer(val) {
+        return val.trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function parseAllowedAnswers(raw) {
+        if (Array.isArray(raw)) {
+          return raw.map(v => normalizeAnswer(String(v))).filter(Boolean);
+        }
+        if (typeof raw === 'string') {
+          const trimmed = raw.trim();
+          if (!trimmed) return [];
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              return parsed.map(v => normalizeAnswer(String(v))).filter(Boolean);
+            }
+          } catch (_) {}
+          return [normalizeAnswer(trimmed)];
+        }
+        return [];
+      }
+
+      async function fetchSupabasePuzzleAnswers(forceRefresh = false) {
+        if (answersCache && !forceRefresh) return answersCache;
+        const client = getPuzzleSupabaseClient();
+        if (!client) throw new Error('Supabase client unavailable');
+
+        const { data, error } = await client
+          .from('puzzle_answers')
+          .select('item_key,accepted_answers')
+          .eq('puzzle_id', PUZZLE_ID);
+
+        if (error) throw error;
+
+        const map = new Map();
+        (data || []).forEach(row => {
+          if (!row || !row.item_key) return;
+          map.set(row.item_key, parseAllowedAnswers(row.accepted_answers));
+        });
+        answersCache = map;
+        return map;
+      }
+
+      async function checkSingleRow(index, announce = true, answersMap = null, forceRefresh = false) {
+        const entry = tableInputs[index];
+        if (!entry || !entry.input) return { checked: false, correct: false };
+        const val = normalizeAnswer(entry.input.value);
+        entry.input.classList.remove('solved', 'wrong');
+        if (!val) {
+          if (announce && tableFeedback) {
+            tableFeedback.textContent = `${entry.festival}: enter an answer first.`;
+          }
+          return { checked: false, correct: false };
+        }
+
+        if (entry.btn) entry.btn.disabled = true;
+        if (announce && tableFeedback) {
+          tableFeedback.textContent = `Checking ${entry.festival} against Supabase...`;
+        }
+
+        try {
+          const map = answersMap || await fetchSupabasePuzzleAnswers(forceRefresh);
+          const allowed = map.get(entry.key) || [];
+          const isCorrect = allowed.includes(val);
+          entry.input.classList.add(isCorrect ? 'solved' : 'wrong');
+          if (announce && tableFeedback) {
+            tableFeedback.textContent = isCorrect
+              ? `${entry.festival}: correct (Supabase).`
+              : `${entry.festival}: not quite (Supabase).`;
+          }
+          saveProgress(isCorrect);
+          return { checked: true, correct: isCorrect };
+        } catch (err) {
+          console.error(`Failed to verify ${entry.key} from Supabase:`, err);
+          if (announce && tableFeedback) {
+            tableFeedback.textContent = `Could not verify ${entry.festival} against Supabase.`;
+          }
+          return { checked: false, correct: false, error: true };
+        } finally {
+          if (entry.btn && cloudReady) entry.btn.disabled = false;
+        }
+      }
+
+      async function validateAllRows() {
+        if (tableFeedback) tableFeedback.textContent = 'Checking all 10 rows against Supabase...';
+        let answersMap;
+        try {
+          answersMap = await fetchSupabasePuzzleAnswers(true);
+        } catch (err) {
+          console.error('Failed to fetch puzzle_answers:', err);
+          if (tableFeedback) {
+            tableFeedback.textContent = 'Could not load answers from Supabase.';
+          }
+          return;
+        }
+
+        let correctCount = 0;
+        let checkedCount = 0;
+        for (let idx = 0; idx < tableInputs.length; idx += 1) {
+          const res = await checkSingleRow(idx, false, answersMap, false);
+          if (res.checked) checkedCount += 1;
+          if (res.correct) correctCount += 1;
+        }
+        if (tableFeedback) {
+          tableFeedback.textContent = `Checked ${checkedCount} / ${tableInputs.length} rows against Supabase: ${correctCount} correct.`;
+        }
+        saveProgress(correctCount > 0);
+      }
+
+      function clearTableRows() {
+        tableInputs.forEach(({ input }) => {
+          if (!input) return;
+          input.value = '';
+          input.classList.remove('solved', 'wrong');
+        });
+        if (tableFeedback) tableFeedback.textContent = 'Table cleared.';
+        saveProgress(false);
+      }
+
+      tableInputs.forEach(({ input }, idx) => {
         if (!input) return;
         input.addEventListener('input', () => {
           input.classList.remove('solved', 'wrong');
           if (tableFeedback) tableFeedback.textContent = '';
           saveProgress();
         });
-      });
-
-      function validateTable() {
-        let correctCount = 0;
-        tableInputs.forEach(({ input, valid }) => {
-          if (!input) return;
-          const val = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
-          input.classList.remove('solved', 'wrong');
-          if (!val) return;
-          if (valid.includes(val)) {
-            correctCount += 1;
-            input.classList.add('solved');
-          } else {
-            input.classList.add('wrong');
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            checkSingleRow(idx, true, null, true);
           }
         });
-        if (tableFeedback) {
-          tableFeedback.textContent = `Checked: ${correctCount} / ${tableInputs.length} correct.`;
-        }
-        saveProgress(tableInputs.some(({ input }) => input && input.classList.contains('solved')));
-      }
+      });
 
-      if (checkTableBtn) {
-        checkTableBtn.addEventListener('click', validateTable);
-      }
+      rowCheckBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-row-index'));
+          if (!Number.isNaN(idx)) checkSingleRow(idx, true, null, true);
+        });
+      });
+
+      if (checkTableBtn) checkTableBtn.addEventListener('click', validateAllRows);
+      if (clearTableBtn) clearTableBtn.addEventListener('click', clearTableRows);
 
       function updateScoreUI() {
         if (scoreTextQ1) scoreTextQ1.textContent = `Score: ${questionScores.q1} / 10`;
@@ -783,6 +1000,7 @@
         }
 
         saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+        window.PuzzleHints?.refresh();
       }
 
       async function maybeShowPuzzleCongrats(earnedPoints) {
@@ -866,20 +1084,19 @@
             guess: inputEl.value.trim()
           });
 
-          const devTag = result && result.source === 'dev-local' ? ' (local dev)' : '';
           if (result && result.correct) {
             const pts = Number(result.points) || maxPoints;
             questionScores[itemKey] = pts;
             if (scoreBox) scoreBox.classList.add('earned');
             if (statusEl) {
-              statusEl.textContent = `Correct (+${pts} pts)${devTag}`;
+              statusEl.textContent = `Correct (+${pts} pts)`;
               statusEl.className = 'answer-status-line correct';
             }
           } else {
             questionScores[itemKey] = Math.max(0, questionScores[itemKey]);
             if (scoreBox) scoreBox.classList.add('wrong');
             if (statusEl) {
-              statusEl.textContent = `Incorrect (0 / ${maxPoints} pts)${devTag}`;
+              statusEl.textContent = `Incorrect (0 / ${maxPoints} pts)`;
               statusEl.className = 'answer-status-line incorrect';
             }
           }
@@ -898,48 +1115,37 @@
         }
       }
 
-      const gradeQ1 = (shouldSave = true) =>
-        gradeQuestion('q1', 10, clueWithFlag, scoreBoxQ1, statusQ1, shouldSave);
-
-      const gradeQ2 = (shouldSave = true) =>
-        gradeQuestion('q2', 10, wordWithoutFlag, scoreBoxQ2, statusQ2, shouldSave);
-
-      const gradeQ3 = (shouldSave = true) =>
-        gradeQuestion('q3', 20, wordMeaning, scoreBoxQ3, statusQ3, shouldSave);
+      const gradeQ1 = (shouldSave = true) => gradeQuestion('q1', 10, answerQ1, scoreBoxQ1, statusQ1, shouldSave);
+      const gradeQ2 = (shouldSave = true) => gradeQuestion('q2', 10, answerQ2, scoreBoxQ2, statusQ2, shouldSave);
+      const gradeQ3 = (shouldSave = true) => gradeQuestion('q3', 20, answerQ3, scoreBoxQ3, statusQ3, shouldSave);
 
       async function gradeAllQuestions() {
-        await Promise.all([
-          gradeQ1(false),
-          gradeQ2(false),
-          gradeQ3(false)
-        ]);
-        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
-        saveProgress(total > 0);
-        await maybeShowPuzzleCongrats(total);
+        if (gradeAllBtn) gradeAllBtn.disabled = true;
+        try {
+          await gradeQ1(false);
+          await gradeQ2(false);
+          await gradeQ3(false);
+          const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+          saveProgress(total > 0);
+          await maybeShowPuzzleCongrats(total);
+        } finally {
+          if (gradeAllBtn && cloudReady) gradeAllBtn.disabled = false;
+        }
       }
 
       function resetQuestionFeedback(qNum) {
         if (qNum === 1) {
           questionScores.q1 = 0;
           if (scoreBoxQ1) scoreBoxQ1.classList.remove('earned', 'wrong');
-          if (statusQ1) {
-            statusQ1.textContent = '';
-            statusQ1.className = 'answer-status-line';
-          }
+          if (statusQ1) { statusQ1.textContent = ''; statusQ1.className = 'answer-status-line'; }
         } else if (qNum === 2) {
           questionScores.q2 = 0;
           if (scoreBoxQ2) scoreBoxQ2.classList.remove('earned', 'wrong');
-          if (statusQ2) {
-            statusQ2.textContent = '';
-            statusQ2.className = 'answer-status-line';
-          }
+          if (statusQ2) { statusQ2.textContent = ''; statusQ2.className = 'answer-status-line'; }
         } else if (qNum === 3) {
           questionScores.q3 = 0;
           if (scoreBoxQ3) scoreBoxQ3.classList.remove('earned', 'wrong');
-          if (statusQ3) {
-            statusQ3.textContent = '';
-            statusQ3.className = 'answer-status-line';
-          }
+          if (statusQ3) { statusQ3.textContent = ''; statusQ3.className = 'answer-status-line'; }
         }
         updateScoreUI();
       }
@@ -949,9 +1155,9 @@
         const tableValues = {};
         const solvedInputs = [];
         tableInputs.forEach(({ input }) => {
-          if (input && input.classList.contains('solved')) {
+          if (input && input.value.trim()) {
             tableValues[input.id] = input.value;
-            solvedInputs.push(input.id);
+            if (input.classList.contains('solved')) solvedInputs.push(input.id);
           }
         });
 
@@ -965,9 +1171,9 @@
           resetMark,
           tableValues,
           solvedInputs,
-          clueWithFlag: q1Done && clueWithFlag ? clueWithFlag.value : '',
-          wordWithoutFlag: q2Done && wordWithoutFlag ? wordWithoutFlag.value : '',
-          meaning: q3Done && wordMeaning ? wordMeaning.value : '',
+          answerQ1: q1Done && answerQ1 ? answerQ1.value : '',
+          answerQ2: q2Done && answerQ2 ? answerQ2.value : '',
+          answerQ3: q3Done && answerQ3 ? answerQ3.value : '',
           scores: {
             q1: q1Done ? 10 : 0,
             q2: q2Done ? 10 : 0,
@@ -992,17 +1198,14 @@
           input.classList.remove('solved', 'wrong');
         });
         if (tableFeedback) tableFeedback.textContent = '';
-        if (clueWithFlag) clueWithFlag.value = '';
-        if (wordWithoutFlag) wordWithoutFlag.value = '';
-        if (wordMeaning) wordMeaning.value = '';
+        if (answerQ1) answerQ1.value = '';
+        if (answerQ2) answerQ2.value = '';
+        if (answerQ3) answerQ3.value = '';
         questionScores.q1 = 0;
         questionScores.q2 = 0;
         questionScores.q3 = 0;
         [statusQ1, statusQ2, statusQ3].forEach(el => {
-          if (el) {
-            el.textContent = '';
-            el.className = 'answer-status-line';
-          }
+          if (el) { el.textContent = ''; el.className = 'answer-status-line'; }
         });
         [scoreBoxQ1, scoreBoxQ2, scoreBoxQ3].forEach(box => {
           if (box) box.classList.remove('earned', 'wrong');
@@ -1012,26 +1215,23 @@
 
       function loadProgress() {
         let saved = null;
-        try {
-          saved = localStorage.getItem(STORAGE_KEY);
-        } catch (_) {}
-        if (!saved) {
-          updateScoreUI();
-          return;
-        }
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        if (!saved) { updateScoreUI(); return; }
         try {
           const data = JSON.parse(saved);
           if (data.tableValues) {
             tableInputs.forEach(({ input }) => {
-              if (input && data.tableValues[input.id] !== undefined && Array.isArray(data.solvedInputs) && data.solvedInputs.includes(input.id)) {
-                input.classList.add('solved');
+              if (input && data.tableValues[input.id] !== undefined) {
                 input.value = data.tableValues[input.id];
+                if (Array.isArray(data.solvedInputs) && data.solvedInputs.includes(input.id)) {
+                  input.classList.add('solved');
+                }
               }
             });
           }
-          if (clueWithFlag && data.clueWithFlag !== undefined && Number(data.scores && data.scores.q1) === 10) clueWithFlag.value = data.clueWithFlag;
-          if (wordWithoutFlag && data.wordWithoutFlag !== undefined && Number(data.scores && data.scores.q2) === 10) wordWithoutFlag.value = data.wordWithoutFlag;
-          if (wordMeaning && data.meaning !== undefined && Number(data.scores && data.scores.q3) === 20) wordMeaning.value = data.meaning;
+          if (answerQ1 && data.answerQ1 !== undefined && Number(data.scores?.q1) === 10) answerQ1.value = data.answerQ1;
+          if (answerQ2 && data.answerQ2 !== undefined && Number(data.scores?.q2) === 10) answerQ2.value = data.answerQ2;
+          if (answerQ3 && data.answerQ3 !== undefined && Number(data.scores?.q3) === 20) answerQ3.value = data.answerQ3;
           if (data.scores) {
             questionScores.q1 = Number(data.scores.q1) || 0;
             questionScores.q2 = Number(data.scores.q2) || 0;
@@ -1041,26 +1241,17 @@
             if (data.feedback.q1 && statusQ1 && questionScores.q1 === 10) {
               statusQ1.textContent = data.feedback.q1.text || '';
               statusQ1.className = data.feedback.q1.cls || 'answer-status-line';
-              if (scoreBoxQ1) {
-                if (questionScores.q1 === 10) scoreBoxQ1.classList.add('earned');
-                else if (statusQ1.textContent) scoreBoxQ1.classList.add('wrong');
-              }
+              scoreBoxQ1?.classList.add('earned');
             }
             if (data.feedback.q2 && statusQ2 && questionScores.q2 === 10) {
               statusQ2.textContent = data.feedback.q2.text || '';
               statusQ2.className = data.feedback.q2.cls || 'answer-status-line';
-              if (scoreBoxQ2) {
-                if (questionScores.q2 === 10) scoreBoxQ2.classList.add('earned');
-                else if (statusQ2.textContent) scoreBoxQ2.classList.add('wrong');
-              }
+              scoreBoxQ2?.classList.add('earned');
             }
             if (data.feedback.q3 && statusQ3 && questionScores.q3 === 20) {
               statusQ3.textContent = data.feedback.q3.text || '';
               statusQ3.className = data.feedback.q3.cls || 'answer-status-line';
-              if (scoreBoxQ3) {
-                if (questionScores.q3 === 20) scoreBoxQ3.classList.add('earned');
-                else if (statusQ3.textContent) scoreBoxQ3.classList.add('wrong');
-              }
+              scoreBoxQ3?.classList.add('earned');
             }
           }
         } catch (e) {
@@ -1069,32 +1260,14 @@
         updateScoreUI();
       }
 
-      if (clueWithFlag) {
-        clueWithFlag.addEventListener('input', () => {
-          resetQuestionFeedback(1);
-          saveProgress();
-        });
-      }
-      if (wordWithoutFlag) {
-        wordWithoutFlag.addEventListener('input', () => {
-          resetQuestionFeedback(2);
-          saveProgress();
-        });
-      }
-      if (wordMeaning) {
-        wordMeaning.addEventListener('input', () => {
-          resetQuestionFeedback(3);
-          saveProgress();
-        });
-      }
+      if (answerQ1) answerQ1.addEventListener('input', () => { resetQuestionFeedback(1); saveProgress(); });
+      if (answerQ2) answerQ2.addEventListener('input', () => { resetQuestionFeedback(2); saveProgress(); });
+      if (answerQ3) answerQ3.addEventListener('input', () => { resetQuestionFeedback(3); saveProgress(); });
 
-      [[clueWithFlag, gradeQ1], [wordWithoutFlag, gradeQ2], [wordMeaning, gradeQ3]].forEach(([input, grade]) => {
+      [[answerQ1, gradeQ1], [answerQ2, gradeQ2], [answerQ3, gradeQ3]].forEach(([input, grade]) => {
         if (!input) return;
         input.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            grade(true);
-          }
+          if (e.key === 'Enter') { e.preventDefault(); grade(true); }
         });
       });
 
@@ -1115,7 +1288,8 @@
 
       async function restoreCloudScores() {
         cloudReady = false;
-        const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, checkTableBtn, clearBtn].filter(Boolean);
+        answersCache = null;
+        const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, checkTableBtn, clearTableBtn, clearBtn, ...rowCheckBtns].filter(Boolean);
         buttons.forEach(b => { b.disabled = true; });
         let notice = document.getElementById('cloud-score-status');
         if (!notice) {
@@ -1169,6 +1343,7 @@
           notice.textContent = 'Saved scores loaded from Supabase.';
           buttons.forEach(b => { b.disabled = false; });
           updateScoreUI();
+          window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.querySelector('main.container'), scores: questionScores });
         } catch (err) {
           console.error('Score restoration failed:', err);
           notice.textContent = 'Could not load saved scores. Reload or check your connection.';
