@@ -658,6 +658,9 @@
     let puzzleSupabaseClient = null;
     let puzzleUserId = null;
     let congratsShown = false;
+    const replayRequested = new URLSearchParams(location.search).get('replay') === '1';
+    const replayMode = replayRequested;
+    let replayVerified = false;
 
     function getPuzzleSupabaseClient() {
       if (puzzleSupabaseClient) return puzzleSupabaseClient;
@@ -910,7 +913,7 @@
     }
 
     async function checkRow(ctrl) {
-      if (ctrl.solved || ctrl.checking) return;
+      if (ctrl.solved || ctrl.checking || (replayRequested && !replayVerified)) return;
       ctrl.checking = true;
       ctrl.checkBtn.disabled = true;
       const prevBtnText = ctrl.checkBtn.textContent;
@@ -926,7 +929,8 @@
         const result = await window.PuzzleGrader.check({
           puzzleId: PUZZLE_ID,
           itemKey: ctrl.id,
-          guess: typed
+          guess: typed,
+          practice: replayMode
         });
 
         if (result && result.correct) {
@@ -1188,17 +1192,18 @@
       scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
 
       const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
-      totalScoreDisplay.textContent = `${total} / 40 pts`;
+      totalScoreDisplay.textContent = replayMode ? `${total} / 40 (practice only)` : `${total} / 40 pts`;
 
       const isMaxed = total >= 40;
-      clearBtn.disabled = isMaxed;
-      clearBtn.title = isMaxed ? 'Puzzle completed — answers locked' : '';
+      clearBtn.disabled = isMaxed && !replayMode;
+      clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed — answers locked' : '';
 
-      saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+      if (!replayMode) saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
       window.PuzzleHints?.refresh();
     }
 
     async function gradeQuestion(itemKey, maxPoints, inputEl, scoreBox, statusEl, shouldSave = true) {
+      if (replayRequested && !replayVerified) return;
       scoreBox.classList.remove('earned', 'wrong');
       statusEl.textContent = 'Checking...';
       statusEl.className = 'answer-status-line';
@@ -1207,7 +1212,8 @@
         const result = await window.PuzzleGrader.check({
           puzzleId: PUZZLE_ID,
           itemKey,
-          guess: inputEl.value.trim()
+          guess: inputEl.value.trim(),
+          practice: replayMode
         });
 
         const devTag = result && result.source === 'dev-local' ? ' (local dev)' : '';
@@ -1215,7 +1221,7 @@
           const pts = Number(result.points) || maxPoints;
           questionScores[itemKey] = pts;
           scoreBox.classList.add('earned');
-          statusEl.textContent = `Correct (+${pts} pts)${devTag}`;
+          statusEl.textContent = replayMode ? `Correct! (practice only)${devTag}` : `Correct (+${pts} pts)${devTag}`;
           statusEl.className = 'answer-status-line correct';
         } else {
           questionScores[itemKey] = Math.max(0, questionScores[itemKey]);
@@ -1277,6 +1283,7 @@
     }
 
     function saveProgress(announce = false) {
+      if (replayMode) return;
       const slots = {};
       const solvedRows = {};
 
@@ -1346,6 +1353,7 @@
     }
 
     function loadProgress() {
+      if (replayMode) return;
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) {
         updateScoreUI();
@@ -1437,10 +1445,10 @@
     gradeAllBtn.addEventListener('click', gradeAllQuestions);
 
     clearBtn.addEventListener('click', () => {
-      if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
+      if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
       if (confirm('Clear all your typed letters, answers, and scores? (Solved rows will also reset.)')) {
         resetPuzzleView();
-        localStorage.removeItem(STORAGE_KEY);
+        if (!replayMode) localStorage.removeItem(STORAGE_KEY);
       }
     });
 
@@ -1469,23 +1477,27 @@
           resetMark = profileRow?.scores_reset_at || null;
           try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-            if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
-          } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+            if (saved && (saved.resetMark || null) !== resetMark) if (!replayMode) localStorage.removeItem(STORAGE_KEY);
+          } catch (_) { if (!replayMode) localStorage.removeItem(STORAGE_KEY); }
         }
         if (replayRequested) {
-          const { data: completed, error: completionError } = await client.from('puzzle_scores')
-            .select('points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID).maybeSingle();
-          if (completionError) throw completionError;
-          if (Number(completed?.points || 0) >= PUZZLE_MAX_POINTS) {
-            replayVerified = true;
-            resetPuzzleView();
-            notice.textContent = 'Replay Mode: solve again for fun. No points or coins are awarded. Saved answers and scores remain unchanged.';
-            return; // Never mount paid hints in replay mode.
-          }
-          notice.textContent = 'Replay requires a previously completed puzzle. Return to the homepage.';
-          return; // Fail closed: no grading or saved-state modification.
+        const { data: earnedRows, error: earnedError } = await client.from('puzzle_item_scores')
+          .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+        if (earnedError) throw earnedError;
+        const earned = {};
+        (earnedRows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
+        if ((earned.q1 || 0) >= 10 && (earned.q2 || 0) >= 10 && (earned.q3 || 0) >= 20) {
+          replayVerified = true;
+          resetPuzzleView();
+          notice.textContent = 'Replay Mode: solve again for fun. Your original scores and answers are preserved.';
+          notice.style.color = '#075985';
+          return;
         }
-        // Only this user's local intermediate progress is restored.
+        notice.textContent = 'Replay requires a previously completed puzzle. Return to the homepage.';
+        notice.style.color = '#991b1b';
+        return;
+      }
+      // Only this user's local intermediate progress is restored.
         resetPuzzleView();
         loadProgress();
         const { data, error } = await client.from('puzzle_item_scores')
@@ -1513,7 +1525,7 @@
         window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.querySelector('main.container'), scores: questionScores });
       } catch (err) {
         console.error('Could not restore cloud question scores:', err);
-        notice.textContent = 'Could not load saved scores. Please reload or check your connection before submitting answers.';
+        notice.textContent = 'Could not verify saved scores: ' + (err?.message || 'Unknown error') + '. Please do not submit answers until this is resolved.';
         notice.style.color = '#991b1b';
       }
     }

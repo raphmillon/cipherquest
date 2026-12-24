@@ -683,6 +683,8 @@
       let puzzleSupabaseClient = null;
       let puzzleUserId = null;
       let congratsShown = false;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let replayVerified = false;
 
       function getPuzzleSupabaseClient() {
         if (puzzleSupabaseClient) return puzzleSupabaseClient;
@@ -835,20 +837,20 @@
         if (scoreBoxQ3) scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
 
         const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
-        if (totalScoreDisplay) totalScoreDisplay.textContent = `${total} / 40 pts`;
+        if (totalScoreDisplay) totalScoreDisplay.textContent = replayMode ? `${total} / 40 (practice only)` : `${total} / 40 pts`;
 
         if (clearBtn) {
           const isMaxed = total >= 40;
-          clearBtn.disabled = isMaxed;
-          clearBtn.title = isMaxed ? 'Puzzle completed — answers locked' : '';
+          clearBtn.disabled = isMaxed && !replayMode;
+          clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed — answers locked' : '';
         }
 
-        saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+        if (!replayMode) saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
         window.PuzzleHints?.refresh();
       }
 
       async function maybeShowPuzzleCongrats(earnedPoints) {
-        if (congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+        if (replayMode || congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
           return;
         }
 
@@ -914,7 +916,7 @@
       }
 
       async function gradeQuestion(itemKey, maxPoints, inputEl, scoreBox, statusEl, shouldSave = true) {
-        if (!inputEl) return;
+        if (!inputEl || (replayMode && !replayVerified)) return;
         if (scoreBox) scoreBox.classList.remove('earned', 'wrong');
         if (statusEl) {
           statusEl.textContent = 'Checking...';
@@ -926,12 +928,13 @@
             puzzleId: PUZZLE_ID,
             itemKey,
             guess: inputEl.value.trim(),
-            fallbackPoints: maxPoints
+            fallbackPoints: maxPoints,
+            practice: replayMode
           });
 
           const devTag = result && result.source === 'dev-local' ? ' (local dev)' : '';
           if (result && result.correct) {
-            const pts = Number(result.points) || maxPoints;
+            const pts = replayMode ? maxPoints : (Number(result.points) || maxPoints);
             questionScores[itemKey] = pts;
             if (scoreBox) scoreBox.classList.add('earned');
             if (statusEl) {
@@ -1008,7 +1011,7 @@
       }
 
       function saveProgress(announce = false) {
-        if (!STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
+        if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
         const tableValues = {};
         const solvedInputs = [];
         tableInputs.forEach(({ input }) => {
@@ -1074,6 +1077,7 @@
       }
 
       function loadProgress() {
+        if (replayMode) return;
         let saved = null;
         try {
           saved = localStorage.getItem(STORAGE_KEY);
@@ -1168,10 +1172,10 @@
 
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
-          if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
+          if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
           if (confirm('Clear all your typed entries, answers, and scores?')) {
             resetPuzzleView();
-            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            if (!replayMode) { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
           }
         });
       }
@@ -1203,8 +1207,26 @@
             resetMark = profileRow?.scores_reset_at || null;
             try {
               const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-              if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
-            } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+              if (!replayMode && saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
+            } catch (_) { if (!replayMode) localStorage.removeItem(STORAGE_KEY); }
+          }
+          if (replayMode) {
+            // Practice only: never load stored answers or mount paid hints.
+            const { data: rows, error: replayErr } = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+            if (replayErr) throw replayErr;
+            const earned = {};
+            (rows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
+            if (!(earned.q1 >= 10 && earned.q2 >= 10 && earned.q3 >= 20)) {
+              notice.textContent = 'Replay requires a previously completed puzzle.';
+              notice.style.color = '#991b1b';
+              return;
+            }
+            replayVerified = true;
+            resetPuzzleView();
+            notice.textContent = 'Replay Mode: practice only. Original scores and answers are preserved.';
+            buttons.forEach(b => { b.disabled = false; });
+            return;
           }
           resetPuzzleView();
           loadProgress();

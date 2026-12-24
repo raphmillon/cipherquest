@@ -741,6 +741,8 @@
     let puzzleSupabaseClient = null;
     let puzzleUserId = null;
     let congratsShown = false;
+        const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+        let replayVerified = false;
 
     function getPuzzleSupabaseClient() {
       if (puzzleSupabaseClient) return puzzleSupabaseClient;
@@ -831,7 +833,7 @@
     });
 
     checkTableBtn.addEventListener('click', async () => {
-      if (!cloudReady || checkTableBtn.disabled) return;
+      if (!cloudReady || (replayMode && !replayVerified) || checkTableBtn.disabled) return;
       checkTableBtn.disabled = true;
       checkTableBtn.textContent = 'Checking...';
       try {
@@ -841,7 +843,7 @@
           input.readOnly = true;
           try {
             const result = await window.PuzzleGrader.check({
-              puzzleId: PUZZLE_ID, itemKey: input.id, guess: original
+              puzzleId: PUZZLE_ID, itemKey: input.id, guess: original, practice: replayMode
             });
             input.classList.toggle('solved', result?.correct === true);
             input.classList.toggle('wrong', result?.correct !== true);
@@ -869,18 +871,18 @@
       scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
 
       const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
-      totalScoreDisplay.textContent = `${total} / 40 pts`;
+      totalScoreDisplay.textContent = replayMode ? `${total} / 40 (practice only)` : `${total} / 40 pts`;
 
       const isMaxed = total >= 40;
-      clearBtn.disabled = isMaxed;
-      clearBtn.title = isMaxed ? 'Puzzle completed — answers locked' : '';
+      clearBtn.disabled = isMaxed && !replayMode;
+      clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed — answers locked' : '';
 
-      saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
+      if (!replayMode) saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, 40);
       window.PuzzleHints?.refresh();
     }
 
     async function maybeShowPuzzleCongrats(earnedPoints) {
-      if (congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+      if (replayMode || congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
         return;
       }
 
@@ -946,6 +948,7 @@
     }
 
     async function gradeQuestion(itemKey, maxPoints, inputEl, scoreBox, statusEl, shouldSave = true) {
+          if (replayMode && !replayVerified) return;
       if (!cloudReady) return;
       scoreBox.classList.remove('earned', 'wrong');
       statusEl.textContent = 'Checking...';
@@ -955,15 +958,15 @@
         const result = await window.PuzzleGrader.check({
           puzzleId: PUZZLE_ID,
           itemKey,
-          guess: inputEl.value.trim()
+          guess: inputEl.value.trim(), practice: replayMode
         });
 
         const devTag = result && result.source === 'dev-local' ? ' (local dev)' : '';
         if (result && result.correct) {
-          const pts = Number(result.points) || maxPoints;
+          const pts = replayMode ? maxPoints : (Number(result.points) || maxPoints);
           questionScores[itemKey] = pts;
           scoreBox.classList.add('earned');
-          statusEl.textContent = `Correct (+${pts} pts)${devTag}`;
+          statusEl.textContent = replayMode ? `Correct! (practice only)${devTag}` : `Correct (+${pts} pts)${devTag}`;
           statusEl.className = 'answer-status-line correct';
         } else {
           questionScores[itemKey] = Math.max(0, questionScores[itemKey]);
@@ -1025,6 +1028,7 @@
     }
 
     function saveProgress(announce = false) {
+          if (replayMode) return;
       if (!STORAGE_KEY || !cloudReady) return;
       const tableValues = {};
       const solvedInputs = [];
@@ -1090,6 +1094,7 @@
     }
 
     function loadProgress() {
+          if (replayMode) return;
       if (!STORAGE_KEY) return;
       const saved = localStorage.getItem(STORAGE_KEY);
       if (!saved) {
@@ -1168,10 +1173,10 @@
     gradeAllBtn.addEventListener('click', gradeAllQuestions);
 
     clearBtn.addEventListener('click', () => {
-      if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
+      if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
       if (confirm('Clear all your typed entries, answers, and scores?')) {
         resetPuzzleView();
-        localStorage.removeItem(STORAGE_KEY);
+        if (!replayMode) localStorage.removeItem(STORAGE_KEY);
       }
     });
 
@@ -1203,10 +1208,28 @@
           resetMark = profileRow?.scores_reset_at || null;
           try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-            if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
-          } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+            if (saved && (saved.resetMark || null) !== resetMark) if (!replayMode) localStorage.removeItem(STORAGE_KEY);
+          } catch (_) { if (!replayMode) localStorage.removeItem(STORAGE_KEY); }
         }
-        resetPuzzleView();
+        if (replayMode) {
+            const { data: replayRows, error: replayErr } = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id',auth.user.id).eq('puzzle_id',PUZZLE_ID);
+            if (replayErr) throw replayErr;
+            const earned = {};
+            (replayRows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
+            if (earned.q1 >= 10 && earned.q2 >= 10 && earned.q3 >= 20) {
+              replayVerified = true;
+              resetPuzzleView();
+              cloudReady = true;
+              notice.textContent = 'Replay Mode: practice only. Original scores and answers are preserved.';
+              actions.forEach(b => { b.disabled = false; });
+              return; // Never load stored answers or mount paid hints.
+            }
+            notice.textContent = 'Replay requires a previously completed puzzle.';
+            notice.style.color = '#991b1b';
+            return;
+          }
+          resetPuzzleView();
         loadProgress();
         const { data, error } = await client.from('puzzle_item_scores')
           .select('item_key,points')

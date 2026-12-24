@@ -72,6 +72,7 @@
     itemKey,
     guess,
     answer,
+    practice = false,
     fallbackPoints = 0,
     endpoint = ENDPOINT,
     anonKey = SUPABASE_ANON_KEY,
@@ -87,7 +88,12 @@
           apikey: anonKey,
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ puzzleId, itemKey, guess: resolvedGuess, practice: practice === true }),
+        body: JSON.stringify({
+          puzzleId,
+          itemKey,
+          guess: resolvedGuess,
+          practice: Boolean(practice),
+        }),
       });
       if (res.status === 401) { showSignInNotice(); throw new Error('Sign in required'); }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -103,8 +109,8 @@
 
   window.PuzzleGrader = {
     check,
-    grade(puzzleId, itemKey, guess, fallbackPoints = 0) {
-      return check({ puzzleId, itemKey, guess, fallbackPoints });
+    grade(puzzleId, itemKey, guess, fallbackPoints = 0, practice = false) {
+      return check({ puzzleId, itemKey, guess, fallbackPoints, practice });
     },
     saveHubScore,
   };

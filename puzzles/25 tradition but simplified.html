@@ -311,6 +311,9 @@
       let puzzleSupabaseClient = null;
       let puzzleUserId = null;
       let congratsShown = false;
+      const replayRequested = new URLSearchParams(location.search).get('replay') === '1';
+      const replayMode = replayRequested;
+      let replayVerified = false;
 
       function getPuzzleSupabaseClient() {
         if (puzzleSupabaseClient) return puzzleSupabaseClient;
@@ -373,10 +376,12 @@
           itemKey,
           guess: String(guess || '').trim(),
           fallbackPoints,
+          practice: replayMode
         });
       }
 
       async function validateRow(idx) {
+        if (replayRequested && !replayVerified) return false;
         const entry = rowEntries[idx];
         if (!entry) return false;
         const { tr, input, statusEl } = entry;
@@ -519,20 +524,20 @@
         scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
 
         const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
-        totalScoreDisplay.textContent = `${total} / ${MAX_TOTAL} pts`;
+        totalScoreDisplay.textContent = replayMode ? `${total} / ${MAX_TOTAL} (practice only)` : `${total} / ${MAX_TOTAL} pts`;
 
         const isMaxed = total >= MAX_TOTAL;
-        clearBtn.disabled = isMaxed;
-        clearBtn.title = isMaxed ? 'Puzzle completed \u2014 answers locked' : '';
+        clearBtn.disabled = isMaxed && !replayMode;
+        clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed \u2014 answers locked' : '';
 
-        if (window.PuzzleGrader && typeof window.PuzzleGrader.saveHubScore === 'function') {
+        if (!replayMode && window.PuzzleGrader && typeof window.PuzzleGrader.saveHubScore === 'function') {
           window.PuzzleGrader.saveHubScore(PUZZLE_ID, { ...questionScores }, MAX_TOTAL);
         }
         window.PuzzleHints?.refresh();
       }
 
       async function maybeShowPuzzleCongrats(earnedPoints) {
-        if (congratsShown || earnedPoints < MAX_TOTAL || typeof window.showPuzzleCongrats !== 'function') {
+        if (replayMode || congratsShown || earnedPoints < MAX_TOTAL || typeof window.showPuzzleCongrats !== 'function') {
           return;
         }
 
@@ -589,7 +594,8 @@
             earnedPoints: verifiedPoints,
             maxPoints: MAX_TOTAL,
             totalMax: TOTAL_HUB_MAX_POINTS,
-            homeHref: '../index.html'
+            homeHref: '../index.html',
+            exploreHref: '../index.html#puzzleGrid'
           });
         } catch (err) {
           congratsShown = false;
@@ -598,6 +604,7 @@
       }
 
       async function gradeQuestion(itemKey, maxPoints, inputEl, scoreBox, statusEl, shouldCheckCongrats = true) {
+        if (replayRequested && !replayVerified) return;
         scoreBox.classList.remove('earned', 'wrong');
         statusEl.textContent = 'Checking...';
         statusEl.className = 'answer-status-line';
@@ -614,7 +621,7 @@
             const pts = Number(res.points) || maxPoints;
             questionScores[itemKey] = pts;
             scoreBox.classList.add('earned');
-            statusEl.textContent = `Correct (+${pts} pts)${tag}`;
+            statusEl.textContent = replayMode ? `Correct! (practice only)${tag}` : `Correct (+${pts} pts)${tag}`;
             statusEl.className = 'answer-status-line correct';
           } else {
             questionScores[itemKey] = Math.max(0, questionScores[itemKey]);
@@ -658,6 +665,7 @@
       }
 
       function clearTableOnly() {
+        if (replayRequested && !replayVerified) return;
         rowEntries.forEach((entry) => {
           entry.input.value = '';
           entry.tr.classList.remove('solved', 'wrong');
@@ -668,7 +676,13 @@
       }
 
       function resetPuzzleView() {
-        clearTableOnly();
+        rowEntries.forEach((entry) => {
+          entry.input.value = '';
+          entry.tr.classList.remove('solved', 'wrong');
+          entry.statusEl.textContent = '';
+          entry.statusEl.className = 'row-status';
+        });
+        tableFeedback.textContent = '';
         clueWithFlag.value = '';
         wordWithoutFlag.value = '';
         wordMeaning.value = '';
@@ -707,7 +721,7 @@
       gradeAllBtn.addEventListener('click', gradeAllQuestions);
 
       clearBtn.addEventListener('click', () => {
-        if (questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_TOTAL) return;
+        if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_TOTAL) return;
         if (confirm('Clear all your typed entries, answers, and scores?')) {
           resetPuzzleView();
         }
@@ -727,6 +741,7 @@
           notice.style.cssText = 'margin:0 0 1rem;color:#075985;font-weight:600';
           document.querySelector('.answers-card').prepend(notice);
         }
+        notice.style.color = '#075985';
         notice.textContent = 'Loading saved scores from Supabase...';
         try {
           const client = getPuzzleSupabaseClient();
@@ -745,6 +760,24 @@
                 sessionStorage.setItem(markerKey, resetMark || '');
               }
             } catch (_) {}
+          }
+          if (replayRequested) {
+            const { data: earnedRows, error: earnedError } = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+            if (earnedError) throw earnedError;
+            const earned = {};
+            (earnedRows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
+            if ((earned.q1 || 0) >= 10 && (earned.q2 || 0) >= 10 && (earned.q3 || 0) >= 20) {
+              replayVerified = true;
+              resetPuzzleView();
+              buttons.forEach(b => { b.disabled = false; });
+              notice.textContent = 'Replay Mode: solve again for fun. Your original scores and answers are preserved.';
+              notice.style.color = '#075985';
+              return;
+            }
+            notice.textContent = 'Replay requires a previously completed puzzle. Return to the homepage.';
+            notice.style.color = '#991b1b';
+            return;
           }
           const { data, error } = await client.from('puzzle_item_scores')
             .select('item_key,points')
@@ -777,6 +810,13 @@
 
       resetPuzzleView();
       restoreCloudScores();
+
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+          resetPuzzleView();
+          restoreCloudScores();
+        }
+      });
     })();
   </script>
   <script>

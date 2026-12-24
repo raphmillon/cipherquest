@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cipher Quest - St Chris's Puzzle Club Hub</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/cipherquest/assets/favicon_512.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/cipherquest/assets/favicon_192.png">
+<link rel="shortcut icon" href="/cipherquest/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/cipherquest/assets/apple-touch-icon.png">
+<link rel="manifest" href="/cipherquest/site.webmanifest">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f4f6f8;color:#1f2937;margin:0;padding:2rem 1rem;line-height:1.5}.container{max-width:920px;margin:auto}.card{background:white;border:1px solid #cbd5e1;border-radius:10px;padding:1.75rem;box-shadow:0 4px 12px rgba(15,23,42,.06)}.auth-card{max-width:440px;margin:2rem auto}h1{margin:0 0 .4rem;font-size:1.65rem;color:#00586F}.subtitle{margin:0 0 1.25rem;color:#475569;font-size:.95rem}.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.25rem;background:#f1f5f9;padding:.25rem;border-radius:8px}.tab-btn{padding:.55rem .75rem;border:0;border-radius:6px;background:transparent;color:#475569;font-weight:600;cursor:pointer}.tab-btn.active{background:white;color:#00586F;box-shadow:0 1px 3px #0f172a18}.field{margin-bottom:1rem}label{display:block;font-weight:600;margin-bottom:.35rem;font-size:.9rem}input[type=text],input[type=password],select{width:100%;padding:.65rem .8rem;border:1px solid #94a3b8;border-radius:6px;font-size:1rem;background:#f8fafc}input:focus,select:focus{outline:none;border-color:#00586F;background:white;box-shadow:0 0 0 3px #00586f26}.hint{margin:.3rem 0 0;color:#64748b;font-size:.82rem}.btn{display:inline-flex;align-items:center;justify-content:center;padding:.65rem 1.15rem;border:0;border-radius:6px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none}.btn-primary{width:100%;background:#00586F;color:white}.btn:disabled{opacity:.6;cursor:not-allowed}.btn-secondary{background:#e2e8f0;color:#1f2937}.btn-admin{background:#00945E;color:white}.link-row{margin-top:.85rem;text-align:center;color:#64748b;font-size:.88rem}.msg-box{display:none;margin-top:.85rem;padding:.65rem .8rem;border-radius:6px;font-size:.9rem}.msg-box.visible{display:block}.msg-box.error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}.msg-box.info{background:#e0f2fe;border:1px solid #7dd3fc;color:#075985}.msg-box.success{background:#dcfce7;border:1px solid #86efac;color:#166534}.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-bottom:1.1rem;margin-bottom:1.1rem;border-bottom:1px solid #e2e8f0}.user-meta{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}.user-identity{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.actions-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.username-label{font-weight:700;font-size:1.05rem;color:#0f172a}.role-badge{padding:.2rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;text-transform:uppercase;background:#e0f2fe;color:#00586F;border:1px solid #bae6fd}.role-badge.admin{background:#fef3c7;color:#92400e;border-color:#fde68a}.cosmetics-bar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}.wallet-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .75rem;border-radius:999px;background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-weight:800;font-size:.88rem;user-select:none}.topbar-avatar{width:81px;height:81px;border-radius:999px;object-fit:cover;background:linear-gradient(135deg,#e0f2fe,#fef3c7);border:3px solid #00586F;box-shadow:0 0 0 3px #ffffff,0 4px 10px rgba(15,23,42,.14);display:none;align-items:center;justify-content:center;font-size:3rem;line-height:1;overflow:hidden;flex:none}.topbar-avatar.visible{display:inline-flex}.topbar-avatar img{width:100%;height:100%;object-fit:cover}.topbar-avatar img.slot-emoji{width:100%;height:100%;object-fit:cover}.topbar-avatar .slot-emoji{font-size:3rem;line-height:1}.sticker-strip{display:flex;align-items:center;gap:.3rem}.sticker-slot{width:32px;height:32px;border-radius:8px;border:1px dashed #94a3b8;background:#f8fafc;color:#64748b;font-size:.72rem;font-weight:700;display:grid;place-items:center;overflow:hidden}.sticker-slot.filled{border-style:solid;border-color:#00586F;background:#e0f2fe}.sticker-slot img{width:24px;height:24px;object-fit:contain}.sticker-slot img.slot-emoji{width:24px;height:24px;object-fit:contain}.slot-emoji{font-size:1.15rem;line-height:1}.btn-shop{background:#00586F;color:white;padding:.45rem .85rem;font-size:.88rem}.shop-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90}.shop-drawer{position:fixed;top:0;right:0;width:min(420px,100vw);height:100vh;background:white;border-left:1px solid #cbd5e1;box-shadow:-12px 0 32px rgba(15,23,42,.18);padding:1.25rem;overflow-y:auto;z-index:100;display:flex;flex-direction:column;gap:.85rem}.shop-drawer[hidden],.shop-backdrop[hidden]{display:none}.shop-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-bottom:.75rem;border-bottom:1px solid #e2e8f0}.shop-head h2{margin:0;font-size:1.2rem;color:#00586F}.shop-wallet{font-size:.88rem;font-weight:700;color:#78350f;background:#fef3c7;border:1px solid #f59e0b;border-radius:999px;padding:.25rem .65rem}.shop-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;background:#f1f5f9;padding:.25rem;border-radius:8px}.shop-tab{padding:.42rem .5rem;border:0;border-radius:6px;background:transparent;color:#475569;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}.shop-tab.active{background:white;color:#00586F;box-shadow:0 1px 3px rgba(15,23,42,.12)}.shop-section-title{margin:.55rem 0 .15rem;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569;border-bottom:1px solid #e2e8f0;padding-bottom:.3rem}.shop-empty{padding:1rem .5rem;text-align:center;color:#64748b;font-size:.88rem;font-weight:600}.shop-msg{font-size:.85rem;padding:.55rem .7rem;border-radius:6px;display:none}.shop-msg.visible{display:block}.shop-msg.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.shop-msg.success{background:#dcfce7;color:#166534;border:1px solid #86efac}.shop-row{display:grid;grid-template-columns:44px 1fr auto;gap:.75rem;align-items:center;padding:.7rem 0;border-bottom:1px solid #e2e8f0}.shop-row img.shop-icon{width:44px;height:44px;border-radius:8px;object-fit:contain;background:#f8fafc;border:1px solid #e2e8f0;padding:4px}.shop-row img.shop-icon.frame-swatch{padding:0;object-fit:cover}.shop-icon{width:44px;height:44px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;display:grid;place-items:center;font-size:1.5rem;line-height:1}.shop-icon.frame-swatch{font-size:.72rem;font-weight:800;color:#0f172a}.shop-icon.frame-brass{border:2px solid #b45309;background:#fef3c7}.shop-icon.frame-blueprint{border:2px dashed #0284c7;background:#e0f2fe}.shop-icon.frame-dispatch{border:3px double #9f1239;background:#ffe4e6}.shop-icon.frame-gilded{border:2px solid #d97706;background:#fef9c3}.shop-icon.frame-aurora{border:2px solid #7c3aed;background:#f3e8ff}.shop-icon.frame-fire{border:2px solid #f97316;background:#450a0a}.shop-meta{min-width:0}.shop-name{font-weight:700;color:#0f172a;font-size:.95rem}.shop-sub{font-size:.8rem;color:#64748b}.shop-equipped-wrap{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}.shop-equipped-wrap .btn{padding:.35rem .65rem;font-size:.82rem}.shop-equipped{font-size:.82rem;font-weight:700;color:#15803d}.shop-slot-select{width:auto;min-width:86px;padding:.38rem .5rem;font-size:.84rem}.intro-banner{background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #00586F;border-radius:10px;padding:1rem 1.15rem;margin-bottom:1.25rem}.intro-title{margin:0 0 .3rem;font-size:1.15rem;color:#0f172a}.intro-lead{margin:0 0 .8rem;color:#334155;font-size:.94rem}.intro-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.55rem;counter-reset:step}.intro-steps li{counter-increment:step;display:flex;align-items:center;gap:.55rem;background:white;border:1px solid #e2e8f0;border-radius:8px;padding:.55rem .7rem;font-size:.88rem;font-weight:600;color:#0f172a}.intro-steps li::before{content:counter(step);flex:none;width:1.45rem;height:1.45rem;border-radius:999px;display:grid;place-items:center;background:#00586F;color:white;font-size:.78rem;font-weight:800}.score-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;background:#00586F;color:white;border-radius:8px;padding:.85rem 1.1rem;margin-bottom:1.25rem;font-weight:700}.score-value{font-size:1.3rem}.controls-bar{display:flex;flex-direction:column;gap:.75rem;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:.85rem 1rem;margin-bottom:1.15rem}.controls-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem}.filter-pills{display:flex;flex-wrap:wrap;gap:.4rem}.filter-btn{padding:.4rem .75rem;border-radius:999px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:.84rem;font-weight:600;cursor:pointer;transition:background .15s,color .15s,border-color .15s}.filter-btn:hover{border-color:#00586F;color:#00586F}.filter-btn.active{background:#00586F;border-color:#00586F;color:white}.sort-wrap{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.sort-label{font-size:.84rem;font-weight:700;color:#334155;white-space:nowrap}.sort-select{width:auto;min-width:175px;padding:.42rem .65rem;font-size:.86rem;background:white}.results-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:.84rem;color:#475569}.reset-filters-btn{background:transparent;border:0;color:#00586F;font-weight:700;cursor:pointer;padding:0;text-decoration:underline;font-size:.84rem}.empty-state{grid-column:1/-1;text-align:center;padding:2rem 1rem;border:1px dashed #94a3b8;border-radius:10px;background:#f8fafc;color:#475569}.empty-state p{margin:0 0 .75rem;font-weight:600}.puzzle-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem}.puzzle-card{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;background:#B9D2DC;border:1px solid #8fb3c2;border-radius:8px;padding:1.25rem;box-shadow:inset 0 5px 0 var(--accent,transparent)}.puzzle-card.not-started{background:#B9D2DC;border-color:#8fb3c2}.puzzle-card.in-progress{background:#fef3c7;border-color:#d97706}.puzzle-card.solved{background:#cfe9d6;border-color:#16a34a}#puzzleGrid[data-frame="frame-brass"] .puzzle-card{outline:2px solid #b45309;outline-offset:-4px;box-shadow:inset 0 5px 0 var(--accent,transparent),0 0 0 2px #fde68a}#puzzleGrid[data-frame="frame-blueprint"] .puzzle-card{outline:2px dashed #0284c7;outline-offset:-4px}#puzzleGrid[data-frame="frame-dispatch"] .puzzle-card{outline:2px double #9f1239;outline-offset:-4px}#puzzleGrid[data-frame="frame-gilded"] .puzzle-card{outline:2px solid #d97706;outline-offset:-4px;box-shadow:inset 0 5px 0 var(--accent,transparent),0 8px 20px rgba(180,83,9,.18)}@media(prefers-reduced-motion:no-preference){#puzzleGrid[data-frame="frame-aurora"] .puzzle-card{box-shadow:inset 0 5px 0 var(--accent,transparent),0 0 0 2px #0ea5e9,0 0 0 4px #a855f7}}
+
+/* Realistic Ember Fire frame: layered directional tongues, heat core & ember canvas */
+#puzzleGrid[data-frame="frame-fire"]{gap:2.35rem 1.85rem;padding:.75rem 0 1.25rem}
+#puzzleGrid[data-frame="frame-fire"] .puzzle-card{position:relative;isolation:isolate;overflow:visible;border-color:#fdba74;box-shadow:inset 0 5px 0 var(--accent,transparent),inset 0 0 16px rgba(234,88,12,.22),0 0 0 1.5px #fb923c,0 0 18px rgba(249,115,22,.65),0 10px 28px rgba(185,28,28,.35)}
+#puzzleGrid[data-frame="frame-fire"] .puzzle-card::before,
+#puzzleGrid[data-frame="frame-fire"] .puzzle-card::after{content:"";position:absolute;pointer-events:none}
+/* Outer rising tongues & heat plume */
+#puzzleGrid[data-frame="frame-fire"] .puzzle-card::before{inset:-26px -14px -18px -14px;border-radius:18px;z-index:-1;background-repeat:repeat-x,repeat-x,repeat-y,repeat-y;background-position:0 100%,18px 100%,0 0,100% 0;background-size:64px 36px,46px 28px,18px 64px,18px 64px;background-image:radial-gradient(ellipse 14px 28px at 18% 100%,#fef08a 0%,#f97316 52%,rgba(220,38,38,0) 100%),radial-gradient(ellipse 18px 34px at 56% 100%,#fff7ed 0%,#fb923c 42%,#dc2626 78%,transparent 100%),radial-gradient(ellipse 12px 24px at 86% 100%,#fde047 0%,#ea580c 60%,transparent 100%),radial-gradient(ellipse 14px 22px at 50% 0%,#fdba74 0%,#ef4444 65%,transparent 100%),radial-gradient(ellipse 22px 16px at 0% 55%,#fb923c 0%,#dc2626 70%,transparent 100%),radial-gradient(ellipse 22px 16px at 100% 45%,#fb923c 0%,#b91c1c 70%,transparent 100%);filter:blur(2.2px) contrast(1.25);mix-blend-mode:screen;opacity:.95}
+/* Deep ember glow & scorched rim */
+#puzzleGrid[data-frame="frame-fire"] .puzzle-card::after{inset:-14px;border-radius:16px;z-index:-2;background:radial-gradient(circle at 50% 85%,rgba(251,146,60,.45),rgba(185,28,28,.35) 60%,transparent 85%);filter:blur(12px)}
+@media(prefers-reduced-motion:no-preference){
+ #puzzleGrid[data-frame="frame-fire"] .puzzle-card::before{animation:cq-fire-drift 1.05s steps(12,end) infinite,cq-fire-breathe 1.7s ease-in-out infinite alternate}
+ #puzzleGrid[data-frame="frame-fire"] .puzzle-card::after{animation:cq-ember-glow 2.1s ease-in-out infinite alternate}
+}
+@keyframes cq-fire-drift{
+ 0%{background-position:0 100%,18px 100%,0 0,100% 0}
+ 50%{background-position:-32px 96%,-14px 103%,0 -32px,100% 32px}
+ 100%{background-position:-64px 100%,-46px 100%,0 -64px,100% 64px}
+}
+@keyframes cq-fire-breathe{
+ 0%{transform:scaleY(.97) translateY(1px);filter:blur(2px) contrast(1.2) brightness(.95)}
+ 100%{transform:scaleY(1.06) translateY(-3px);filter:blur(3.2px) contrast(1.38) brightness(1.16)}
+}
+@keyframes cq-ember-glow{
+ 0%{opacity:.65;transform:scale(.98)}
+ 100%{opacity:1;transform:scale(1.03)}
+}
+.cq-ember-canvas{position:absolute;inset:-28px -16px -12px -16px;width:calc(100% + 32px);height:calc(100% + 40px);pointer-events:none;z-index:2}
+
+.puzzle-card h2{margin:0 0 .35rem;font-size:1.2rem;color:#0f172a}.puzzle-card p{margin:0;color:#1f2937;font-size:.92rem}.puzzle-card .card-score{margin-top:.5rem;font-weight:700;color:#00586F}.puzzle-card .hint-deduction{font-size:.82rem;font-weight:600;color:#475569}.puzzle-link{align-self:flex-start;background:#00586F;color:white;padding:.55rem 1rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:.92rem}.puzzle-link:hover,.btn:hover{opacity:.92}.puzzle-link.disabled,.puzzle-card.solved .puzzle-link{background:#cbd5e1;color:#64748b;opacity:.7;cursor:not-allowed;pointer-events:none}.solved-badge,.progress-badge,.not-started-badge{display:none;align-self:flex-start;margin-top:.5rem;padding:.2rem .65rem;border-radius:999px;font-size:.82rem;font-weight:700}.solved .solved-badge{display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#15803d}.in-progress .progress-badge{display:inline-block;background:#fde68a;border:1px solid #d97706;color:#92400e}.not-started .not-started-badge{display:inline-block;background:#e0f2fe;border:1px solid #00586F;color:#00586F}.tier-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:.25rem}.tier-title{margin:0;font-size:1.35rem;color:#0f172a}.tier-count{font-weight:700;color:#00586F}.tier-sub{margin:0 0 .85rem;color:#475569;font-size:.92rem}.tier-tracker{background:#00586F;border-radius:10px;padding:.9rem 1rem 1rem;margin-bottom:1.25rem}.tracker-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}.tracker-label{color:#cbd5e1;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.tracker-toggle{padding:.25rem .6rem;border-radius:6px;border:1px solid #ffffff38;background:#ffffff14;color:#e2e8f0;font-size:.75rem;font-weight:700;cursor:pointer}.tracker-toggle:hover{background:#ffffff26}.tier-tracker.collapsed .clue-slots{display:none}.tracker-bar,.rank-bar{height:8px;border-radius:999px;overflow:hidden;background:#e2e8f0}.tracker-bar{background:#ffffff26}.tracker-fill,.rank-fill{height:100%;width:0;border-radius:999px;background:#5eead4;transition:width .3s}.rank-fill{background:#00586F}.tier.complete .tracker-fill{background:#fbbf24}.clue-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:.4rem;margin-top:.85rem}.clue-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border-radius:10px;border:2px dashed #ffffff4d;background:#ffffff0f;color:#cbd5e1;font:inherit;cursor:pointer}.clue-slot.filtered-out{opacity:.35}.clue-slot.solved{border:2px solid var(--accent,#00586F);background:white;color:#334155}.slot-face{font-size:1.35rem;font-weight:800;line-height:1.1}.slot-face.star{display:block;width:1.75rem;height:1.75rem;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,1.6 15.1,8.5 22.6,9.2 17,14.2 18.6,21.7 12,17.8 5.4,21.7 7,14.2 1.4,9.2 8.9,8.5' fill='%23FFC400' stroke='%23B45309' stroke-width='1.4' stroke-linejoin='round'/><polygon points='12,5 13.8,9.3 18.3,9.7 14.9,12.7 15.9,17.1 12,14.8' fill='%23FFE066'/><ellipse cx='9' cy='8.6' rx='1.5' ry='.8' fill='white' opacity='.8' transform='rotate(-25 9 8.6)'/></svg>") center/contain no-repeat;filter:drop-shadow(0 1px 1px #0003)}.slot-num{font-size:.68rem;font-weight:700}.card-top{display:flex;align-items:center;gap:.75rem;margin-bottom:.8rem}.card-chips{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem}.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.1rem .55rem;border-radius:999px;background:white;border:1px solid #0f172a30;color:#0f172a;font-size:.74rem;font-weight:700}.chip-cat{color:var(--accent);border-color:var(--accent)}.chip-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.solve-count{font-size:.74rem;font-weight:600;color:#334155}.chip-stars{color:#16a34a}.rank-panel,.lb-panel,.ach-panel{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1.5rem;background:#f8fafc}.ach-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem}.ach-title{margin:0;font-size:1.05rem;font-weight:800;color:#0f172a}.ach-count{font-size:.86rem;font-weight:700;color:#00586F}.ach-reveal,.lb-reveal{margin-top:.55rem}.ach-reveal summary,.lb-reveal summary{cursor:pointer;font-weight:700;color:#00586F;font-size:.92rem}.ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;margin-top:.65rem}.ach-card{display:flex;align-items:flex-start;gap:.65rem;padding:.65rem .75rem;border-radius:8px;border:1px solid #cbd5e1;background:white;opacity:.65}.ach-card.unlocked{background:#ecfdf5;border-color:#16a34a;opacity:1}.ach-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:1.25rem;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1}.ach-card.unlocked .ach-icon{background:#dcfce7;border-color:#86efac}.ach-name{font-size:.9rem;font-weight:800;color:#0f172a;line-height:1.25}.ach-desc{font-size:.78rem;color:#475569;margin-top:.15rem}.ach-status{display:inline-block;margin-top:.3rem;font-size:.72rem;font-weight:700;color:#64748b}.ach-card.unlocked .ach-status{color:#15803d}.rank-main{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}.rank-icon{width:52px;height:52px;display:grid;place-items:center;font-size:1.8rem;background:white;border:2px solid #00586F;border-radius:14px}.rank-text{flex:1 1 160px}.rank-label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#475569}.rank-title{font-size:1.25rem;font-weight:800;color:#0f172a}.rank-next{font-size:.88rem;font-weight:600;color:#00586F}.rank-bar{margin-top:.75rem}.rank-ladder{margin-top:.75rem}.rank-ladder summary{cursor:pointer;font-weight:700;color:#00586F}.rank-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.4rem}.rank-list li{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border:1px solid #e2e8f0;border-radius:8px;background:white;color:#64748b;font-size:.88rem}.rank-list li.reached{background:#ecfdf5;border-color:#86efac;color:#0f172a}.rank-list li.current{background:#e0f2fe;border-color:#00586F;color:#0f172a;font-weight:700}.rl-name{flex:1}.rl-pts{font-size:.78rem;font-weight:600}.lb-title{margin:0;font-size:1.05rem;color:#0f172a;font-weight:800}.lb-sub{margin-left:.4rem;font-size:.8rem;color:#64748b;font-weight:600}.lb-message{margin:.6rem 0 0;color:#475569;font-size:.92rem}.lb-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.35rem}.lb-row{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:.6rem;padding:.4rem .7rem;background:white;border:1px solid #e2e8f0;border-radius:8px}.lb-row.me{background:#e0f2fe;border-color:#00586F}.lb-place{text-align:center;font-weight:800;color:#475569}.lb-name{display:block;font-weight:700;color:#0f172a;overflow-wrap:anywhere}.lb-rank-title{display:block;font-size:.78rem;font-weight:600;color:#64748b}.lb-pts{font-weight:800;color:#00586F;white-space:nowrap}.lb-gap{text-align:center;color:#94a3b8}.sync-status{margin:0 0 1.25rem;padding:.7rem 1rem;border-radius:6px;border:1px solid #bae6fd;background:#e0f2fe;color:#075985;font-size:.9rem}.sync-status.error{border-color:#fca5a5;background:#fee2e2;color:#991b1b}.sync-status.ok{border-color:#86efac;background:#dcfce7;color:#166534}@media(max-width:600px){.sort-wrap{width:100%}.sort-select{flex:1}.tier-tracker{padding:.75rem .85rem .85rem}.intro-steps{grid-template-columns:1fr}.cosmetics-bar{justify-content:flex-start}.topbar-avatar{width:69px;height:69px;font-size:2.475rem}.topbar-avatar .slot-emoji{font-size:2.475rem}}@media(max-width:420px){body{padding:1rem .5rem}.card{padding:1rem}.lb-row{gap:.3rem;padding:.4rem}}@media(prefers-reduced-motion:reduce){.tracker-fill,.rank-fill{transition:none}}
+#authView{overflow:hidden}.hero{margin:-1.75rem -1.75rem 1.5rem;padding:1.5rem 1.25rem 1.25rem;background:#00586F;color:white;text-align:center}.hero-tiles{display:flex;justify-content:center;gap:.4rem;margin-bottom:.9rem}.hero-tiles span{width:2.6rem;height:2.9rem;display:grid;place-items:center;border-radius:8px;background:white;color:#0b2f3a;font-size:1.35rem;font-weight:800;border-bottom:4px solid var(--c);animation:tile-in .45s both;animation-delay:calc(var(--i)*90ms)}.hero-tiles span:last-child{background:#FFD600}.hero-name{margin:0;font-size:1.7rem;font-weight:800}.hero-sub{margin:0 0 .8rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFD600}.hero-line{margin:.8rem 0 0;color:#cbd5e1;font-size:.95rem}.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.hero-stats li{padding:.2rem .7rem;border-radius:999px;border:1px solid #ffffff40;font-size:.8rem;font-weight:700;color:#5eead4}@keyframes tile-in{from{opacity:0;transform:translateY(-10px) rotate(-8deg)}}@media(max-width:420px){.hero{margin:-1rem -1rem 1.25rem}.hero-tiles span{width:2.2rem;height:2.5rem;font-size:1.15rem}}@media(prefers-reduced-motion:reduce){.hero-tiles span{animation:none}}
+.home-sub{margin:0 0 .6rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#EF5355}
+.site-version{margin-top:1rem;text-align:center;font-size:.75rem;color:#64748b}
+.topbar{flex-wrap:nowrap;align-items:center}.home-title{flex:1;min-width:0}.home-title h1,.home-sub{margin:0;white-space:nowrap;line-height:1.15}.home-title span{display:inline-block}.home-sub{margin-top:.2rem}.top-right{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem}@media(max-width:600px){.topbar{flex-direction:column;align-items:stretch}.home-title{flex:none}.top-right{align-items:stretch}}
+.auth-card input[type=text],.auth-card input[type=password],.auth-card input:focus,.auth-card .mode-tabs{background:#E9F2F5}.auth-card input:-webkit-autofill{box-shadow:0 0 0 100px #E9F2F5 inset}
+#logoutBtn{background:#EF5355;color:white}
+
+/* Step 2A: compact adventure summary and puzzle-first layout */
+.adventure-dashboard{margin-bottom:.85rem}.dashboard-heading,.community-heading{font-size:1.15rem;color:#00586F;margin:0 0 .65rem}.dashboard-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem}.dashboard-cards .score-banner,.dashboard-cards .rank-panel{margin:0;min-width:0;min-height:108px}.dashboard-cards .score-banner{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.35rem}.dashboard-cards .rank-panel{padding:.75rem 1rem}.dashboard-cards .rank-icon{width:40px;height:40px;font-size:1.35rem}.dashboard-cards .rank-title{font-size:1.05rem}.dashboard-cards .rank-next{font-size:.78rem}.dashboard-cards .rank-main{gap:.45rem}.dashboard-cards .rank-bar{margin-top:.45rem}.dashboard-cards .rank-ladder{margin-top:.4rem;font-size:.82rem}.how-to-play{margin:0 0 1.15rem;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc}.how-to-play>summary{cursor:pointer;padding:.6rem .85rem;font-weight:700;color:#00586F}.how-to-play .intro-banner{margin:0;border:0;border-top:1px solid #e2e8f0;border-radius:0;border-left:4px solid #00586F}.community-section{margin-top:2rem;padding-top:1.2rem;border-top:2px solid #e2e8f0}.community-section .ach-panel,.community-section .lb-panel{margin-bottom:.85rem}@media(max-width:600px){.dashboard-cards{grid-template-columns:1fr}.dashboard-cards .score-banner,.dashboard-cards .rank-panel{min-height:0}.dashboard-cards .score-banner{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}}
+
+/* Step 3: next recommended puzzle */
+.continue-quest{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#e0f2fe;border:1px solid #7dd3fc;border-left:5px solid #00586F;border-radius:10px;padding:1rem 1.15rem;margin:0 0 1rem}.continue-quest-copy{flex:1 1 240px;min-width:0}.continue-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.09em;color:#075985}.continue-quest h2{font-size:1.1rem;margin:.15rem 0;color:#0f172a}.continue-quest p{margin:.2rem 0 0;color:#334155;font-size:.9rem}.continue-quest-btn{background:#00586F;color:#fff;white-space:normal;text-align:center;max-width:100%}.continue-quest-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}@media(max-width:600px){.continue-quest-btn{width:100%}}
+
+/* Step 4: completed puzzles remain accessible for review */
+.puzzle-card.solved .puzzle-link{background:#166534;color:white;opacity:1;cursor:pointer;pointer-events:auto}.puzzle-card.solved .puzzle-link:hover{background:#14532d}
+</style>
+</head>
+<body>
+<div class="container">
+<script>
+(function(){
+ try{
+  var navTs=Number(sessionStorage.getItem('puzzlehub_navigating_v1')||'0');
+  var hasNav=!!(navTs&&Date.now()-navTs<5000);
+  var hasAuth=false;
+  for(var i=0;i<sessionStorage.length;i++){
+   var k=sessionStorage.key(i);
+   if(k&&k.indexOf('sb-')===0){hasAuth=true;break;}
+  }
+  if(hasNav||hasAuth){
+   document.documentElement.dataset.prepaintAuth='1';
+  }
+ }catch(_){}
+})();
+</script>
+<section id="authView" class="card auth-card">
+<script>if(document.documentElement.dataset.prepaintAuth==='1'){document.currentScript.parentElement.style.display='none';}</script>
+<div class="hero"><div class="hero-tiles" aria-hidden="true"><span style="--c:#6d28d9;--i:0">A</span><span style="--c:#0369a1;--i:1">Ω</span><span style="--c:#be185d;--i:2">Ж</span><span style="--c:#6d28d9;--i:3">あ</span><span style="--c:#0369a1;--i:4">文</span><span style="--c:#B45309;--i:5">?</span></div><p class="hero-name">Cipher Quest</p><p class="hero-sub">St Chris's Puzzle Club Hub</p><ul class="hero-stats"><li><span data-count="puzzles">26</span> puzzles</li><li><span data-count="points">1040</span> points</li><li><span data-count="ranks">10</span> ranks</li></ul><p class="hero-line">Crack codes, explore languages, discover cultures.</p></div>
+<h1 id="authTitle">Sign In</h1><p id="authSubtitle" class="subtitle">Log in with your username and password.</p>
+<div class="mode-tabs"><button id="tabSignIn" type="button" class="tab-btn active">Sign In</button><button id="tabSignUp" type="button" class="tab-btn">Create Account</button></div>
+<form id="loginForm"><div class="field"><label for="loginIdentifier">Username</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="Enter your username"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password"></div><button id="loginBtn" type="submit" class="btn btn-primary">Sign In</button><div class="link-row">Forgot your password? Ask an admin to reset it for you.</div></form>
+<form id="signupForm" style="display:none"><div class="field"><label for="signupUsername">Username</label><input id="signupUsername" type="text" autocomplete="username" placeholder="Choose a username"><p class="hint">2–24 characters: letters, numbers, dot, underscore, hyphen.</p></div><div class="field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 10 characters"></div><div class="field"><label for="signupPasswordConfirm">Confirm Password</label><input id="signupPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat password"></div><button id="signupBtn" type="submit" class="btn btn-primary">Create Account</button></form>
+<div id="authMessage" class="msg-box" role="status" aria-live="polite"></div>
+</section>
+<section id="forcePasswordView" class="card auth-card" style="display:none">
+<h1>Change Your Password</h1>
+<p class="subtitle">Your account is using the temporary reset password. Choose a new password before continuing.</p>
+<form id="changePasswordForm">
+<div class="field"><label for="newPasswordInput">New Password</label><input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="At least 10 characters"><p class="hint">Must be at least 10 characters and different from the reset password.</p></div>
+<div class="field"><label for="confirmNewPasswordInput">Confirm New Password</label><input id="confirmNewPasswordInput" type="password" autocomplete="new-password" placeholder="Repeat new password"></div>
+<button id="savePasswordBtn" type="submit" class="btn btn-primary">Update Password &amp; Continue</button>
+</form>
+<div class="link-row"><button id="cancelPasswordChangeBtn" type="button" class="btn btn-secondary" style="width:100%">Log Out Instead</button></div>
+<div id="forcePasswordMessage" class="msg-box" role="status" aria-live="polite"></div>
+</section>
+<section id="homeView" class="card" style="display:none">
+<div class="topbar"><div class="home-title"><h1><span>Cipher Quest</span></h1><p class="home-sub"><span>St Chris's Puzzle Club Hub</span></p></div><div class="top-right"><div class="actions-row"><a id="adminLink" href="./admin.html" class="btn btn-admin" style="display:none">Admin Panel</a><button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button></div><div class="user-meta"><span id="topbarAvatar" class="topbar-avatar" role="img" aria-label="Equipped avatar"></span><div class="user-identity"><span>Signed in as</span><span id="displayUsername" class="username-label">User</span><span id="displayRole" class="role-badge">user</span></div></div><div class="cosmetics-bar" aria-label="Player cosmetics"><span id="walletBadge" class="wallet-badge" aria-label="Coin balance">🪙 <span id="walletBalance">--</span></span><div id="stickerStrip" class="sticker-strip" aria-label="Equipped stickers"></div><button id="openShopBtn" type="button" class="btn btn-shop">Shop</button></div></div></div>
+<section class="adventure-dashboard" aria-label="Your adventure"><h2 class="dashboard-heading">Your Adventure</h2><div class="dashboard-cards"><div class="score-banner"><span>Your total score <small id="hintNote"></small></span><span id="totalScore" class="score-value">0 / 1040 pts</span></div>
+<div class="rank-panel"><div class="rank-main"><span id="rankIcon" class="rank-icon" aria-hidden="true">🧩</span><div class="rank-text"><div class="rank-label">Your rank</div><div id="rankTitle" class="rank-title">Unranked</div></div><div id="rankNext" class="rank-next"></div></div><div class="rank-bar"><div id="rankFill" class="rank-fill"></div></div><details class="rank-ladder"><summary>See all <span data-count="ranks">10</span> ranks</summary><ol id="rankList" class="rank-list"></ol></details></div>
+</div></section>
+<div class="sync-status" id="syncPanel" style="display:none"><span id="syncStatus" role="status" aria-live="polite">Checking cloud scores...</span> <button id="retrySyncBtn" type="button" class="btn btn-secondary" style="display:none;margin-left:.5rem;padding:.3rem .65rem;font-size:.8rem">Retry sync</button></div>
+<section class="continue-quest" aria-labelledby="continueQuestTitle">
+<div class="continue-quest-copy"><span class="continue-eyebrow">YOUR NEXT ADVENTURE</span><h2 id="continueQuestTitle">Continue Your Quest</h2><p id="continueQuestDescription" aria-live="polite">Finding your next challenge…</p></div>
+<a id="continueQuestLink" class="btn continue-quest-btn" href="#puzzleGrid" style="display:none">Continue puzzle →</a>
+</section>
+<details class="how-to-play"><summary>New here? How to play</summary>
+<section class="intro-banner" aria-label="Welcome and how to play">
+<h2 class="intro-title">Welcome to the Puzzle Challenge!</h2>
+<p class="intro-lead">Travel through languages, cultures and secret codes as you tackle <span data-count="puzzles">26</span> puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
+<ol class="intro-steps">
+<li>Choose a puzzle.</li>
+<li>Solve the clues and submit your answers.</li>
+<li>Earn points and climb the rankings.</li>
+</ol>
+</section>
+</details>
+<section class="tier" data-tier="easy"><div class="tier-head"><h2 class="tier-title">Easy Puzzles</h2><span id="tierCount" class="tier-count">0 / 26 solved</span></div><p class="tier-sub">Warm-up round. Solve a puzzle to light up its slot.</p><div id="tierTracker" class="tier-tracker"><div class="tracker-header"><div class="tracker-label">Clue tracker</div><button id="toggleTrackerBtn" type="button" class="tracker-toggle" aria-expanded="true" aria-controls="clueSlots">Hide slots</button></div><div class="tracker-bar"><div id="trackerFill" class="tracker-fill"></div></div><div id="clueSlots" class="clue-slots" aria-label="Clue tracker slots"></div></div>
+<div class="controls-bar" aria-label="Filter and sort puzzles">
+ <div class="controls-top">
+  <div id="filterPills" class="filter-pills" role="group" aria-label="Filter puzzles">
+   <button type="button" class="filter-btn active" data-filter="all">All puzzles</button>
+   <button type="button" class="filter-btn" data-filter="not_started">Not started</button>
+   <button type="button" class="filter-btn" data-filter="in_progress">In progress</button>
+   <button type="button" class="filter-btn" data-filter="completed">Solved</button>
+   <button type="button" class="filter-btn" data-filter="codes">Scripts &amp; Codes</button>
+   <button type="button" class="filter-btn" data-filter="languages">Languages</button>
+   <button type="button" class="filter-btn" data-filter="culture">Culture</button>
+  </div>
+  <div class="sort-wrap">
+   <label for="sortSelect" class="sort-label">Sort by</label>
+   <select id="sortSelect" class="sort-select">
+    <option value="number">Puzzle number</option>
+    <option value="alpha">Alphabetical</option>
+    <option value="popular">Most popular</option>
+    <option value="least_solved">Least solved</option>
+   </select>
+  </div>
+ </div>
+ <div class="results-meta">
+  <span id="resultsCount">Showing 26 of 26 puzzles</span>
+  <button id="resetFiltersBtn" type="button" class="reset-filters-btn" style="display:none">Reset filters</button>
+ </div>
+</div>
+<div id="puzzleGrid" class="puzzle-grid"></div></section>
+<section class="community-section" aria-label="Achievements and competition"><h2 class="community-heading">Achievements &amp; Competition</h2>
+<section id="achievementsPanel" class="ach-panel" aria-label="Achievements">
+<div class="ach-head"><h2 class="ach-title">🏅 Achievements</h2><span id="achievementsCount" class="ach-count">0 / 9 unlocked</span></div>
+<details id="achievementsReveal" class="ach-reveal"><summary id="achievementsSummary">Show badges</summary><div id="achievementsGrid" class="ach-grid"></div></details>
+</section>
+<section class="lb-panel" aria-label="Leaderboard">
+<h2 class="lb-title">🏆 Leaderboard <span class="lb-sub">Top 10 + your place</span></h2>
+<details id="leaderboardReveal" class="lb-reveal"><summary id="leaderboardSummary">Show leaderboard</summary><p id="lbMessage" class="lb-message">Loading...</p><ol id="lbList" class="lb-list"></ol></details>
+</section>
+</section>
+</section>
+<div id="shopBackdrop" class="shop-backdrop" hidden></div>
+<aside id="cosmeticsShop" class="shop-drawer" hidden aria-label="Cosmetics Shop">
+ <div class="shop-head">
+  <h2>Cosmetics Shop</h2>
+  <span class="shop-wallet">🪙 <span id="shopWalletBalance">--</span></span>
+  <button id="closeShopBtn" type="button" class="btn btn-secondary" style="padding:.35rem .65rem">✕</button>
+ </div>
+ <div id="shopTabs" class="shop-tabs" role="tablist" aria-label="Shop categories">
+  <button type="button" class="shop-tab active" data-shop-cat="all" role="tab" aria-selected="true">All</button>
+  <button type="button" class="shop-tab" data-shop-cat="avatars" role="tab" aria-selected="false">Avatars</button>
+  <button type="button" class="shop-tab" data-shop-cat="stickers" role="tab" aria-selected="false">Stickers</button>
+  <button type="button" class="shop-tab" data-shop-cat="frames" role="tab" aria-selected="false">Frames</button>
+ </div>
+ <div id="shopMessage" class="shop-msg" role="status" aria-live="polite"></div>
+ <div id="shopItems"></div>
+</aside>
+<script src="/cipherquest/assets/version.js"></script>
+<footer class="site-version">Cipher Quest v<span id="siteVersion"></span><span id="siteUpdated"></span></footer>
+<script>
+(function(){
+ const VERSION=window.CIPHER_QUEST_VERSION||'1.0';
+ document.getElementById('siteVersion').textContent=VERSION;
+ const d=new Date(document.lastModified);
+ if(!isNaN(d))document.getElementById('siteUpdated').textContent=' · Updated '+d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+})();
+</script>
+</div>
+<script>
+(function(){
+ const sets=[
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  'ابتثجحخدذرزسشصضطظعغفقكلمنهوي',
+  'αβγδεζηθικλμνξοπρστυφχψω',
+  'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
+  '的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处理世车'
+ ].map(s=>Array.from(s));
+ const tiles=Array.from(document.querySelectorAll('.hero-tiles span')).slice(0,sets.length);
+ const still=matchMedia('(prefers-reduced-motion: reduce)');
+ function pick(set,current){let c;do{c=set[Math.floor(Math.random()*set.length)];}while(c===current);return c;}
+ function change(i){const t=tiles[i];t.textContent=pick(sets[i],t.textContent);if(!still.matches&&t.animate)t.animate([{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}],{duration:350,easing:'ease-out'});}
+ tiles.forEach((t,i)=>{t.textContent=pick(sets[i]);});
+ const order=tiles.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ let step=0;
+ setInterval(()=>{if(!document.hidden&&tiles.length&&tiles[0].offsetParent)change(order[step++%order.length]);},1000);
+})();
+</script>
+<script>
+(function(){'use strict';
+const SUPABASE_URL='https://gxhqaeybkjplooscyuat.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+const USERNAME_EMAIL_DOMAIN='puzzles.example.com';
+const DEFAULT_RESET_PASSWORD='password';
+const MIN_PASSWORD_LENGTH=10;
+const SCORE_KEY='puzzlehub_scores_v1', OWNER_KEY='puzzlehub_scores_owner_v1';
+const PUZZLE1_GUEST_KEY='plague_of_rats_scored_answers_v2_guest', PUZZLE1_BACKUP_PREFIX='plague_of_rats_backup_';
+const EXTRA_GUEST_KEYS=[
+ 'what_a_picture_scored_answers_v1_guest',
+ 'language_safari_scored_answers_v1_guest',
+ 'igpay_atinlay_scored_answers_v1_guest',
+ 'stuck_in_compound_scored_answers_v1_guest',
+ 'sound_it_out_scored_answers_v2_guest',
+ 'animales_exoticos_scored_answers_v7_guest',
+ 'tradition_but_simplified_scored_answers_v1_guest',
+ 'mozambique_field_guidebook_v8_guest'
+];
+const TABS_KEY='puzzlehub_active_tabs_v1';
+const LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1';
+const NAV_KEY='puzzlehub_navigating_v1';
+const CLOSED_KEY='puzzlehub_closed_v1';
+const TAB_STALE_MS=6000;
+const TAB_ID='tab_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+const DEFAULT_MAX_POINTS=40;
+const PUZZLES=[
+['rats','A Plague of Rats','01 a plague of rats.html','Work through the puzzle clues and submit your answers to solve the challenge.','codes',40],
+['bingo','International Bingo','02 international bingo.html','Translate numbers from multiple languages into English across 25 letter spaces and extract the clue.','codes',40],
+['german_compound','German Compound','03 german compound.html','Combine pairs of German words to form animal names, then extract the clue from the table.','languages',40],
+['borrowed','Borrowed','04 borrowed.html','Find the language each English word was borrowed from and extract the clue letters.','languages',40],
+['sorted','Sorted','05 sorted.html','Match each sentence beginning to the language it is written in, then extract the clue.','languages',40],
+['classroom_cultures','Classroom Cultures','06 classroom cultures.html','Match festival foods to the festivals they belong to, then extract the clue letters.','culture',40],
+['confusing_countries','Confusing Countries','07 confusing countries.html','Match country names written in their native scripts to their English names, then extract the clue.','codes',40],
+['cross_through_your_plans','Cross Through Your Plans','08 cross through your plans.html','Complete the crossword with local festival names and read the highlighted yellow letters to extract the clue.','culture',40],
+['culture_hopping','Culture Hopping','09 culture hopping.html','Match each festival date and event to its country of origin and read the numbered slots to extract the clue.','culture',40],
+['multicultural_melodies','Multicultural Melodies','10 multicultural melodies.html','Match each song title to its language and read the numbered slots in order to extract the clue.','culture',40],
+['eurecycling','Eurecycling','11 eurecycling.html','Identify the language and English translation of each labelled object and read the numbered slots to extract the clue.','languages',40],
+['eurosport','Eurosport','12 eurosport.html','Identify the language and English translation of each sport and read the numbered slots to extract the clue.','languages',40],
+['film_fiesta','Film Fiesta','13 film fiesta.html','Arrange the films on the festival board by language and extract the clue from the board.','culture',40],
+['frantic_phonetic_fanatic','A Frantic Phonetic Fanatic','14 a frantic phonetic fanatic.html','Decode the hidden message in the undercover agent’s phonetic letter and submit your answers.','codes',40],
+['where_in_the_world','Where in the World?','15 where in the world.html','Match place name descriptions to city and town names and extract the clue from the highlighted letters.','languages',40],
+['funny_french','Funny French','16 funny french.html','Translate funny French words and phrases into English and read the numbered slots to extract the clue.','languages',40],
+['roam_around_britain','Roam Around Britain','17 roam around britain.html','Map the Roman settlements and forts grid to modern towns and directions, then extract the clue.','culture',40],
+['food_for_thought','Food For Thought','18 food for thought.html','Match Mandarin characters and pinyin to English food words and extract the secret menu clue.','codes',40],
+['what_a_picture','What A Picture','19 what a picture.html','Identify the languages represented by emoji shortlists in the grid and extract the clue letters.','languages',40],
+['a_language_safari','A Language Safari','20 a language safari.html','Solve the Afrikaans crossword clues and read the numbered orange squares to extract the clue.','codes',40],
+['igpay_atinlay','Igpay Atinlay','21 igpay atinlay.html','Decode the Pig Latin letter from an undercover contact and submit your answers.','codes',40],
+['stuck_in_the_compound','Stuck In The Compound','22 stuck in the compound.html','Match the whiteboard words to the compound table and read the bracketed letters to extract the clue.','languages',40],
+['sound_it_out','Sound It Out','23 sound it out.html','Match IPA transcriptions to English words and read the numbered slots in order to extract the clue.','codes',40],
+['animales_exoticos','Animales Exóticos','24 animales exoticos.html','Match Spanish colour words to the exotic animals list and read the highlighted key letters.','languages',40],
+['tradition_but_simplified','Tradition, But Simplified','25 tradition but simplified.html','Match Traditional Chinese characters to their simplified equivalents and extract the clue.','codes',40],
+['mozambique_field_guidebook','Mozambique Field Guidebook','26 mozambique field guidebook.html','Fill in the missing words in the field guidebook, extract the bracketed letters, and submit your answers.','culture',40]
+];
+const PUZZLE_MAX=Object.fromEntries(PUZZLES.map(([id,,,,,maxPts])=>[id,Number.isFinite(Number(maxPts))&&Number(maxPts)>0?Number(maxPts):DEFAULT_MAX_POINTS]));
+const COLORS={codes:'#6d28d9',languages:'#0369a1',culture:'#be185d'};
+const LABELS={codes:'Scripts & Codes',languages:'Languages',culture:'Culture'};
+const RANKS=[['Alphabet Apprentice','🔤'],['Word Wrangler','📚'],['Cipher Cadet','🔐'],['Pattern Spotter','🔍'],['Code Cracker','🗝️'],['Etymology Explorer','🧭'],['Syntax Sleuth','🕵️'],['Polyglot Detective','🌐'],['Master Decipherer','🧠'],['Rosetta Master','👑']];
+const ACHIEVEMENTS=[
+ {id:'first_steps',icon:'🧩',name:'First Steps',desc:'Complete your first puzzle',check:s=>s.solvedCount>=1},
+ {id:'language_explorer',icon:'🔤',name:'Language Explorer',desc:'Complete five language puzzles',check:s=>s.byCategory.languages>=5},
+ {id:'codebreaker',icon:'🔐',name:'Codebreaker',desc:'Complete five code puzzles',check:s=>s.byCategory.codes>=5},
+ {id:'cultural_ambassador',icon:'🌍',name:'Cultural Ambassador',desc:'Complete five culture puzzles',check:s=>s.byCategory.culture>=5},
+ {id:'polyglot_trio',icon:'🌐',name:'Polyglot Trio',desc:'Complete at least 1 puzzle in every category',check:s=>s.byCategory.languages>=1&&s.byCategory.codes>=1&&s.byCategory.culture>=1},
+ {id:'momentum_starter',icon:'⚡',name:'Momentum Starter',desc:'Earn 200+ total points',check:s=>s.totalPoints>=200},
+ {id:'perfect_solver',icon:'⭐',name:'Perfect Solver',desc:'Complete ten puzzles',check:s=>s.solvedCount>=10},
+ {id:'halfway_hero',icon:'💎',name:'Halfway Hero',desc:'Complete '+Math.ceil(PUZZLES.length/2)+' puzzles',check:s=>s.solvedCount>=Math.ceil(PUZZLE_COUNT/2)},
+ {id:'puzzle_master',icon:'👑',name:'Puzzle Master',desc:'Complete all '+PUZZLES.length+' puzzles',check:s=>s.solvedCount>=PUZZLE_COUNT}
+];
+const TOTAL_MAX=Object.values(PUZZLE_MAX).reduce((a,b)=>a+b,0),PUZZLE_COUNT=PUZZLES.length;
+const COUNTS={puzzles:PUZZLE_COUNT,points:TOTAL_MAX,ranks:RANKS.length};
+document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=COUNTS[el.dataset.count];});
+function rankThreshold(i){return Math.ceil(TOTAL_MAX*(i+1)/RANKS.length);}
+const $=id=>document.getElementById(id);
+function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function markInternalNav(){try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}}
+
+function bindDetailsToggle(detailsEl,summaryEl,showText,hideText){
+ if(!detailsEl||!summaryEl)return;
+ const sync=()=>{summaryEl.textContent=detailsEl.open?hideText:showText;};
+ detailsEl.addEventListener('toggle',sync);
+ sync();
+}
+bindDetailsToggle($('achievementsReveal'),$('achievementsSummary'),'Show badges','Hide badges');
+bindDetailsToggle($('leaderboardReveal'),$('leaderboardSummary'),'Show leaderboard','Hide leaderboard');
+
+let activeFilter='all',activeSort='number',activeShopCategory='all';
+let trackerCollapsed=matchMedia('(max-width: 600px)').matches;
+const grid=$('puzzleGrid'),slots=$('clueSlots'),tierTracker=$('tierTracker'),toggleTrackerBtn=$('toggleTrackerBtn');
+const cardRefs=new Map();
+
+/* Lightweight canvas ember sparks for frame-fire cards */
+let emberRaf=0,emberCanvases=[];
+function teardownEmberSparks(){
+ cancelAnimationFrame(emberRaf);
+ emberRaf=0;
+ emberCanvases.forEach(c=>c.remove());
+ emberCanvases=[];
+}
+function syncEmberSparks(){
+ teardownEmberSparks();
+ if(grid.dataset.frame!=='frame-fire')return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cards=Array.from(grid.querySelectorAll('.puzzle-card'));
+ if(!cards.length)return;
+ const items=cards.map(card=>{
+  const canvas=document.createElement('canvas');
+  canvas.className='cq-ember-canvas';
+  card.appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  const sparks=Array.from({length:12},()=>({x:0,y:0,vx:0,vy:0,r:1,life:0,maxLife:1}));
+  function resize(){
+   const r=canvas.getBoundingClientRect();
+   const dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.max(1,Math.floor(r.width*dpr));
+   canvas.height=Math.max(1,Math.floor(r.height*dpr));
+   if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function resetSpark(s,w,h,initial=false){
+   const edge=Math.random();
+   if(edge<0.7){s.x=18+Math.random()*(w-36);s.y=h-18;}
+   else if(edge<0.85){s.x=14;s.y=24+Math.random()*(h-40);}
+   else{s.x=w-14;s.y=24+Math.random()*(h-40);}
+   s.vx=(Math.random()-.5)*0.9;
+   s.vy=-(0.7+Math.random()*1.4);
+   s.r=1.1+Math.random()*1.8;
+   s.maxLife=38+Math.random()*42;
+   s.life=initial?Math.random()*s.maxLife:0;
+  }
+  resize();
+  const rect0=canvas.getBoundingClientRect();
+  sparks.forEach(s=>resetSpark(s,rect0.width||280,rect0.height||220,true));
+  return{canvas,ctx,sparks,resize,resetSpark};
+ });
+ emberCanvases=items.map(x=>x.canvas);
+ const ro=new ResizeObserver(()=>items.forEach(x=>x.resize()));
+ items.forEach(x=>ro.observe(x.canvas));
+ function tick(){
+  if(document.hidden||grid.dataset.frame!=='frame-fire'){emberRaf=requestAnimationFrame(tick);return;}
+  for(const it of items){
+   const w=it.canvas.clientWidth;
+   const h=it.canvas.clientHeight;
+   if(!w||!h||!it.ctx)continue;
+   it.ctx.clearRect(0,0,w,h);
+   for(const s of it.sparks){
+    s.life+=1;
+    s.x+=s.vx+Math.sin(s.life*0.14)*0.35;
+    s.y+=s.vy;
+    if(s.life>=s.maxLife||s.y<0)it.resetSpark(s,w,h,false);
+    const p=1-s.life/s.maxLife;
+    it.ctx.beginPath();
+    it.ctx.arc(s.x,s.y,s.r*(0.4+0.6*p),0,Math.PI*2);
+    it.ctx.fillStyle=p>0.55?`rgba(254,240,138,${p})`:`rgba(249,115,22,${p*0.9})`;
+    it.ctx.fill();
+   }
+  }
+  emberRaf=requestAnimationFrame(tick);
+ }
+ emberRaf=requestAnimationFrame(tick);
+}
+
+function setTrackerCollapsed(collapsed){
+ trackerCollapsed=!!collapsed;
+ if(tierTracker)tierTracker.classList.toggle('collapsed',trackerCollapsed);
+ if(toggleTrackerBtn){
+  toggleTrackerBtn.setAttribute('aria-expanded',String(!trackerCollapsed));
+  toggleTrackerBtn.textContent=trackerCollapsed?'Show slots':'Hide slots';
+ }
+}
+if(toggleTrackerBtn){
+ toggleTrackerBtn.addEventListener('click',()=>setTrackerCollapsed(!trackerCollapsed));
+}
+setTrackerCollapsed(trackerCollapsed);
+
+PUZZLES.forEach(([id,title,file,description,category],i)=>{
+ const maxPts=PUZZLE_MAX[id];
+ const card=node('article','puzzle-card not-started');card.id=id+'Card';card.style.setProperty('--accent',COLORS[category]);
+ const body=node('div');const top=node('div','card-top');const chips=node('div','card-chips');const chipRow=node('div','chip-row');chipRow.appendChild(node('span','chip','★☆☆ Easy'));const solvers=node('span','solve-count');solvers.id=id+'Solvers';solvers.style.display='none';chipRow.appendChild(solvers);chips.appendChild(chipRow);chips.appendChild(node('span','chip chip-cat',LABELS[category]));top.appendChild(chips);body.appendChild(top);body.appendChild(node('h2','',title));body.appendChild(node('p','',description));const sc=node('p','card-score','Score: 0 / '+maxPts+' pts');sc.id=id+'Score';body.appendChild(sc);body.appendChild(node('span','not-started-badge','Not started'));body.appendChild(node('span','progress-badge','In progress'));body.appendChild(node('span','solved-badge','✓ Solved'));card.appendChild(body);
+ const link=node('a','puzzle-link','Open '+title);link.href='./puzzles/'+encodeURIComponent(file);link.addEventListener('click',e=>{if(link.classList.contains('disabled')||link.getAttribute('aria-disabled')==='true'){e.preventDefault();return;}markInternalNav();});card.appendChild(link);
+ cardRefs.set(id,card);
+ const slot=node('button','clue-slot');slot.type='button';slot.style.setProperty('--accent',COLORS[category]);slot.appendChild(node('span','slot-face','?'));slot.appendChild(node('span','slot-num',String(i+1)));slot.addEventListener('click',()=>{
+  if(activeFilter!=='all'){setFilter('all');}
+  card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  link.focus({preventScroll:true});
+ });slots.appendChild(slot);
+});
+$('adminLink').addEventListener('click',markInternalNav);
+const titleBox=document.querySelector('.home-title');
+function fitTitle(){
+ const width=titleBox.clientWidth;
+ if(!width)return;
+ titleBox.querySelectorAll('span').forEach(span=>{
+  const line=span.parentElement;
+  line.style.fontSize='100px';
+  line.style.fontSize=Math.floor(100*(width-2)/span.getBoundingClientRect().width*10)/10+'px';
+ });
+}
+if(window.ResizeObserver)new ResizeObserver(fitTitle).observe(titleBox);
+if(document.fonts)document.fonts.ready.then(fitTitle);
+
+function getPuzzleStatus(id,points,maxPts){
+ const done=maxPts>0&&points>=maxPts;
+ if(done)return 'completed';
+ if(points>0)return 'in_progress';
+ return 'not_started';
+}
+function matchesFilter(id,category,status){
+ if(activeFilter==='all')return true;
+ if(activeFilter==='not_started'||activeFilter==='in_progress'||activeFilter==='completed')return status===activeFilter;
+ return category===activeFilter;
+}
+function applyFilterAndSort(pointsById){
+ const matched=[];
+ for(let i=0;i<PUZZLES.length;i++){
+  const [id,title,, ,category]=PUZZLES[i];
+  const maxPts=getPuzzleMax(id);
+  const pts=safeNumber(pointsById[id],maxPts);
+  const status=getPuzzleStatus(id,pts,maxPts);
+  const visible=matchesFilter(id,category,status);
+  const slot=slots.children[i];
+  if(slot)slot.classList.toggle('filtered-out',!visible);
+  if(visible)matched.push({id,title,index:i,solvers:Number(solveCounts[id]||0)});
+ }
+ matched.sort((a,b)=>{
+  if(activeSort==='alpha')return a.title.localeCompare(b.title,undefined,{sensitivity:'base'})||a.index-b.index;
+  if(activeSort==='popular'){
+   if(!solveCountsLoaded)return a.index-b.index;
+   return (b.solvers-a.solvers)||a.index-b.index;
+  }
+  if(activeSort==='least_solved'){
+   if(!solveCountsLoaded)return a.index-b.index;
+   return (a.solvers-b.solvers)||a.index-b.index;
+  }
+  return a.index-b.index;
+ });
+ const frag=document.createDocumentFragment();
+ matched.forEach(item=>{const el=cardRefs.get(item.id);if(el)frag.appendChild(el);});
+ if(!matched.length){
+  const empty=node('div','empty-state');
+  empty.appendChild(node('p','','No puzzles match this filter.'));
+  const btn=node('button','btn btn-secondary','Show all puzzles');
+  btn.type='button';
+  btn.addEventListener('click',()=>setFilter('all'));
+  empty.appendChild(btn);
+  frag.appendChild(empty);
+ }
+ grid.replaceChildren(frag);
+ syncEmberSparks();
+ $('resultsCount').textContent='Showing '+matched.length+' of '+PUZZLE_COUNT+' puzzles';
+ $('resetFiltersBtn').style.display=activeFilter==='all'?'none':'inline';
+}
+function setFilter(nextFilter){
+ activeFilter=nextFilter;
+ $('filterPills').querySelectorAll('.filter-btn').forEach(btn=>{
+  const isActive=btn.dataset.filter===activeFilter;
+  btn.classList.toggle('active',isActive);
+  btn.setAttribute('aria-pressed',String(isActive));
+ });
+ renderScores();
+}
+$('filterPills').addEventListener('click',e=>{
+ const btn=e.target.closest('.filter-btn');
+ if(!btn||!btn.dataset.filter)return;
+ setFilter(btn.dataset.filter);
+});
+$('sortSelect').addEventListener('change',e=>{
+ activeSort=e.target.value||'number';
+ renderScores();
+});
+$('resetFiltersBtn').addEventListener('click',()=>setFilter('all'));
+
+let passwordCheckedFor=null,client=null,currentUserId=null,currentRole='user',mustChangePassword=false,pendingSession=null,fallbackAllowed=true,serverPoints={},hintSpent=0,hintCounts={},hintCostsByPuzzle={},hasServerScores=false,syncTimer=0,requestVersion=0,lastFetch=0;
+let initialSessionResolved=false;
+let solveCounts={},solveCountsLoaded=false,lastCounts=0;
+let cosmeticsState={walletBalance:null,equippedAvatarId:null,equippedFrameId:null,catalog:[],owned:new Map()};
+
+function readTabs(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');
+  const now=Date.now();
+  const clean={};
+  if(raw&&typeof raw==='object'){
+   Object.keys(raw).forEach(k=>{
+    if(Number(raw[k])&&now-Number(raw[k])<TAB_STALE_MS)clean[k]=Number(raw[k]);
+   });
+  }
+  return clean;
+ }catch(_){return {};}
+}
+function touchTab(){
+ try{
+  sessionStorage.removeItem(NAV_KEY);
+  const tabs=readTabs();
+  tabs[TAB_ID]=Date.now();
+  localStorage.setItem(TABS_KEY,JSON.stringify(tabs));
+ }catch(_){}
+}
+function removeTab(){
+ try{
+  const tabs=readTabs();
+  delete tabs[TAB_ID];
+  localStorage.setItem(TABS_KEY,JSON.stringify(tabs));
+  return Object.keys(tabs).length;
+ }catch(_){return 0;}
+}
+function clearAllLocalSiteData(keepSupabaseSessionInTab=false){
+ try{
+  const keysToRemove=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(!k||k===TABS_KEY||k===LOGOUT_SIGNAL_KEY)continue;
+   if(
+    k===SCORE_KEY||
+    k===OWNER_KEY||
+    k===PUZZLE1_GUEST_KEY||
+    EXTRA_GUEST_KEYS.includes(k)||
+    k.startsWith('puzzlehub_')||
+    k.startsWith(PUZZLE1_BACKUP_PREFIX)||
+    k.endsWith('_scored_answers_v1_guest')||
+    k.endsWith('_scored_answers_v2_guest')||
+    k.endsWith('_scored_answers_v6_guest')||
+    k.endsWith('_scored_answers_v7_guest')||
+    k.endsWith('_scored_answers_v8_guest')||
+    k.endsWith('_answers_v2_guest')||
+    k.endsWith('_answers_v5_guest')||
+    (!keepSupabaseSessionInTab&&k.startsWith('sb-'))
+   ){
+    keysToRemove.push(k);
+   }
+  }
+  keysToRemove.forEach(k=>localStorage.removeItem(k));
+ }catch(_){}
+ try{
+  if(!keepSupabaseSessionInTab){
+   const sKeys=[];
+   for(let i=0;i<sessionStorage.length;i++){
+    const k=sessionStorage.key(i);
+    if(k&&(k.startsWith('sb-')||k.startsWith('puzzlehub_')))sKeys.push(k);
+   }
+   sKeys.forEach(k=>sessionStorage.removeItem(k));
+  }
+ }catch(_){}
+}
+function emitLogoutSignal(){
+ try{localStorage.setItem(LOGOUT_SIGNAL_KEY,TAB_ID+':'+Date.now());}catch(_){}
+}
+function isRecentInternalNav(){try{const ts=Number(sessionStorage.getItem(NAV_KEY)||'0');return !!(ts&&Date.now()-ts<5000);}catch(_){return false;}}
+function noteWindowClose(){
+ if(isRecentInternalNav()||!currentUserId)return;
+ if(removeTab()===0){
+  try{sessionStorage.setItem(CLOSED_KEY,'1');localStorage.setItem(CLOSED_KEY,'1');}catch(_){}
+ }
+}
+function finishCloseLogout(){
+ try{
+  const reloaded=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  const hasSession=Object.keys(sessionStorage).some(k=>k.startsWith('sb-'));
+  const closed=sessionStorage.getItem(CLOSED_KEY)||(!hasSession&&localStorage.getItem(CLOSED_KEY)&&!Object.keys(readTabs()).length);
+  sessionStorage.removeItem(CLOSED_KEY);
+  localStorage.removeItem(CLOSED_KEY);
+  if(closed&&!reloaded)clearAllLocalSiteData(false);
+ }catch(_){}
+}
+
+function message(text,kind='error'){const el=$('authMessage');el.textContent=text;el.className='msg-box visible '+kind;}
+function passwordMessage(text,kind='error'){const el=$('forcePasswordMessage');el.textContent=text;el.className='msg-box visible '+kind;}
+function syncMessage(text,kind='info'){const el=$('syncStatus');el.textContent=text;$('syncPanel').className='sync-status '+kind;$('retrySyncBtn').style.display=kind==='error'?'inline-flex':'none';$('syncPanel').style.display=kind==='error'?'block':'none';}
+function shopMessage(text,kind='success'){const el=$('shopMessage');if(!el)return;if(!text){el.textContent='';el.className='shop-msg';return;}el.textContent=text;el.className='shop-msg visible '+kind;}
+function mode(value){mustChangePassword=false;pendingSession=null;$('forcePasswordView').style.display='none';$('loginForm').style.display=value==='signin'?'block':'none';$('signupForm').style.display=value==='signup'?'block':'none';$('tabSignIn').classList.toggle('active',value==='signin');$('tabSignUp').classList.toggle('active',value==='signup');$('authTitle').textContent=value==='signin'?'Sign In':'Create Account';$('authSubtitle').textContent=value==='signin'?'Log in with your username and password.':'Choose a username and password to create your account.';$('authMessage').className='msg-box';}
+function showForcePasswordView(session){pendingSession=session;mustChangePassword=true;clearTimeout(syncTimer);delete document.documentElement.dataset.prepaintAuth;$('authView').style.display='none';$('homeView').style.display='none';$('forcePasswordView').style.display='block';$('newPasswordInput').value='';$('confirmNewPasswordInput').value='';$('forcePasswordMessage').className='msg-box';$('newPasswordInput').focus();}
+function asEmail(s){return s.trim().toLowerCase()+'@'+USERNAME_EMAIL_DOMAIN;}
+function getPuzzleMax(id,entry){const savedMax=Number(entry&&entry.max);if(Number.isFinite(savedMax)&&savedMax>0)return savedMax;return PUZZLE_MAX[id]||DEFAULT_MAX_POINTS;}
+function safeNumber(v,max=DEFAULT_MAX_POINTS){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):0;}
+function readLocalPoints(){
+ let saved={};
+ try{const v=localStorage.getItem(SCORE_KEY);saved=v?JSON.parse(v):{};if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};}catch(e){console.warn('Invalid shared score data:',e);}
+ const result={};
+ for(const [id] of PUZZLES){
+  const entry=saved[id]||{};
+  const maxPts=getPuzzleMax(id,entry);
+  let points=safeNumber(entry.points,maxPts);
+  if(entry.q&&typeof entry.q==='object'){
+   const fromQuestions=Object.values(entry.q).reduce((sum,n)=>sum+(Number.isFinite(Number(n))?Math.max(0,Number(n)):0),0);
+   points=Math.max(points,safeNumber(fromQuestions,maxPts));
+  }
+  result[id]=points;
+ }
+ try{
+  if(currentUserId&&!fallbackAllowed)return result;
+  const progress=JSON.parse(localStorage.getItem(PUZZLE1_GUEST_KEY)||'null');
+  if(progress&&progress.scores){
+   const q=progress.scores;
+   const fromPuzzle1=Math.min(10,Math.max(0,Number(q.q1)||0))+Math.min(10,Math.max(0,Number(q.q2)||0))+Math.min(20,Math.max(0,Number(q.q3)||0));
+   result.rats=Math.max(result.rats,safeNumber(fromPuzzle1,getPuzzleMax('rats',saved.rats)));
+  }
+ }catch(e){console.warn('Puzzle 1 backup progress could not be read:',e);}
+ return result;
+}
+const SYNC_MARK_PREFIX='puzzlehub_synced_v1_';
+function readSyncMarks(userId){try{const v=JSON.parse(localStorage.getItem(SYNC_MARK_PREFIX+userId)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return {};}}
+function writeSyncMarks(userId,marks){try{localStorage.setItem(SYNC_MARK_PREFIX+userId,JSON.stringify(marks));}catch(_){}}
+function reconcileLocalWithServer(userId,nextServerPoints){
+ try{
+  const marks=readSyncMarks(userId);
+  const wiped=[];
+  for(const [id] of PUZZLES){
+   const serverPts=safeNumber(nextServerPoints[id],getPuzzleMax(id));
+   if(serverPts<safeNumber(marks[id],getPuzzleMax(id)))wiped.push(id);
+   marks[id]=serverPts;
+  }
+  writeSyncMarks(userId,marks);
+  if(!wiped.length)return;
+  const raw=localStorage.getItem(SCORE_KEY);
+  const saved=raw?JSON.parse(raw):{};
+  const nextSaved=saved&&typeof saved==='object'&&!Array.isArray(saved)?{...saved}:{};
+  for(const id of wiped){
+   const serverPts=safeNumber(nextServerPoints[id],getPuzzleMax(id));
+   if(serverPts===0)delete nextSaved[id];
+   else nextSaved[id]={...(nextSaved[id]||{}),points:serverPts,q:{}};
+  }
+  localStorage.setItem(SCORE_KEY,JSON.stringify(nextSaved));
+  if(userId)localStorage.setItem('puzzlehub_scores_backup_'+userId,JSON.stringify(nextSaved));
+  if(wiped.includes('rats')&&safeNumber(nextServerPoints.rats,getPuzzleMax('rats'))===0){
+   try{
+    const p1Raw=localStorage.getItem(PUZZLE1_GUEST_KEY);
+    if(p1Raw){
+     const p1=JSON.parse(p1Raw);
+     if(p1&&p1.scores&&(Number(p1.scores.q1)||Number(p1.scores.q2)||Number(p1.scores.q3))){
+      p1.scores={q1:0,q2:0,q3:0};
+      localStorage.setItem(PUZZLE1_GUEST_KEY,JSON.stringify(p1));
+     }
+    }
+    if(userId)localStorage.removeItem(PUZZLE1_BACKUP_PREFIX+userId);
+   }catch(_){}
+  }
+ }catch(e){console.warn('Could not reconcile local scores with server:',e);}
+}
+function claimLocalScores(id){
+ try{
+  const owner=localStorage.getItem(OWNER_KEY);
+  fallbackAllowed=!owner||owner===id;
+  if(owner&&owner!==id){
+   const current=localStorage.getItem(SCORE_KEY);
+   if(current)localStorage.setItem('puzzlehub_scores_backup_'+owner,current);
+   const savedForUser=localStorage.getItem('puzzlehub_scores_backup_'+id);
+   if(savedForUser)localStorage.setItem(SCORE_KEY,savedForUser);
+   else localStorage.removeItem(SCORE_KEY);
+
+   const p1Current=localStorage.getItem(PUZZLE1_GUEST_KEY);
+   if(p1Current)localStorage.setItem(PUZZLE1_BACKUP_PREFIX+owner,p1Current);
+   const p1ForUser=localStorage.getItem(PUZZLE1_BACKUP_PREFIX+id);
+   if(p1ForUser)localStorage.setItem(PUZZLE1_GUEST_KEY,p1ForUser);
+   else localStorage.removeItem(PUZZLE1_GUEST_KEY);
+  }
+  localStorage.setItem(OWNER_KEY,id);
+ }catch(e){syncMessage('Browser storage unavailable. Progress may not be saved.','error');}
+}
+function rankIndex(total){let idx=-1;for(let i=0;i<RANKS.length;i++){if(total>=rankThreshold(i))idx=i;}return idx;}
+function renderAchievements(stats){
+ const gridEl=$('achievementsGrid');
+ const countEl=$('achievementsCount');
+ if(!gridEl)return;
+ let unlockedCount=0;
+ const frag=document.createDocumentFragment();
+ ACHIEVEMENTS.forEach(ach=>{
+  const unlocked=!!ach.check(stats);
+  if(unlocked)unlockedCount++;
+  const card=node('article','ach-card'+(unlocked?' unlocked':''));
+  card.appendChild(node('span','ach-icon',ach.icon));
+  const info=node('div');
+  info.appendChild(node('div','ach-name',ach.name));
+  info.appendChild(node('div','ach-desc',ach.desc));
+  info.appendChild(node('span','ach-status',unlocked?'Unlocked':'Locked'));
+  card.appendChild(info);
+  frag.appendChild(card);
+ });
+ gridEl.replaceChildren(frag);
+ if(countEl)countEl.textContent=unlockedCount+' / '+ACHIEVEMENTS.length+' unlocked';
+}
+  function updateNextQuest(pointsById){
+   const title=$('continueQuestTitle'),desc=$('continueQuestDescription'),link=$('continueQuestLink');
+   if(!title||!desc||!link)return;
+   // Prefer a partially completed puzzle; otherwise use the first untouched puzzle.
+   const unfinished=PUZZLES.filter(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))<getPuzzleMax(id));
+   const next=unfinished.find(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))>0)||unfinished[0];
+   if(!next){
+    title.textContent='Quest Complete! 🎉';
+    desc.textContent='Congratulations! You have solved all '+PUZZLE_COUNT+' puzzles.';
+    link.style.display='none';link.removeAttribute('href');return;
+   }
+   const [id,name,file,,category]=next;
+   const pts=safeNumber(pointsById[id],getPuzzleMax(id));
+   const started=pts>0;
+   title.textContent=started?'Pick up where you left off':'Ready for your next puzzle?';
+   desc.textContent=name+' · '+LABELS[category]+' · '+(started?'In progress ('+pts+' / '+getPuzzleMax(id)+' pts)':'Not started');
+   link.textContent=(started?'Continue ':'Start ')+name+' →';
+   link.href='./puzzles/'+encodeURIComponent(file);
+   link.style.display='inline-flex';
+  }
+  $('continueQuestLink').addEventListener('click',markInternalNav);
+function renderScores(){
+ const pointsById={};
+ const byCategory={codes:0,languages:0,culture:0};
+ let total=0,solved=0;
+ const shownPoints=hasServerScores?serverPoints:readLocalPoints();
+ PUZZLES.forEach(([id,,, ,category],i)=>{
+  const maxPts=getPuzzleMax(id);
+  const points=safeNumber(shownPoints[id],maxPts);
+  pointsById[id]=points;
+  total+=points;
+  const done=maxPts>0&&points>=maxPts;
+  const inProg=!done&&points>0;
+  const notStarted=!done&&!inProg;
+  if(done){solved++;if(byCategory[category]!==undefined)byCategory[category]++;}
+  const scoreEl=$(id+'Score');
+  if(scoreEl){
+   scoreEl.replaceChildren();
+   scoreEl.appendChild(document.createTextNode('Score: '+points+' / '+maxPts+' pts'));
+   const hCount=Number(hintCounts[id]||0);
+   const hCost=Number(hintCostsByPuzzle[id]||0);
+   if(hCount>0){
+    const ded=node('span','hint-deduction',' · Hints used: '+hCount+(hCost>0?' (−'+hCost+' pts)':''));
+    scoreEl.appendChild(ded);
+   }
+  }
+  const solversEl=$(id+'Solvers');
+  if(solversEl){
+   if(solveCountsLoaded){
+    const n=solveCounts[id]||0;
+    solversEl.textContent=n===0?'Not solved yet':'Solved by '+n+(n===1?' player':' players');
+    solversEl.title='Players who have earned full marks on this puzzle (all-time)';
+    solversEl.style.display='';
+   }else{
+    solversEl.style.display='none';
+   }
+  }
+  const card=cardRefs.get(id)||$(id+'Card');
+  if(card){
+   card.classList.toggle('solved',done);
+   card.classList.toggle('in-progress',inProg);
+   card.classList.toggle('not-started',notStarted);
+   const link=card.querySelector('.puzzle-link');
+   if(link){
+    link.classList.remove('disabled');
+    link.removeAttribute('aria-disabled');
+    link.removeAttribute('tabindex');
+    // Every completed puzzle is linked in replay mode.
+    // The individual puzzle page must implement replay-safe grading separately.
+    link.textContent=(done?'Replay ':inProg?'Continue ':'Open ')+PUZZLES[i][1];
+    link.setAttribute('aria-label',(done?'Replay completed puzzle ':inProg?'Continue puzzle ':'Open puzzle ')+PUZZLES[i][1]);
+    link.href='./puzzles/'+encodeURIComponent(PUZZLES[i][2])+(done?'?replay=1':'');
+   }
+  }
+  const s=slots.children[i];
+  if(s){
+   s.classList.toggle('solved',done);
+   const f=s.querySelector('.slot-face');
+   if(f){f.classList.toggle('star',done);f.textContent=done?'':'?';}
+   s.setAttribute('aria-label','Puzzle '+(i+1)+': '+PUZZLES[i][1]+' '+(done?'solved':inProg?'in progress':'not yet solved'));
+  }
+ });
+   updateNextQuest(pointsById);
+ total=Math.max(0,total-hintSpent);
+ $('hintNote').textContent=hintSpent?'(hints: −'+hintSpent+' pts)':'';
+ renderAchievements({solvedCount:solved,totalPoints:total,byCategory});
+ applyFilterAndSort(pointsById);
+ $('totalScore').textContent=total+' / '+TOTAL_MAX+' pts';$('tierCount').textContent=solved+' / '+PUZZLE_COUNT+' solved'+(solved===PUZZLE_COUNT?' – set complete!':'');$('trackerFill').style.width=Math.round(solved/PUZZLE_COUNT*100)+'%';const idx=rankIndex(total),next=idx+1;
+ $('rankIcon').textContent=idx>=0?RANKS[idx][1]:'🧩';$('rankTitle').textContent=idx>=0?RANKS[idx][0]:'Unranked';const hasNext=next<RANKS.length,floor=idx>=0?rankThreshold(idx):0,ceil=hasNext?rankThreshold(next):floor;$('rankNext').textContent=hasNext?(ceil-total)+' pts to '+RANKS[next][0]:'Top rank reached!';$('rankFill').style.width=(hasNext?Math.max(0,Math.min(100,Math.round((total-floor)/(ceil-floor)*100))):100)+'%';$('rankList').replaceChildren();RANKS.forEach(([title,icon],i)=>{const li=node('li',i===idx?'current':i<idx?'reached':'');li.appendChild(node('span','',icon));li.appendChild(node('span','rl-name',title+(i<=idx?' ✓':'')));li.appendChild(node('span','rl-pts',rankThreshold(i)+' pts ('+Math.round((i+1)*100/RANKS.length)+'%)'));$('rankList').appendChild(li);});
+}
+
+function isImageAssetRef(ref){
+ if(!ref)return false;
+ const s=String(ref).trim();
+ return /^(https?:\/\/|data:image\/|blob:|\/|\.\.?\/)/i.test(s)||/\.(png|jpe?g|gif|webp|svg|avif)(\?.*)?$/i.test(s);
+}
+function framePreviewSvg(key){
+ const palettes={
+  'frame-brass':{bg:'#fef3c7',stroke:'#b45309',accent:'#f59e0b',dash:''},
+  'frame-blueprint':{bg:'#e0f2fe',stroke:'#0284c7',accent:'#38bdf8',dash:'4 2'},
+  'frame-dispatch':{bg:'#ffe4e6',stroke:'#9f1239',accent:'#fb7185',dash:''},
+  'frame-gilded':{bg:'#fef9c3',stroke:'#d97706',accent:'#fde047',dash:''},
+  'frame-aurora':{bg:'#f3e8ff',stroke:'#7c3aed',accent:'#06b6d4',dash:''},
+  'frame-fire':{bg:'#450a0a',stroke:'#f97316',accent:'#fef08a',dash:''}
+ };
+ const p=palettes[key]||{bg:'#f8fafc',stroke:'#64748b',accent:'#94a3b8',dash:''};
+ const dashAttr=p.dash?' stroke-dasharray="'+p.dash+'"':'';
+ return 'data:image/svg+xml;utf8,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">'
+  +'<rect x="2" y="2" width="40" height="40" rx="8" fill="'+p.bg+'" stroke="'+p.stroke+'" stroke-width="2.5"'+dashAttr+'/>'
+  +'<rect x="8" y="9" width="28" height="26" rx="4" fill="#ffffff" stroke="'+p.accent+'" stroke-width="1.5"/>'
+  +'<line x1="13" y1="16" x2="31" y2="16" stroke="'+p.stroke+'" stroke-width="2" stroke-linecap="round"/>'
+  +'<line x1="13" y1="22" x2="26" y2="22" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>'
+  +'</svg>'
+ );
+}
+function makeAssetNode(ref,alt,cls){
+ if(cls&&cls.includes('frame-swatch')){
+  const key=String(ref||'').trim();
+  const safeKey=/^frame-[a-z0-9-]+$/i.test(key)?key:'';
+  const img=node('img','shop-icon frame-swatch'+(safeKey?' '+safeKey:''));
+  img.src=framePreviewSvg(safeKey);
+  img.alt=alt||'Frame preview';
+  return img;
+ }
+ if(isImageAssetRef(ref)){
+  const img=node('img',cls||'');
+  img.src=ref;
+  img.alt=alt||'';
+  return img;
+ }
+ const span=node('span',cls||'');
+ span.textContent=ref||'❔';
+ span.setAttribute('aria-label',alt||'');
+ return span;
+}
+function isAvatarCosmetic(item){
+ const kind=String(item?.kind||'').toLowerCase();
+ const id=String(item?.id||'').toLowerCase();
+ return kind==='avatar'||id.startsWith('avatar_');
+}
+function isFrameCosmetic(item){
+ const kind=String(item?.kind||'').toLowerCase();
+ const id=String(item?.id||'').toLowerCase();
+ const ref=String(item?.asset_ref||'').toLowerCase();
+ return kind==='frame'||kind==='card_frame'||kind==='border'||id.startsWith('frame_')||id.startsWith('frame-')||ref.startsWith('frame-');
+}
+function setShopCategory(cat){
+ activeShopCategory=cat||'all';
+ const tabs=$('shopTabs');
+ if(tabs){
+  tabs.querySelectorAll('.shop-tab').forEach(btn=>{
+   const isActive=btn.dataset.shopCat===activeShopCategory;
+   btn.classList.toggle('active',isActive);
+   btn.setAttribute('aria-selected',String(isActive));
+  });
+ }
+ renderCosmeticsUI();
+}
+function resetCosmeticsUI(){
+ cosmeticsState={walletBalance:null,equippedAvatarId:null,equippedFrameId:null,catalog:[],owned:new Map()};
+ activeShopCategory='all';
+ const tabs=$('shopTabs');
+ if(tabs){
+  tabs.querySelectorAll('.shop-tab').forEach(btn=>{
+   const isActive=btn.dataset.shopCat==='all';
+   btn.classList.toggle('active',isActive);
+   btn.setAttribute('aria-selected',String(isActive));
+   if(btn.dataset.shopCat==='all')btn.textContent='All';
+   else if(btn.dataset.shopCat==='avatars')btn.textContent='Avatars';
+   else if(btn.dataset.shopCat==='stickers')btn.textContent='Stickers';
+   else if(btn.dataset.shopCat==='frames')btn.textContent='Frames';
+  });
+ }
+ grid.removeAttribute('data-frame');
+ syncEmberSparks();
+ $('walletBalance').textContent='--';
+ $('shopWalletBalance').textContent='--';
+ const av=$('topbarAvatar');
+ av.replaceChildren();
+ av.removeAttribute('data-src');
+ av.classList.remove('visible');
+ $('stickerStrip').replaceChildren();
+ $('shopItems').replaceChildren();
+ shopMessage('');
+}
+function buildShopRow(item,bal){
+ const id=item.id;
+ const isOwned=cosmeticsState.owned.has(id);
+ const isAvatar=isAvatarCosmetic(item);
+ const isFrame=isFrameCosmetic(item);
+ const isEquipped=(isAvatar&&cosmeticsState.equippedAvatarId===id)||(isFrame&&cosmeticsState.equippedFrameId===id);
+ const cost=Number(item.price||0);
+ const canAfford=Number(bal||0)>=cost;
+
+ const row=node('div','shop-row');
+ row.appendChild(makeAssetNode(item.asset_ref,item.name||id,isFrame?'shop-icon frame-swatch':'shop-icon'));
+
+ const meta=node('div','shop-meta');
+ meta.appendChild(node('div','shop-name',item.name||id));
+ meta.appendChild(node('div','shop-sub',cost+' coins'+(isOwned?' · Owned':'')));
+ row.appendChild(meta);
+
+ if(!isOwned){
+  const buyBtn=node('button','btn btn-primary','Buy ('+cost+')');
+  buyBtn.type='button';
+  buyBtn.style.width='auto';
+  buyBtn.disabled=!canAfford;
+  buyBtn.addEventListener('click',async()=>{
+   buyBtn.disabled=true;
+   shopMessage('');
+   const {error}=await client.rpc('purchase_cosmetic',{p_cosmetic_id:id});
+   if(error){shopMessage(error.message||'Purchase failed.','error');buyBtn.disabled=false;return;}
+   shopMessage('Purchased '+(item.name||id)+'!','success');
+   await refreshCosmeticsUI();
+  });
+  row.appendChild(buyBtn);
+ }else if(isAvatar){
+  if(isEquipped){
+   row.appendChild(node('span','shop-equipped','Equipped'));
+  }else{
+   const eqBtn=node('button','btn btn-secondary','Equip');
+   eqBtn.type='button';
+   eqBtn.addEventListener('click',async()=>{
+    eqBtn.disabled=true;
+    shopMessage('');
+    const {error}=await client.rpc('equip_avatar',{p_cosmetic_id:id});
+    if(error){shopMessage(error.message||'Could not equip avatar.','error');eqBtn.disabled=false;return;}
+    shopMessage('Equipped '+(item.name||id)+'.','success');
+    await refreshCosmeticsUI();
+   });
+   row.appendChild(eqBtn);
+  }
+ }else if(isFrame){
+  if(isEquipped){
+   const wrap=node('div','shop-equipped-wrap');
+   wrap.appendChild(node('span','shop-equipped','Equipped'));
+   const unEqBtn=node('button','btn btn-secondary','Unequip');
+   unEqBtn.type='button';
+   unEqBtn.addEventListener('click',async()=>{
+    unEqBtn.disabled=true;
+    shopMessage('');
+    const {error}=await client.rpc('equip_frame',{p_cosmetic_id:null});
+    if(error){shopMessage(error.message||'Could not unequip frame.','error');unEqBtn.disabled=false;return;}
+    shopMessage('Unequipped '+(item.name||id)+'.','success');
+    await refreshCosmeticsUI();
+   });
+   wrap.appendChild(unEqBtn);
+   row.appendChild(wrap);
+  }else{
+   const eqBtn=node('button','btn btn-secondary','Equip');
+   eqBtn.type='button';
+   eqBtn.addEventListener('click',async()=>{
+    eqBtn.disabled=true;
+    shopMessage('');
+    const {error}=await client.rpc('equip_frame',{p_cosmetic_id:id});
+    if(error){shopMessage(error.message||'Could not equip frame.','error');eqBtn.disabled=false;return;}
+    shopMessage('Equipped '+(item.name||id)+'.','success');
+    await refreshCosmeticsUI();
+   });
+   row.appendChild(eqBtn);
+  }
+ }else{
+  const sel=node('select','shop-slot-select');
+  sel.setAttribute('aria-label','Sticker slot for '+(item.name||id));
+  const offOpt=node('option','','Off');
+  offOpt.value='';
+  sel.appendChild(offOpt);
+  const curSlot=cosmeticsState.owned.get(id)?.sticker_slot;
+  for(let s=1;s<=6;s++){
+   const opt=node('option','','Slot '+s);
+   opt.value=String(s);
+   if(Number(curSlot)===s)opt.selected=true;
+   sel.appendChild(opt);
+  }
+  sel.addEventListener('change',async()=>{
+   shopMessage('');
+   const pSlot=sel.value===''?null:Number(sel.value);
+   const {error}=await client.rpc('set_sticker_slot',{p_cosmetic_id:id,p_slot:pSlot});
+   if(error){shopMessage(error.message||'Could not update sticker slot.','error');await refreshCosmeticsUI();return;}
+   shopMessage(pSlot?'Placed '+(item.name||id)+' in slot '+pSlot+'.':'Removed '+(item.name||id)+' from sticker slots.','success');
+   await refreshCosmeticsUI();
+  });
+  row.appendChild(sel);
+ }
+ return row;
+}
+function renderCosmeticsUI(){
+ const bal=cosmeticsState.walletBalance;
+ const balText=bal===null||bal===undefined?'--':Number(bal).toLocaleString();
+ $('walletBalance').textContent=balText;
+ $('shopWalletBalance').textContent=balText;
+
+ const catalog=cosmeticsState.catalog||[];
+ const byId=new Map(catalog.map(c=>[c.id,c]));
+ const avatarItem=byId.get(cosmeticsState.equippedAvatarId);
+ const av=$('topbarAvatar');
+ if(avatarItem&&avatarItem.asset_ref){
+  av.replaceChildren(makeAssetNode(avatarItem.asset_ref,avatarItem.name||avatarItem.id,'slot-emoji'));
+  av.setAttribute('aria-label',avatarItem.name||avatarItem.id);
+  av.title=avatarItem.name||avatarItem.id;
+  av.classList.add('visible');
+ }else{
+  av.replaceChildren();
+  av.classList.remove('visible');
+ }
+
+ const frameItem=byId.get(cosmeticsState.equippedFrameId);
+ const frameRef=frameItem&&isFrameCosmetic(frameItem)&&/^frame-[a-z0-9-]+$/i.test(String(frameItem.asset_ref||'').trim())
+  ?String(frameItem.asset_ref).trim()
+  :'';
+ if(frameRef)grid.dataset.frame=frameRef;
+ else grid.removeAttribute('data-frame');
+ syncEmberSparks();
+
+ const slotMap=new Map();
+ cosmeticsState.owned.forEach((row,id)=>{
+  const slotNum=Number(row.sticker_slot);
+  if(slotNum>=1&&slotNum<=6)slotMap.set(slotNum,byId.get(id));
+ });
+ const strip=$('stickerStrip');
+ strip.replaceChildren();
+ for(let slot=1;slot<=6;slot++){
+  const item=slotMap.get(slot);
+  const el=node('span','sticker-slot'+(item&&item.asset_ref?' filled':''));
+  el.title=item?(item.name||item.id)+' (Slot '+slot+')':'Sticker slot '+slot;
+  if(item&&item.asset_ref){
+   el.appendChild(makeAssetNode(item.asset_ref,item.name||item.id,'slot-emoji'));
+  }else{
+   el.textContent=String(slot);
+  }
+  strip.appendChild(el);
+ }
+
+ const avatars=catalog.filter(isAvatarCosmetic);
+ const frames=catalog.filter(isFrameCosmetic);
+ const stickers=catalog.filter(item=>!isAvatarCosmetic(item)&&!isFrameCosmetic(item));
+ const tabs=$('shopTabs');
+ if(tabs){
+  tabs.querySelectorAll('.shop-tab').forEach(btn=>{
+   const cat=btn.dataset.shopCat;
+   if(cat==='all')btn.textContent='All ('+catalog.length+')';
+   else if(cat==='avatars')btn.textContent='Avatars ('+avatars.length+')';
+   else if(cat==='stickers')btn.textContent='Stickers ('+stickers.length+')';
+   else if(cat==='frames')btn.textContent='Frames ('+frames.length+')';
+  });
+ }
+
+ const shopItems=$('shopItems');
+ shopItems.replaceChildren();
+ const frag=document.createDocumentFragment();
+ function appendSection(title,items,emptyText){
+  frag.appendChild(node('div','shop-section-title',title));
+  if(!items.length){
+   frag.appendChild(node('div','shop-empty',emptyText));
+   return;
+  }
+  items.forEach(item=>frag.appendChild(buildShopRow(item,bal)));
+ }
+ if(activeShopCategory==='avatars'){
+  appendSection('Player Avatars',avatars,'No avatars available in the shop yet.');
+ }else if(activeShopCategory==='stickers'){
+  appendSection('Stickers',stickers,'No stickers available in the shop yet.');
+ }else if(activeShopCategory==='frames'){
+  appendSection('Card Frames',frames,'No frames available in the shop yet.');
+ }else{
+  appendSection('Player Avatars',avatars,'No avatars available in the shop yet.');
+  appendSection('Stickers',stickers,'No stickers available in the shop yet.');
+  appendSection('Card Frames',frames,'No frames available in the shop yet.');
+ }
+ shopItems.appendChild(frag);
+}
+async function refreshCosmeticsUI(){
+ if(!client||!currentUserId||mustChangePassword)return;
+ const id=currentUserId;
+ try{
+  const [profRes,catRes,ownRes]=await Promise.all([
+   client.from('profiles').select('wallet_balance,equipped_avatar_id,equipped_frame_id').eq('id',id).maybeSingle(),
+   client.from('cosmetics').select('*').order('sort_order',{ascending:true}),
+   client.from('user_cosmetics').select('cosmetic_id,sticker_slot,purchased_at').eq('user_id',id)
+  ]);
+  if(id!==currentUserId)return;
+  if(profRes.error)throw profRes.error;
+  if(catRes.error)throw catRes.error;
+  if(ownRes.error)throw ownRes.error;
+  cosmeticsState={
+   walletBalance:profRes.data?.wallet_balance??0,
+   equippedAvatarId:profRes.data?.equipped_avatar_id??null,
+   equippedFrameId:profRes.data?.equipped_frame_id??null,
+   catalog:catRes.data||[],
+   owned:new Map((ownRes.data||[]).map(r=>[r.cosmetic_id,r]))
+  };
+  renderCosmeticsUI();
+ }catch(err){
+  console.warn('Could not load cosmetics:',err);
+  shopMessage(err?.message||'Could not load cosmetics. Check RLS policies on cosmetics and user_cosmetics.','error');
+ }
+}
+window.refreshCosmeticsUI=refreshCosmeticsUI;
+
+$('shopTabs').addEventListener('click',e=>{
+ const btn=e.target.closest('.shop-tab');
+ if(!btn||!btn.dataset.shopCat)return;
+ setShopCategory(btn.dataset.shopCat);
+});
+function setShopOpen(open){
+ const drawer=$('cosmeticsShop'),backdrop=$('shopBackdrop');
+ if(!drawer||!backdrop)return;
+ drawer.hidden=!open;
+ backdrop.hidden=!open;
+ if(open)refreshCosmeticsUI();
+}
+$('openShopBtn').addEventListener('click',()=>setShopOpen(true));
+$('closeShopBtn').addEventListener('click',()=>setShopOpen(false));
+$('shopBackdrop').addEventListener('click',()=>setShopOpen(false));
+
+function showLeaderboardMessage(text){$('lbList').replaceChildren();$('lbMessage').textContent=text;$('lbMessage').style.display='block';}
+function renderLeaderboard(rows){const list=$('lbList');list.replaceChildren();if(!rows.length){showLeaderboardMessage('Nobody is on the board yet. Solve a puzzle to be the first!');return;}$('lbMessage').style.display='none';rows.forEach((r,i)=>{const place=Number(r.place)||i+1;if(r.is_me&&i===rows.length-1&&place>10)list.appendChild(node('li','lb-gap','⋯'));const li=node('li','lb-row'+(r.is_me?' me':''));li.appendChild(node('span','lb-place',({1:'🥇',2:'🥈',3:'🥉'})[place]||'#'+place));const who=node('div');who.appendChild(node('span','lb-name',String(r.username||'Player')+(r.is_me?' (you)':'')));const ix=rankIndex(Number(r.total_points)||0);if(ix>=0)who.appendChild(node('span','lb-rank-title',RANKS[ix][1]+' '+RANKS[ix][0]));li.appendChild(who);li.appendChild(node('span','lb-pts',(Number(r.total_points)||0)+' pts'));list.appendChild(li);});}
+async function refreshLeaderboard(force=false){if(!client||!currentUserId||mustChangePassword)return;if(!force&&Date.now()-lastFetch<20000)return;const id=currentUserId,version=requestVersion;try{const {data,error}=await client.rpc('get_leaderboard',{max_rows:10});if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;if(error)throw error;lastFetch=Date.now();renderLeaderboard(data||[]);}catch(err){if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;console.warn('Leaderboard error:',err);showLeaderboardMessage('The leaderboard is unavailable right now. Please try again later.');syncMessage('The leaderboard could not be loaded right now. Your scores are safe.','error');}}
+async function loadSolveCounts(force=false){if(!client||!currentUserId||mustChangePassword)return;if(!force&&solveCountsLoaded&&Date.now()-lastCounts<60000)return;const id=currentUserId;try{const {data,error}=await client.rpc('get_puzzle_solve_counts');if(id!==currentUserId)return;if(error)throw error;const next={};(data||[]).forEach(r=>{next[r.puzzle_id]=Number(r.solvers)||0;});solveCounts=next;solveCountsLoaded=true;lastCounts=Date.now();renderScores();}catch(err){console.warn('Could not load solve counts:',err);}}
+async function loadScores(){if(!client||!currentUserId||mustChangePassword)return;const id=currentUserId,version=requestVersion;try{const {data,error}=await client.from('puzzle_scores').select('puzzle_id,points').eq('user_id',id);if(error)throw error;const hints=await client.from('puzzle_hint_uses').select('puzzle_id,cost').eq('user_id',id);if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;if(hints.error)console.warn('Could not load hint costs:',hints.error);else{hintSpent=0;hintCounts={};hintCostsByPuzzle={};(hints.data||[]).forEach(r=>{const c=Number(r.cost)||0;hintSpent+=c;hintCounts[r.puzzle_id]=(hintCounts[r.puzzle_id]||0)+1;hintCostsByPuzzle[r.puzzle_id]=(hintCostsByPuzzle[r.puzzle_id]||0)+c;});}const nextServer={};(data||[]).forEach(r=>{nextServer[r.puzzle_id]=safeNumber(r.points,getPuzzleMax(r.puzzle_id));});serverPoints=nextServer;hasServerScores=true;reconcileLocalWithServer(id,nextServer);renderScores();syncMessage('','ok');loadSolveCounts();}catch(err){console.warn('Could not load cloud scores:',err);if(id===currentUserId&&!mustChangePassword)syncMessage('Could not load your saved scores right now. Your progress on this device is kept.','error');}}
+function scheduleSync(delay=300){if(!client||!currentUserId||mustChangePassword)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncScores,delay);}
+async function syncScores(){
+ if(!client||!currentUserId||mustChangePassword)return;
+ await loadScores();
+ await refreshCosmeticsUI();
+ await refreshLeaderboard(true);
+}
+async function profile(user){let username=user.user_metadata?.username||'User',role='user';try{const {data,error}=await client.from('profiles').select('username,role').eq('id',user.id).maybeSingle();if(error)throw error;if(data){username=data.username||username;role=data.role==='admin'?'admin':'user';}}catch(err){console.warn('Could not load profile:',err);}if(currentUserId!==user.id)return;currentRole=role;$('displayUsername').textContent=username;$('displayRole').textContent=role;$('displayRole').classList.toggle('admin',role==='admin');$('adminLink').style.display=role==='admin'?'inline-flex':'none';}
+async function fetchMustChange(user){
+ try{
+  const {data,error}=await client.from('profiles').select('must_change_password').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  return {mustChange:!!(data&&data.must_change_password),ok:true};
+ }catch(err){
+  console.warn('Could not check password status:',err);
+  return {mustChange:false,ok:false};
+ }
+}
+async function sessionChanged(session,opts={}){
+ const id=session?.user?.id||null;
+ if(!id){
+  if(!initialSessionResolved&&document.documentElement.dataset.prepaintAuth==='1'&&!opts.explicitSignOut){
+   return;
+  }
+  delete document.documentElement.dataset.prepaintAuth;
+  requestVersion++;currentUserId=null;passwordCheckedFor=null;currentRole='user';mustChangePassword=false;pendingSession=null;serverPoints={};hintSpent=0;hintCounts={};hintCostsByPuzzle={};hasServerScores=false;solveCounts={};solveCountsLoaded=false;lastCounts=0;clearTimeout(syncTimer);
+  setShopOpen(false);
+  resetCosmeticsUI();
+  $('forcePasswordView').style.display='none';$('homeView').style.display='none';$('authView').style.display='block';
+  return;
+ }
+ delete document.documentElement.dataset.prepaintAuth;
+ if(opts.forcePasswordChange){
+  requestVersion++;currentUserId=id;passwordCheckedFor=null;serverPoints={};hintSpent=0;hintCounts={};hintCostsByPuzzle={};hasServerScores=false;currentRole='user';lastFetch=0;claimLocalScores(id);
+  showForcePasswordView(session);await profile(session.user);return;
+ }
+ if(mustChangePassword){pendingSession=session;return;}
+ if(currentUserId===id){
+  if(passwordCheckedFor!==id)return;
+  $('forcePasswordView').style.display='none';$('authView').style.display='none';$('homeView').style.display='block';renderScores();scheduleSync(150);return;
+ }
+ requestVersion++;currentUserId=id;passwordCheckedFor=null;serverPoints={};hintSpent=0;hintCounts={};hintCostsByPuzzle={};hasServerScores=false;currentRole='user';lastFetch=0;claimLocalScores(id);
+ const status=await fetchMustChange(session.user);
+ if(currentUserId!==id||mustChangePassword)return;
+ if(status.mustChange){showForcePasswordView(session);await profile(session.user);return;}
+ passwordCheckedFor=id;
+ $('forcePasswordView').style.display='none';$('authView').style.display='none';$('homeView').style.display='block';
+ syncMessage(status.ok?'Checking cloud scores...':'Could not verify password status; continuing with session.','info');renderScores();
+ await profile(session.user);if(currentUserId!==id)return;
+ await syncScores();
+}
+$('tabSignIn').addEventListener('click',()=>mode('signin'));$('tabSignUp').addEventListener('click',()=>mode('signup'));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('loginIdentifier').value.trim(),pass=$('loginPassword').value;if(!name||!pass){message('Please enter both a username and password.');return;}if(!client){message('Supabase is not available. Check the connection.');return;}const b=$('loginBtn');b.disabled=true;b.textContent='Signing in...';try{const {data,error}=await client.auth.signInWithPassword({email:asEmail(name),password:pass});if(error)throw error;$('loginPassword').value='';touchTab();await sessionChanged(data.session,{forcePasswordChange:pass===DEFAULT_RESET_PASSWORD});}catch(err){message('Sign-in failed: '+(err.message||'Please try again.'));}finally{b.disabled=false;b.textContent='Sign In';}});
+$('changePasswordForm').addEventListener('submit',async e=>{e.preventDefault();const nextPass=$('newPasswordInput').value,confirmPass=$('confirmNewPasswordInput').value;if(nextPass.length<MIN_PASSWORD_LENGTH){passwordMessage('New password must be at least '+MIN_PASSWORD_LENGTH+' characters.');return;}if(nextPass===DEFAULT_RESET_PASSWORD){passwordMessage('Please choose a password different from the temporary reset password.');return;}if(nextPass!==confirmPass){passwordMessage('Passwords do not match.');return;}if(!client){passwordMessage('Supabase is not available. Check the connection.');return;}const b=$('savePasswordBtn');b.disabled=true;b.textContent='Updating password...';try{const {data,error}=await client.auth.updateUser({password:nextPass});if(error)throw error;{const {error:clr}=await client.rpc('clear_must_change_password');if(clr)throw new Error('Your password was changed, but your account could not be unlocked. Log out and sign in again with your new password. ('+clr.message+')');}passwordCheckedFor=currentUserId;mustChangePassword=false;$('forcePasswordView').style.display='none';await sessionChanged(data?.session||pendingSession,{forcePasswordChange:false});syncMessage('Password updated! Checking cloud scores...');}catch(err){passwordMessage('Could not update password: '+(err.message||'Please try again.'));}finally{b.disabled=false;b.textContent='Update Password & Continue';}});
+$('cancelPasswordChangeBtn').addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut({scope:'local'});if(error){passwordMessage('Could not log out: '+error.message);return;}}emitLogoutSignal();clearAllLocalSiteData(false);initialSessionResolved=true;await sessionChanged(null,{explicitSignOut:true});mode('signin');});
+$('signupForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('signupUsername').value.trim(),pass=$('signupPassword').value,confirm=$('signupPasswordConfirm').value;if(!/^[a-zA-Z0-9._-]{2,24}$/.test(name)){message('Username must be 2–24 characters: letters, numbers, dot, underscore or hyphen.');return;}if(pass.length<MIN_PASSWORD_LENGTH){message('Password must be at least '+MIN_PASSWORD_LENGTH+' characters.');return;}if(pass!==confirm){message('Passwords do not match.');return;}if(!client){message('Supabase is unavailable.');return;}const b=$('signupBtn');b.disabled=true;b.textContent='Creating account...';try{const {data,error}=await client.auth.signUp({email:asEmail(name),password:pass,options:{data:{username:name}}});if(error)throw error;if(data.user?.identities?.length===0){message('That username is already taken.');return;}$('signupPassword').value='';$('signupPasswordConfirm').value='';if(data.session){touchTab();await sessionChanged(data.session);}else{mode('signin');$('loginIdentifier').value=name;message('Account created! You can now sign in.','success');}}catch(err){message('Could not create account: '+(err.message||'Unknown error'));}finally{b.disabled=false;b.textContent='Create Account';}});
+$('logoutBtn').addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut({scope:'local'});if(error){syncMessage('Could not log out: '+error.message,'error');return;}}emitLogoutSignal();clearAllLocalSiteData(false);initialSessionResolved=true;await sessionChanged(null,{explicitSignOut:true});mode('signin');});
+
+let refreshTimer=0;
+function refreshAll(){
+ touchTab();
+ if(!currentUserId||mustChangePassword)return;
+ clearTimeout(refreshTimer);
+ refreshTimer=setTimeout(()=>{renderScores();scheduleSync(100);},250);
+}
+window.addEventListener('pageshow',refreshAll);
+window.addEventListener('focus',refreshAll);
+window.addEventListener('storage',e=>{
+ if(e.key===LOGOUT_SIGNAL_KEY&&e.newValue){
+  const parts=e.newValue.split(':');
+  const sender=parts[0];
+  const ts=Number(parts[1]||'0');
+  if(sender===TAB_ID||(ts&&Date.now()-ts>3000))return;
+  clearAllLocalSiteData(false);
+  if(client?.auth?.signOut){try{client.auth.signOut({scope:'local'});}catch(_){}}
+  initialSessionResolved=true;
+  sessionChanged(null,{explicitSignOut:true});
+  mode('signin');
+  return;
+ }
+ if(!e.key||e.key===SCORE_KEY||e.key===PUZZLE1_GUEST_KEY||EXTRA_GUEST_KEYS.includes(e.key))refreshAll();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll();});
+window.addEventListener('pagehide',e=>{if(!e.persisted)noteWindowClose();});
+setInterval(touchTab,2000);
+
+$('retrySyncBtn').addEventListener('click',()=>{syncMessage('Retrying cloud score synchronization...');scheduleSync(0);refreshLeaderboard(true);});
+finishCloseLogout();mode('signin');renderScores();touchTab();
+if(window.supabase?.createClient){
+ try{
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+   auth:{storage:window.sessionStorage,persistSession:true,detectSessionInUrl:false}
+  });
+  window.__puzzleHubSupabaseClient=client;
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>sessionChanged(session),0);});
+  client.auth.getSession().then(({data,error})=>{
+   initialSessionResolved=true;
+   if(error)throw error;
+   return sessionChanged(data.session,{explicitSignOut:!data.session});
+  }).catch(err=>{
+   initialSessionResolved=true;
+   delete document.documentElement.dataset.prepaintAuth;
+   $('authView').style.display='block';
+   message('Could not restore session: '+err.message);
+  });
+ }catch(err){
+  initialSessionResolved=true;
+  delete document.documentElement.dataset.prepaintAuth;
+  $('authView').style.display='block';
+  message('Supabase initialization failed: '+err.message);
+ }
+}else{
+ initialSessionResolved=true;
+ delete document.documentElement.dataset.prepaintAuth;
+ $('authView').style.display='block';
+ message('Supabase library did not load. Check your internet connection.','info');
+}
+})();
+</script>
+</body>
+</html>

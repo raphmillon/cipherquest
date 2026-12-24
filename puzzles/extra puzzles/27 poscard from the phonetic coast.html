@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Postcard from the Phonetic Coast - Offline Puzzle</title>
+  <style>
+    :root { --bg-color: #f4f6f8; --card-bg: #ffffff; --header-bg: #1e323c; --sub-header-bg: #2c434f; --surface-teal-light: #B9D2DC; --text-main: #1f2937; --text-light: #f0f9ff; --badge-green: #7bc11b; --border-color: #8fb3c2; --correct-bg: #dcfce7; --correct-border: #16a34a; --wrong-bg: #fee2e2; --wrong-border: #dc2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; padding: 2rem 1rem; }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link { display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff; color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card { background-color: var(--header-bg); color: var(--text-light); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge { background-color: var(--badge-green); color: #ffffff; font-size: 1rem; font-weight: 700; padding: 0.12rem 0.5rem; border-radius: 3px; text-transform: lowercase; }
+    .description-header { background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { background-color: var(--header-bg); padding: 1.1rem 1.5rem 1.35rem; display: flex; flex-direction: column; gap: 0.85rem; }
+    .instructions-body.collapsed .riddle-content { display: none; }
+    .riddle-content { display: flex; flex-direction: column; gap: 0.85rem; }
+    .letter-italic-section { font-style: italic; display: flex; flex-direction: column; gap: 0.85rem; color: #f0f9ff; }
+    .letter-salutation, .letter-signoff { color: #e2e8f0; }
+    .letter-sender { font-style: normal; color: #e2e8f0; }
+    .riddle-tip { font-style: normal; font-size: 0.94rem; color: #e2e8f0; }
+    .answers-card { background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color); }
+    .section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main); border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px; background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937; }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:hover { opacity: 0.9; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single { width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1.05rem; font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main); }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+    .total-score-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-weight: 700; color: var(--text-main); }
+    .total-score-value { font-size: 1.1rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .answers-card .btn-clear, .answers-card .btn-grade-all { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: opacity 0.2s; }
+    .answers-card button:hover:not(:disabled) { opacity: 0.9; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .btn-clear:disabled { background-color: #cbd5e1; color: #64748b; border-color: #94a3b8; opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+    .save-status { font-size: 0.85rem; color: #15803d; font-weight: 600; opacity: 0; transition: opacity 0.3s; }
+    .save-status.visible { opacity: 1; }
+  </style>
+<!-- Puzzle Hub authentication guard -->
+<style>
+  html:not(.auth-verified) #puzzle-app { display: none !important; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="../assets/auth-guard.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Postcard from the Phonetic Coast</h1>
+          <span class="difficulty-badge">easy</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <div class="riddle-content">
+            <p class="desc-text">A club member sent this cheerful holiday letter from their autumn trip, full of beach photos, café recommendations, and ordinary travel chatter.</p>
+            <p class="desc-text">Even when someone is just enjoying a getaway, puzzle fans have a habit of tucking a clever clue into plain sight. Read through the letter carefully and see what secret word emerges.</p>
+            <div class="letter-italic-section">
+              <p class="letter-salutation">Dear everyone,</p>
+              <p class="desc-text">Greetings from the coast! Yesterday morning we booked a boutique hotel right above the harbour, mostly because the balcony had a view of the sailboats bobbing in the marina. Breakfast on the terrace was wonderful—fresh figs, warm sourdough, and a curry spiced like a feast from India that somehow still felt refreshing beside the sea. Afterward we wandered through the market stalls, bought linen hats for the sun, and took a slow ferry across the bay before the afternoon breeze picked up.</p>
+              <p class="desc-text">We haven't had weather this calm since early November, so we're squeezing every last hour out of the trip. Tonight we're heading to the old square for gelato and caught an evening tango show in the courtyard, which the locals swore was the best one all season. Tomorrow we'll pack a picnic for the lighthouse trail and pick up a few stamps for the family album.</p>
+              <p class="letter-signoff">Wish you were here,</p>
+            </div>
+            <p class="letter-sender">Sam</p>
+            <p class="riddle-tip"><strong>Tip:</strong> Sam is a puzzle-club regular who loves radio banter and NATO phonetic codewords—spot the phonetic words in order, then read their initials to spell a 4-letter puzzle word.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Your Answers</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-1" class="answer-label">1. Clue Including the Flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Read the answer including the flag.</p>
+          <input type="text" id="answer-1" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-2" class="answer-label">2. Word Without the Flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Type the resulting word once you remove the flag from the answer above.</p>
+          <input type="text" id="answer-2" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-3" class="answer-label">3. Meaning of That Word</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Write the meaning, in English, of the word written in the second section.</p>
+          <input type="text" id="answer-3" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="total-score-banner">
+          <span>Total Final Answer Score:</span>
+          <span class="total-score-value" id="total-score-display">0 / 40 pts</span>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear All</button>
+          <span id="save-status" class="save-status">Saved to browser storage!</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+  <script>
+    if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
+      const devScript = document.createElement('script');
+      devScript.src = '../assets/answers.dev.js';
+      document.currentScript.after(devScript);
+    }
+  </script>
+  <script>
+    (function () {
+      const PUZZLE_ID = 'postcard_phonetic_coast';
+      const MAX_POINTS = 40;
+      const TOTAL_HUB_MAX_POINTS = 1080;
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const BASE_STORAGE_KEY = 'postcard_phonetic_coast_answers_v1_guest';
+      let STORAGE_KEY = BASE_STORAGE_KEY;
+      let cloudReady = false;
+      let resetMark = null;
+      let puzzleSupabaseClient = null;
+      let puzzleUserId = null;
+      let congratsShown = false;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let replayVerified = false;
+
+      function getPuzzleSupabaseClient() {
+        if (puzzleSupabaseClient) return puzzleSupabaseClient;
+        if (window.__puzzleHubSupabaseClient) {
+          puzzleSupabaseClient = window.__puzzleHubSupabaseClient;
+          return puzzleSupabaseClient;
+        }
+        if (window.supabase?.createClient) {
+          puzzleSupabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = puzzleSupabaseClient;
+        }
+        return puzzleSupabaseClient;
+      }
+
+      const QUESTION_META = {
+        1: { key: 'q1', max: 10 },
+        2: { key: 'q2', max: 10 },
+        3: { key: 'q3', max: 20 }
+      };
+
+      function saveHubScore(id, perQuestion, max) {
+        try {
+          const all = JSON.parse(localStorage.getItem('puzzlehub_scores_v1') || '{}');
+          const prev = (all[id] && all[id].q) || {};
+          const merged = {};
+          let sum = 0;
+          Object.keys(perQuestion).forEach(function (k) {
+            merged[k] = Math.max(Number(prev[k]) || 0, Number(perQuestion[k]) || 0);
+            sum += merged[k];
+          });
+          all[id] = { q: merged, points: sum, max: max };
+          localStorage.setItem('puzzlehub_scores_v1', JSON.stringify(all));
+        } catch (_) {}
+      }
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      const ans1 = document.getElementById('answer-1');
+      const ans2 = document.getElementById('answer-2');
+      const ans3 = document.getElementById('answer-3');
+      const inputsByQ = { 1: ans1, 2: ans2, 3: ans3 };
+      const checkQ1Btn = document.getElementById('check-q1-btn');
+      const checkQ2Btn = document.getElementById('check-q2-btn');
+      const checkQ3Btn = document.getElementById('check-q3-btn');
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      const scoreBoxQ1 = document.getElementById('score-box-q1');
+      const scoreBoxQ2 = document.getElementById('score-box-q2');
+      const scoreBoxQ3 = document.getElementById('score-box-q3');
+      const boxesByQ = { 1: scoreBoxQ1, 2: scoreBoxQ2, 3: scoreBoxQ3 };
+      const scoreTextQ1 = document.getElementById('score-text-q1');
+      const scoreTextQ2 = document.getElementById('score-text-q2');
+      const scoreTextQ3 = document.getElementById('score-text-q3');
+      const statusQ1 = document.getElementById('status-q1');
+      const statusQ2 = document.getElementById('status-q2');
+      const statusQ3 = document.getElementById('status-q3');
+      const statusByQ = { 1: statusQ1, 2: statusQ2, 3: statusQ3 };
+      const totalScoreDisplay = document.getElementById('total-score-display');
+      const clearBtn = document.getElementById('clear-btn');
+      const saveStatus = document.getElementById('save-status');
+      const questionScores = { q1: 0, q2: 0, q3: 0 };
+
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      function updateScoreUI() {
+        scoreTextQ1.textContent = `Score: ${questionScores.q1} / 10`;
+        scoreTextQ2.textContent = `Score: ${questionScores.q2} / 10`;
+        scoreTextQ3.textContent = `Score: ${questionScores.q3} / 20`;
+        scoreBoxQ1.classList.toggle('earned', questionScores.q1 === 10);
+        scoreBoxQ2.classList.toggle('earned', questionScores.q2 === 10);
+        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 20);
+        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+        totalScoreDisplay.textContent = replayMode ? `${total} / ${MAX_POINTS} (practice only)` : `${total} / ${MAX_POINTS} pts`;
+        if (clearBtn) {
+          const isMaxed = total >= MAX_POINTS;
+          clearBtn.disabled = isMaxed && !replayMode;
+          clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed — answers locked' : '';
+        }
+        if (!replayMode) saveHubScore(PUZZLE_ID, { q1: questionScores.q1, q2: questionScores.q2, q3: questionScores.q3 }, MAX_POINTS);
+        window.PuzzleHints?.refresh();
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+
+        const client = getPuzzleSupabaseClient();
+        let userId = puzzleUserId;
+
+        if (client && !userId) {
+          try {
+            const { data } = await client.auth.getUser();
+            userId = data?.user?.id || null;
+            puzzleUserId = userId;
+          } catch (_) {}
+        }
+
+        let verifiedPoints = earnedPoints;
+        if (client && userId) {
+          try {
+            const { data: scoreRow, error: scoreErr } = await client
+              .from('puzzle_scores')
+              .select('points')
+              .eq('user_id', userId)
+              .eq('puzzle_id', PUZZLE_ID)
+              .maybeSingle();
+
+            if (!scoreErr && scoreRow && Number(scoreRow.points) >= MAX_POINTS) {
+              verifiedPoints = Number(scoreRow.points);
+            } else {
+              const { data: itemRows, error: itemErr } = await client
+                .from('puzzle_item_scores')
+                .select('item_key,points')
+                .eq('user_id', userId)
+                .eq('puzzle_id', PUZZLE_ID);
+
+              if (!itemErr && Array.isArray(itemRows)) {
+                const byKey = {};
+                itemRows.forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
+                const sum = (byKey.q1 || 0) + (byKey.q2 || 0) + (byKey.q3 || 0);
+                if (sum < MAX_POINTS) return;
+                verifiedPoints = sum;
+              }
+            }
+          } catch (err) {
+            console.warn('Could not verify completion in Supabase:', err);
+            return;
+          }
+        }
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints: verifiedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function gradeQuestion(qNum, shouldSave = true) {
+        const meta = QUESTION_META[qNum];
+        const input = inputsByQ[qNum];
+        const scoreBox = boxesByQ[qNum];
+        const status = statusByQ[qNum];
+        if (replayMode && !replayVerified) return;
+        const guess = input.value.trim();
+
+        scoreBox.classList.remove('earned', 'wrong');
+        if (!guess) {
+          questionScores[meta.key] = 0;
+          scoreBox.classList.add('wrong');
+          status.textContent = `Empty (0 / ${meta.max} pts)`;
+          status.className = 'answer-status-line incorrect';
+          updateScoreUI();
+          if (shouldSave) saveProgress();
+          return;
+        }
+
+        status.textContent = 'Checking...';
+        status.className = 'answer-status-line';
+
+        try {
+          if (!window.PuzzleGrader || typeof window.PuzzleGrader.check !== 'function') {
+            throw new Error('Grader unavailable');
+          }
+          const result = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: meta.key,
+            guess,
+            fallbackPoints: meta.max,
+            practice: replayMode
+          });
+          const suffix = result && result.source === 'dev-local' ? ' (local dev)' : '';
+          if (result && result.correct) {
+            const pts = !replayMode && Number.isFinite(Number(result.points)) ? Number(result.points) : meta.max;
+            questionScores[meta.key] = pts;
+            scoreBox.classList.add('earned');
+            status.textContent = `Correct (+${pts} pts)${suffix}`;
+            status.className = 'answer-status-line correct';
+          } else {
+            questionScores[meta.key] = 0;
+            scoreBox.classList.add('wrong');
+            status.textContent = `Incorrect (0 / ${meta.max} pts)${suffix}`;
+            status.className = 'answer-status-line incorrect';
+          }
+        } catch (_) {
+          questionScores[meta.key] = 0;
+          status.textContent = 'Could not verify answer — check connection';
+          status.className = 'answer-status-line incorrect';
+        }
+
+        updateScoreUI();
+        if (shouldSave) {
+          saveProgress();
+          await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2 + questionScores.q3);
+        }
+      }
+
+      async function gradeAllQuestions() {
+        await Promise.all([gradeQuestion(1, false), gradeQuestion(2, false), gradeQuestion(3, false)]);
+        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+        saveProgress();
+        await maybeShowPuzzleCongrats(total);
+      }
+
+      function resetQuestionFeedback(qNum) {
+        const meta = QUESTION_META[qNum];
+        const scoreBox = boxesByQ[qNum];
+        const status = statusByQ[qNum];
+        questionScores[meta.key] = 0;
+        scoreBox.classList.remove('earned', 'wrong');
+        status.textContent = '';
+        status.className = 'answer-status-line';
+        updateScoreUI();
+      }
+
+      function saveProgress() {
+        if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
+        const q1Solved = questionScores.q1 === 10;
+        const q2Solved = questionScores.q2 === 10;
+        const q3Solved = questionScores.q3 === 20;
+        const data = {
+          resetMark,
+          a1: ans1.value, a2: ans2.value, a3: ans3.value,
+          scores: { q1: q1Solved ? 10 : 0, q2: q2Solved ? 10 : 0, q3: q3Solved ? 20 : 0 },
+          feedback: {
+            q1: q1Solved ? { text: statusQ1.textContent, cls: statusQ1.className } : { text: '', cls: 'answer-status-line' },
+            q2: q2Solved ? { text: statusQ2.textContent, cls: statusQ2.className } : { text: '', cls: 'answer-status-line' },
+            q3: q3Solved ? { text: statusQ3.textContent, cls: statusQ3.className } : { text: '', cls: 'answer-status-line' }
+          }
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          saveStatus.classList.add('visible');
+          setTimeout(() => saveStatus.classList.remove('visible'), 1800);
+        } catch (_) {}
+      }
+
+      function resetPuzzleView() {
+        ans1.value = ''; ans2.value = ''; ans3.value = '';
+        questionScores.q1 = 0; questionScores.q2 = 0; questionScores.q3 = 0;
+        [statusQ1, statusQ2, statusQ3].forEach((el) => { el.textContent = ''; el.className = 'answer-status-line'; });
+        [scoreBoxQ1, scoreBoxQ2, scoreBoxQ3].forEach((box) => { box.classList.remove('earned', 'wrong'); });
+        updateScoreUI();
+      }
+
+      function restoreFeedback(fb, statusEl, boxEl, earnedScore, score) {
+        if (!fb) return;
+        statusEl.textContent = fb.text || '';
+        statusEl.className = fb.cls || 'answer-status-line';
+        if (boxEl) {
+          if (score === earnedScore && statusEl.textContent) boxEl.classList.add('earned');
+          else if (statusEl.textContent) boxEl.classList.add('wrong');
+        }
+      }
+
+      function loadProgress() {
+        if (replayMode) return;
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        if (!saved) { updateScoreUI(); return; }
+        try {
+          const data = JSON.parse(saved);
+          if (data.scores) {
+            questionScores.q1 = Number(data.scores.q1) === 10 ? 10 : 0;
+            questionScores.q2 = Number(data.scores.q2) === 10 ? 10 : 0;
+            questionScores.q3 = Number(data.scores.q3) === 20 ? 20 : 0;
+          }
+          ans1.value = data.a1 !== undefined ? data.a1 : '';
+          ans2.value = data.a2 !== undefined ? data.a2 : '';
+          ans3.value = data.a3 !== undefined ? data.a3 : '';
+          if (data.feedback) {
+            if (questionScores.q1 === 10) restoreFeedback(data.feedback.q1, statusQ1, scoreBoxQ1, 10, questionScores.q1);
+            if (questionScores.q2 === 10) restoreFeedback(data.feedback.q2, statusQ2, scoreBoxQ2, 10, questionScores.q2);
+            if (questionScores.q3 === 20) restoreFeedback(data.feedback.q3, statusQ3, scoreBoxQ3, 20, questionScores.q3);
+          }
+        } catch (_) {}
+        updateScoreUI();
+      }
+
+      ans1.addEventListener('input', () => { resetQuestionFeedback(1); saveProgress(); });
+      ans2.addEventListener('input', () => { resetQuestionFeedback(2); saveProgress(); });
+      ans3.addEventListener('input', () => { resetQuestionFeedback(3); saveProgress(); });
+      [[ans1, 1], [ans2, 2], [ans3, 3]].forEach(([input, qNum]) => {
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); gradeQuestion(qNum, true); } });
+      });
+      checkQ1Btn.addEventListener('click', () => gradeQuestion(1, true));
+      checkQ2Btn.addEventListener('click', () => gradeQuestion(2, true));
+      checkQ3Btn.addEventListener('click', () => gradeQuestion(3, true));
+      gradeAllBtn.addEventListener('click', gradeAllQuestions);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= 40) return;
+          if (confirm('Clear all your typed answers and scores?')) {
+            resetPuzzleView();
+            if (!replayMode) { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
+          }
+        });
+      }
+
+      async function restoreCloudScores() {
+        cloudReady = false;
+        const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, clearBtn].filter(Boolean);
+        buttons.forEach(b => { b.disabled = true; });
+        let notice = document.getElementById('cloud-score-status');
+        if (!notice) {
+          notice = document.createElement('p');
+          notice.id = 'cloud-score-status';
+          notice.setAttribute('role', 'status');
+          notice.style.cssText = 'margin:0 0 1rem;color:#075985;font-weight:600';
+          document.querySelector('.answers-card').prepend(notice);
+        }
+        notice.textContent = 'Loading saved scores from Supabase...';
+        try {
+          const client = getPuzzleSupabaseClient();
+          if (!client) throw new Error('Supabase unavailable');
+          const { data: auth, error: authErr } = await client.auth.getUser();
+          if (authErr || !auth?.user) throw new Error('Sign in required');
+          puzzleUserId = auth.user.id;
+          STORAGE_KEY = BASE_STORAGE_KEY + '_user_' + auth.user.id;
+          const { data: profileRow, error: resetError } = await client.from('profiles')
+            .select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (resetError) console.warn('Could not check for a score reset:', resetError);
+          else {
+            resetMark = profileRow?.scores_reset_at || null;
+            try {
+              const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+              if (!replayMode && saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
+            } catch (_) { if (!replayMode) localStorage.removeItem(STORAGE_KEY); }
+          }
+          if (replayMode) {
+            const { data: rows, error: replayErr } = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+            if (replayErr) throw replayErr;
+            const earned = {};
+            (rows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
+            if (!(earned.q1 >= 10 && earned.q2 >= 10 && earned.q3 >= 20)) {
+              notice.textContent = 'Replay requires a previously completed puzzle.';
+              notice.style.color = '#991b1b';
+              return;
+            }
+            replayVerified = true;
+            resetPuzzleView();
+            notice.textContent = 'Replay Mode: practice only. Original scores and answers are preserved.';
+            buttons.forEach(b => { b.disabled = false; });
+            return;
+          }
+          resetPuzzleView();
+          loadProgress();
+          const { data, error } = await client.from('puzzle_item_scores')
+            .select('item_key,points')
+            .eq('user_id', auth.user.id)
+            .eq('puzzle_id', PUZZLE_ID);
+          if (error) throw error;
+          const byKey = {};
+          (data || []).forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
+          questionScores.q1 = byKey.q1 === 10 ? 10 : 0;
+          questionScores.q2 = byKey.q2 === 10 ? 10 : 0;
+          questionScores.q3 = byKey.q3 === 20 ? 20 : 0;
+          updateScoreUI();
+          [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
+            if (el && questionScores[key] > 0) {
+              el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
+              el.className = 'answer-status-line correct';
+            }
+          });
+          congratsShown = questionScores.q1 + questionScores.q2 + questionScores.q3 >= MAX_POINTS;
+          cloudReady = true;
+          notice.textContent = 'Saved scores loaded from Supabase.';
+          buttons.forEach(b => { b.disabled = false; });
+          updateScoreUI();
+          window.PuzzleHints?.mount({ client, puzzleId: PUZZLE_ID, container: document.querySelector('main.container'), scores: questionScores });
+        } catch (err) {
+          console.error('Score restoration failed:', err);
+          notice.textContent = 'Could not load saved scores. Reload or check your connection.';
+          notice.style.color = '#991b1b';
+        }
+      }
+
+      resetPuzzleView();
+      restoreCloudScores();
+      window.addEventListener('pageshow', (e) => { if (e.persisted) { resetPuzzleView(); restoreCloudScores(); } });
+    })();
+  </script>
+<script>
+(function(){
+ const TABS_KEY='puzzlehub_active_tabs_v1', LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1', NAV_KEY='puzzlehub_navigating_v1';
+ const TAB_ID='puzzle_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+ function touch(){try{sessionStorage.removeItem(NAV_KEY);const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');const now=Date.now();const c={};Object.keys(t).forEach(k=>{if(now-Number(t[k])<6000)c[k]=Number(t[k]);});c[TAB_ID]=now;localStorage.setItem(TABS_KEY,JSON.stringify(c));}catch(_){}}
+ document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a.back-link,a[href]');if(!a)return;try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}},true);
+ function onClose(e){if(e&&e.persisted)return;try{const navTs=Number(sessionStorage.getItem(NAV_KEY)||'0');if(navTs&&Date.now()-navTs<4000)return;const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');delete t[TAB_ID];localStorage.setItem(TABS_KEY,JSON.stringify(t));if(!Object.keys(t).length){localStorage.setItem(LOGOUT_SIGNAL_KEY,String(Date.now()));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('puzzlehub_')||k.startsWith('plague_of_rats_')||k.endsWith('_guest')||k.startsWith('sb-')))localStorage.removeItem(k);}for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&(k.startsWith('sb-')||k.startsWith('puzzlehub_')))sessionStorage.removeItem(k);}}}catch(_){}}
+ touch(); setInterval(touch,2000); window.addEventListener('pageshow',touch); window.addEventListener('pagehide',onClose); window.addEventListener('beforeunload',onClose);
+})();
+</script>
+</body>
+</html>
