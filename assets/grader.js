@@ -87,7 +87,7 @@
           apikey: anonKey,
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ puzzleId, itemKey, guess: resolvedGuess }),
+        body: JSON.stringify({ puzzleId, itemKey, guess: resolvedGuess, practice: practice === true }),
       });
       if (res.status === 401) { showSignInNotice(); throw new Error('Sign in required'); }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -1112,7 +1112,7 @@
     buildTable();
 
     async function maybeShowPuzzleCongrats(earnedPoints) {
-      if (congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+      if (replayMode || congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
         return;
       }
 
@@ -1471,6 +1471,19 @@
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
             if (saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
           } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+        }
+        if (replayRequested) {
+          const { data: completed, error: completionError } = await client.from('puzzle_scores')
+            .select('points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID).maybeSingle();
+          if (completionError) throw completionError;
+          if (Number(completed?.points || 0) >= PUZZLE_MAX_POINTS) {
+            replayVerified = true;
+            resetPuzzleView();
+            notice.textContent = 'Replay Mode: solve again for fun. No points or coins are awarded. Saved answers and scores remain unchanged.';
+            return; // Never mount paid hints in replay mode.
+          }
+          notice.textContent = 'Replay requires a previously completed puzzle. Return to the homepage.';
+          return; // Fail closed: no grading or saved-state modification.
         }
         // Only this user's local intermediate progress is restored.
         resetPuzzleView();
