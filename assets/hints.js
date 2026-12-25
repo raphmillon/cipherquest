@@ -20,8 +20,11 @@
     return n;
   }
 
-  // Numbers the hints when a question has more than one.
-  function label(hint) {
+  // Numbers puzzle-level hints sequentially; falls back to per-question numbering if needed.
+  function label(hint, index) {
+    if (!hint.item_key || state.puzzleScope) {
+      return 'Hint ' + (index + 1);
+    }
     const same = state.rows.map((row) => row.hint).filter((h) => h.item_key === hint.item_key);
     const number = same.length > 1 ? ' ' + (same.indexOf(hint) + 1) : '';
     return 'Hint' + number + ' for question ' + hint.item_key.replace(/^q/, '');
@@ -29,20 +32,16 @@
 
   function render() {
     if (!state) return;
-    state.rows.forEach(({ hint, box, error }) => {
+    state.rows.forEach(({ hint, box, error }, index) => {
       box.replaceChildren();
       if (hint.hint_text !== null) {
         const p = el('p', 'ph-hint-text');
-        p.append(el('strong', '', label(hint) + ': '), hint.hint_text);
+        p.append(el('strong', '', label(hint, index) + ': '), hint.hint_text);
         box.append(p);
         return;
       }
-      const solved = state.solved.has(hint.item_key);
-      const button = el('button', '', solved
-        ? label(hint) + ' (already solved)'
-        : label(hint) + ' (−' + hint.cost + ' points)');
+      const button = el('button', '', label(hint, index) + ' (−' + hint.cost + ' points)');
       button.type = 'button';
-      button.disabled = solved;
       button.addEventListener('click', () => reveal(hint, button, error));
       box.append(button);
     });
@@ -64,14 +63,13 @@
     render();
   }
 
-  // Remembers solved questions, so editing an answer box does not put its hint back on sale.
+  // Hints are puzzle-level and remain purchasable regardless of solved questions.
   function refresh() {
     if (!state) return;
-    Object.entries(state.scores).forEach(([key, points]) => { if (points > 0) state.solved.add(key); });
     render();
   }
 
-  async function mount({ client, puzzleId, container, scores }) {
+  async function mount({ client, puzzleId, container, puzzleScope = true }) {
     const { data, error } = await client.rpc('get_hints', { p_puzzle: puzzleId });
     if (error) { console.warn('Could not load hints:', error); return; }
     if (!data || !data.length) return;
@@ -92,7 +90,7 @@
       return { hint, box, error: message };
     });
     container.append(section);
-    state = { client, puzzleId, scores, rows, solved: new Set() };
+    state = { client, puzzleId, rows, puzzleScope };
     refresh();
   }
 
