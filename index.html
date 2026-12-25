@@ -301,18 +301,18 @@ PUZZLES.forEach(([, , , , cat])=>{if(CATEGORY_TOTALS[cat]!==undefined)CATEGORY_T
 const RANKS=[['Alphabet Apprentice','🔤'],['Word Wrangler','📚'],['Cipher Cadet','🔐'],['Pattern Spotter','🔍'],['Code Cracker','🗝️'],['Etymology Explorer','🧭'],['Syntax Sleuth','🕵️'],['Polyglot Detective','🌐'],['Master Decipherer','🧠'],['Rosetta Master','👑']];
 const STICKER_BASE='./cosmetics/';
 const ACHIEVEMENTS=[
- {id:'first_steps',sticker:STICKER_BASE+'first_steps.png',fallback:'🧩',name:'First Steps',desc:'Complete your first puzzle',check:s=>s.solvedCount>=1},
- {id:'language_explorer',sticker:STICKER_BASE+'language_explorer.png',fallback:'🔤',name:'Language Explorer',desc:'Complete five language puzzles',check:s=>s.byCategory.languages>=5},
- {id:'codebreaker',sticker:STICKER_BASE+'codebreaker.png',fallback:'🔐',name:'Codebreaker',desc:'Complete five code puzzles',check:s=>s.byCategory.codes>=5},
- {id:'cultural_ambassador',sticker:STICKER_BASE+'cultural_ambassador.png',fallback:'🌍',name:'Cultural Ambassador',desc:'Complete five culture puzzles',check:s=>s.byCategory.culture>=5},
- {id:'polyglot_trio',sticker:STICKER_BASE+'polyglot_trio.png',fallback:'🌐',name:'Polyglot Trio',desc:'Complete at least 1 puzzle in every category',check:s=>s.byCategory.languages>=1&&s.byCategory.codes>=1&&s.byCategory.culture>=1},
- {id:'momentum_starter',sticker:STICKER_BASE+'momentum_starter.png',fallback:'⚡',name:'Momentum Starter',desc:'Earn 200+ total points',check:s=>s.totalPoints>=200},
- {id:'perfect_solver',sticker:STICKER_BASE+'perfect_solver.png',fallback:'⭐',name:'Perfect Solver',desc:'Complete ten puzzles',check:s=>s.solvedCount>=10},
- {id:'halfway_hero',sticker:STICKER_BASE+'halfway_hero.png',fallback:'💎',name:'Halfway Hero',desc:'Complete '+Math.ceil(PUZZLES.length/2)+' puzzles',check:s=>s.solvedCount>=Math.ceil(PUZZLE_COUNT/2)},
- {id:'scripts_codes_master',sticker:STICKER_BASE+'scripts_codes_master.png',fallback:'🗝️',name:'Master of Scripts & Codes',desc:'Complete all '+CATEGORY_TOTALS.codes+' Scripts & Codes puzzles',check:s=>CATEGORY_TOTALS.codes>0&&s.byCategory.codes>=CATEGORY_TOTALS.codes},
- {id:'languages_master',sticker:STICKER_BASE+'languages_master.png',fallback:'📚',name:'Master of Languages',desc:'Complete all '+CATEGORY_TOTALS.languages+' Languages puzzles',check:s=>CATEGORY_TOTALS.languages>0&&s.byCategory.languages>=CATEGORY_TOTALS.languages},
- {id:'culture_master',sticker:STICKER_BASE+'culture_master.png',fallback:'🏛️',name:'Master of Culture',desc:'Complete all '+CATEGORY_TOTALS.culture+' Culture puzzles',check:s=>CATEGORY_TOTALS.culture>0&&s.byCategory.culture>=CATEGORY_TOTALS.culture},
- {id:'puzzle_master',sticker:STICKER_BASE+'puzzle_master.png',fallback:'👑',name:'Puzzle Master',desc:'Complete all '+PUZZLES.length+' puzzles',check:s=>s.solvedCount>=PUZZLE_COUNT}
+ {id:'first_steps',sticker:STICKER_BASE+'achievement1.png',fallback:'🧩',name:'First Steps',desc:'Complete your first puzzle',check:s=>s.solvedCount>=1},
+ {id:'language_explorer',sticker:STICKER_BASE+'achievement2.png',fallback:'🔤',name:'Language Explorer',desc:'Complete five language puzzles',check:s=>s.byCategory.languages>=5},
+ {id:'codebreaker',sticker:STICKER_BASE+'achievement3.png',fallback:'🔐',name:'Codebreaker',desc:'Complete five code puzzles',check:s=>s.byCategory.codes>=5},
+ {id:'cultural_ambassador',sticker:STICKER_BASE+'achievement4.png',fallback:'🌍',name:'Cultural Ambassador',desc:'Complete five culture puzzles',check:s=>s.byCategory.culture>=5},
+ {id:'polyglot_trio',sticker:STICKER_BASE+'achievement5.png',fallback:'🌐',name:'Polyglot Trio',desc:'Complete at least 1 puzzle in every category',check:s=>s.byCategory.languages>=1&&s.byCategory.codes>=1&&s.byCategory.culture>=1},
+ {id:'momentum_starter',sticker:STICKER_BASE+'achievement6.png',fallback:'⚡',name:'Momentum Starter',desc:'Earn 200+ total points',check:s=>s.totalPoints>=200},
+ {id:'perfect_solver',sticker:STICKER_BASE+'achievement7.png',fallback:'⭐',name:'Perfect Solver',desc:'Complete ten puzzles',check:s=>s.solvedCount>=10},
+ {id:'halfway_hero',sticker:STICKER_BASE+'achievement8.png',fallback:'💎',name:'Halfway Hero',desc:'Complete '+Math.ceil(PUZZLES.length/2)+' puzzles',check:s=>s.solvedCount>=Math.ceil(PUZZLE_COUNT/2)},
+ {id:'scripts_codes_master',sticker:STICKER_BASE+'achievement9.png',fallback:'🗝️',name:'Master of Scripts & Codes',desc:'Complete all '+CATEGORY_TOTALS.codes+' Scripts & Codes puzzles',check:s=>CATEGORY_TOTALS.codes>0&&s.byCategory.codes>=CATEGORY_TOTALS.codes},
+ {id:'languages_master',sticker:STICKER_BASE+'achievement10.png',fallback:'📚',name:'Master of Languages',desc:'Complete all '+CATEGORY_TOTALS.languages+' Languages puzzles',check:s=>CATEGORY_TOTALS.languages>0&&s.byCategory.languages>=CATEGORY_TOTALS.languages},
+ {id:'culture_master',sticker:STICKER_BASE+'achievement11.png',fallback:'🏛️',name:'Master of Culture',desc:'Complete all '+CATEGORY_TOTALS.culture+' Culture puzzles',check:s=>CATEGORY_TOTALS.culture>0&&s.byCategory.culture>=CATEGORY_TOTALS.culture},
+ {id:'puzzle_master',sticker:STICKER_BASE+'achievement12.png',fallback:'👑',name:'Puzzle Master',desc:'Complete all '+PUZZLES.length+' puzzles',check:s=>PUZZLE_COUNT>0&&s.solvedCount>=PUZZLE_COUNT}
 ];
 const TOTAL_MAX=Object.values(PUZZLE_MAX).reduce((a,b)=>a+b,0),PUZZLE_COUNT=PUZZLES.length;
 const COUNTS={puzzles:PUZZLE_COUNT,points:TOTAL_MAX,ranks:RANKS.length};
