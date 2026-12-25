@@ -98,7 +98,7 @@
 </script>
 <section id="authView" class="card auth-card">
 <script>if(document.documentElement.dataset.prepaintAuth==='1'){document.currentScript.parentElement.style.display='none';}</script>
-<div class="hero"><div class="hero-tiles" aria-hidden="true"><span style="--c:#6d28d9;--i:0">A</span><span style="--c:#0369a1;--i:1">Ω</span><span style="--c:#be185d;--i:2">Ж</span><span style="--c:#6d28d9;--i:3">あ</span><span style="--c:#0369a1;--i:4">文</span><span style="--c:#B45309;--i:5">?</span></div><p class="hero-name">Cipher Quest</p><p class="hero-sub">St Chris's Puzzle Club Hub</p><ul class="hero-stats"><li><span data-count="puzzles">28</span> puzzles</li><li><span data-count="points">1200</span> points</li><li><span data-count="ranks">10</span> ranks</li></ul><p class="hero-line">Crack codes, explore languages, discover cultures.</p></div>
+<div class="hero"><div class="hero-tiles" aria-hidden="true"><span style="--c:#6d28d9;--i:0">A</span><span style="--c:#0369a1;--i:1">Ω</span><span style="--c:#be185d;--i:2">Ж</span><span style="--c:#6d28d9;--i:3">あ</span><span style="--c:#0369a1;--i:4">文</span><span style="--c:#B45309;--i:5">?</span></div><p class="hero-name">Cipher Quest</p><p class="hero-sub">St Chris's Puzzle Club Hub</p><ul class="hero-stats"><li><span data-count="puzzles">29</span> puzzles</li><li><span data-count="points">1280</span> points</li><li><span data-count="ranks">10</span> ranks</li></ul><p class="hero-line">Crack codes, explore languages, discover cultures.</p></div>
 <h1 id="authTitle">Sign In</h1><p id="authSubtitle" class="subtitle">Log in with your username and password.</p>
 <div class="mode-tabs"><button id="tabSignIn" type="button" class="tab-btn active">Sign In</button><button id="tabSignUp" type="button" class="tab-btn">Create Account</button></div>
 <form id="loginForm"><div class="field"><label for="loginIdentifier">Username</label><input id="loginIdentifier" type="text" autocomplete="username" placeholder="Enter your username"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password"></div><button id="loginBtn" type="submit" class="btn btn-primary">Sign In</button><div class="link-row">Forgot your password? Ask an admin to reset it for you.</div></form>
@@ -118,7 +118,7 @@
 </section>
 <section id="homeView" class="card" style="display:none">
 <div class="topbar"><div class="home-title"><h1><span>Cipher Quest</span></h1><p class="home-sub"><span>St Chris's Puzzle Club Hub</span></p></div><div class="top-right"><div class="actions-row"><a id="adminLink" href="./admin.html" class="btn btn-admin" style="display:none">Admin Panel</a><button id="logoutBtn" type="button" class="btn btn-secondary">Log Out</button></div><div class="user-meta"><span id="topbarAvatar" class="topbar-avatar" role="img" aria-label="Equipped avatar"></span><div class="user-identity"><span>Signed in as</span><span id="displayUsername" class="username-label">User</span><span id="displayRole" class="role-badge">user</span></div></div><div class="cosmetics-bar" aria-label="Player cosmetics"><span id="walletBadge" class="wallet-badge" aria-label="Coin balance">🪙 <span id="walletBalance">--</span></span><div id="stickerStrip" class="sticker-strip" aria-label="Equipped stickers"></div><button id="openShopBtn" type="button" class="btn btn-shop">Shop</button></div></div></div>
-<section class="adventure-dashboard" aria-label="Your adventure"><h2 class="dashboard-heading">Your Adventure</h2><div class="dashboard-cards"><div class="score-banner"><span>Your total score <small id="hintNote"></small></span><span id="totalScore" class="score-value">0 / 1200 pts</span></div>
+<section class="adventure-dashboard" aria-label="Your adventure"><h2 class="dashboard-heading">Your Adventure</h2><div class="dashboard-cards"><div class="score-banner"><span>Your total score <small id="hintNote"></small></span><span id="totalScore" class="score-value">0 / 1280 pts</span></div>
 <div class="rank-panel"><div class="rank-main"><span id="rankIcon" class="rank-icon" aria-hidden="true">🧩</span><div class="rank-text"><div class="rank-label">Your rank</div><div id="rankTitle" class="rank-title">Unranked</div></div><div id="rankNext" class="rank-next"></div></div><div class="rank-bar"><div id="rankFill" class="rank-fill"></div></div><details class="rank-ladder"><summary>See all <span data-count="ranks">10</span> ranks</summary><ol id="rankList" class="rank-list"></ol></details></div>
 </div></section>
 <div class="sync-status" id="syncPanel" style="display:none"><span id="syncStatus" role="status" aria-live="polite">Checking cloud scores...</span> <button id="retrySyncBtn" type="button" class="btn btn-secondary" style="display:none;margin-left:.5rem;padding:.3rem .65rem;font-size:.8rem">Retry sync</button></div>
@@ -129,7 +129,7 @@
 <details class="how-to-play"><summary>New here? How to play</summary>
 <section class="intro-banner" aria-label="Welcome and how to play">
 <h2 class="intro-title">Welcome to the Puzzle Challenge!</h2>
-<p class="intro-lead">Travel through languages, cultures and secret codes as you tackle <span data-count="puzzles">28</span> puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
+<p class="intro-lead">Travel through languages, cultures and secret codes as you tackle <span data-count="puzzles">29</span> puzzles. Earn points, climb the leaderboard and become a master decipherer!</p>
 <ol class="intro-steps">
 <li>Choose a puzzle.</li>
 <li>Solve the clues and submit your answers.</li>
@@ -137,7 +137,7 @@
 </ol>
 </section>
 </details>
-<section class="tier" data-tier="all"><div class="tier-head"><h2 class="tier-title">All Puzzles</h2><span id="tierCount" class="tier-count">0 / 28 solved</span></div><p class="tier-sub">Grouped by difficulty. Solve a puzzle to light up its slot.</p><div id="tierTracker" class="tier-tracker"><div class="tracker-header"><div class="tracker-label">Clue tracker</div><button id="toggleTrackerBtn" type="button" class="tracker-toggle" aria-expanded="true" aria-controls="clueSlots">Hide slots</button></div><div class="tracker-bar"><div id="trackerFill" class="tracker-fill"></div></div><div id="clueSlots" class="clue-slots" aria-label="Clue tracker slots"></div></div>
+<section class="tier" data-tier="all"><div class="tier-head"><h2 class="tier-title">All Puzzles</h2><span id="tierCount" class="tier-count">0 / 29 solved</span></div><p class="tier-sub">Grouped by difficulty. Solve a puzzle to light up its slot.</p><div id="tierTracker" class="tier-tracker"><div class="tracker-header"><div class="tracker-label">Clue tracker</div><button id="toggleTrackerBtn" type="button" class="tracker-toggle" aria-expanded="true" aria-controls="clueSlots">Hide slots</button></div><div class="tracker-bar"><div id="trackerFill" class="tracker-fill"></div></div><div id="clueSlots" class="clue-slots" aria-label="Clue tracker slots"></div></div>
 <div class="controls-bar" aria-label="Filter and sort puzzles">
  <div class="controls-top">
   <div id="filterPills" class="filter-pills" role="group" aria-label="Filter puzzles">
@@ -160,7 +160,7 @@
   </div>
  </div>
  <div class="results-meta">
-  <span id="resultsCount">Showing 28 of 28 puzzles</span>
+  <span id="resultsCount">Showing 29 of 29 puzzles</span>
   <button id="resetFiltersBtn" type="button" class="reset-filters-btn" style="display:none">Reset filters</button>
  </div>
 </div>
@@ -256,7 +256,8 @@ const EXTRA_GUEST_KEYS=[
  'tradition_but_simplified_scored_answers_v1_guest',
  'mozambique_field_guidebook_v8_guest',
  'postcard_phonetic_coast_answers_v1_guest',
- 'the_bazo_clan_answers_v1_guest'
+ 'the_bazo_clan_answers_v1_guest',
+ 'wer_bin_ich_medium_answers_v1_guest'
 ];
 const TABS_KEY='puzzlehub_active_tabs_v1';
 const LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1';
@@ -293,7 +294,8 @@ const PUZZLES=[
 ['tradition_but_simplified','Tradition, But Simplified','25 tradition but simplified.html','Match Traditional Chinese characters to their simplified equivalents and extract the clue.','codes',40],
 ['mozambique_field_guidebook','Mozambique Field Guidebook','26 mozambique field guidebook.html','Fill in the missing words in the field guidebook, extract the bracketed letters, and submit your answers.','culture',40],
 ['postcard_phonetic_coast','Postcard from the Phonetic Coast','27 postcard from the phonetic coast.html','Spot the NATO phonetic codewords hidden inside a holiday letter to extract a 4-letter puzzle word.','codes',40],
-['the_bazo_clan','The Bazo Clan','28 hard the bazo clan.html','Crack the Bazo clan’s secret language and table to decipher their intercepted message.','codes',120,'hard']
+['the_bazo_clan','The Bazo Clan','28 hard the bazo clan.html','Crack the Bazo clan’s secret language and table to decipher their intercepted message.','codes',120,'hard'],
+['wer_bin_ich_medium','Wer Bin Ich','29 medium wer bin ich.html','Identify German sports personalities from their clues and name patterns.','culture',80,'medium']
 ];
 const PUZZLE_MAX=Object.fromEntries(PUZZLES.map(([id,,,,,maxPts])=>[id,Number.isFinite(Number(maxPts))&&Number(maxPts)>0?Number(maxPts):DEFAULT_MAX_POINTS]));
 const COLORS={codes:'#6d28d9',languages:'#0369a1',culture:'#be185d'};
