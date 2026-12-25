@@ -20,7 +20,12 @@
     return n;
   }
 
-  function label(hint) { return 'Hint for question ' + hint.item_key.replace(/^q/, ''); }
+  // Numbers the hints when a question has more than one.
+  function label(hint) {
+    const same = state.rows.map((row) => row.hint).filter((h) => h.item_key === hint.item_key);
+    const number = same.length > 1 ? ' ' + (same.indexOf(hint) + 1) : '';
+    return 'Hint' + number + ' for question ' + hint.item_key.replace(/^q/, '');
+  }
 
   function render() {
     if (!state) return;
