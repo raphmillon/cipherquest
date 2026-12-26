@@ -410,6 +410,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="../assets/auth-guard.js"></script>
   <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
   <script src="../assets/hints.js"></script>
 </head>
 <body>
@@ -480,39 +481,39 @@
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="q1-input" class="answer-label">1. Meat &amp; Egg Markers</label>
+            <label for="q1-input" class="answer-label">1. Clue including the flag</label>
             <div class="question-score-box" id="score-box-q1">
               <span id="score-text-q1">Score: 0 / 60</span>
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Which two words mark &ldquo;meat&rdquo; and &ldquo;egg&rdquo; respectively in this language?</p>
+          <p class="answers-help">Enter the full clue including the flag</p>
           <input type="text" id="q1-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
           <div id="status-q1" class="answer-status-line"></div>
         </div>
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="q2-input" class="answer-label">2. Polarity Markers</label>
+            <label for="q2-input" class="answer-label">2. Clue without the flag</label>
             <div class="question-score-box" id="score-box-q2">
               <span id="score-text-q2">Score: 0 / 60</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Which word indicates a greater/tastier comparison, and which word indicates a lesser/not-as-tasty comparison?</p>
+          <p class="answers-help">Remove the flag to get the actual clue</p>
           <input type="text" id="q2-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
           <div id="status-q2" class="answer-status-line"></div>
         </div>
 
         <div class="answer-subsection">
           <div class="answer-header">
-            <label for="q3-input" class="answer-label">3. Sentence Frame &amp; Conjunction</label>
+            <label for="q3-input" class="answer-label">3. What this clue means in English</label>
             <div class="question-score-box" id="score-box-q3">
               <span id="score-text-q3">Score: 0 / 120</span>
               <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Give the size frame, taste frame, comparator, and conjunction in order.</p>
+          <p class="answers-help">Final answer once the previous answer is deciphered.</p>
           <input type="text" id="q3-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
           <div id="status-q3" class="answer-status-line"></div>
         </div>
@@ -553,7 +554,9 @@
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
       const Q_POINTS = { q1: 60, q2: 60, q3: 120 };
       const MAX_POINTS = 240;
+      const TOTAL_HUB_MAX_POINTS = 1520;
       const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
 
       // Slot layouts only (no answer strings stored in the client).
       const ROW_LAYOUTS = [
@@ -831,7 +834,32 @@
           : `${net} / ${MAX_POINTS} pts`;
       }
 
-      async function refreshCloudState() {
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
         const client = getSupabaseClient();
         if (!client) return;
         const { data: authData } = await client.auth.getUser();
@@ -864,9 +892,15 @@
         };
         updateScoreSummaryUI();
         setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
       }
 
-      async function gradeQuestion(key) {
+      async function gradeQuestion(key, opts = {}) {
         const guess = qInputs[key].value.trim();
         const btn = qButtons[key];
         qBoxes[key].classList.remove('earned', 'wrong');
@@ -899,7 +933,7 @@
             qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
             qStatuses[key].className = 'answer-status-line incorrect';
           }
-          await refreshCloudState();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
         } catch (err) {
           qStatuses[key].textContent = 'Could not verify answer.';
           qStatuses[key].className = 'answer-status-line incorrect';
@@ -918,7 +952,7 @@
         gradeAllBtn.disabled = true;
         await gradeQuestion('q1');
         await gradeQuestion('q2');
-        await gradeQuestion('q3');
+        await gradeQuestion('q3', { batchEnd: true });
         gradeAllBtn.disabled = false;
       });
 
@@ -996,7 +1030,7 @@
         updateScoreSummaryUI();
         const client = getSupabaseClient();
         if (!client) return;
-        await refreshCloudState();
+        await refreshCloudState({ initialLoad: true });
         const hintsMount = document.getElementById('hints-mount');
         if (window.PuzzleHints?.mount) {
           await window.PuzzleHints.mount({
@@ -1006,7 +1040,7 @@
             puzzleScope: true
           });
           hintsMount.addEventListener('click', () => {
-            setTimeout(refreshCloudState, 400);
+            setTimeout(() => refreshCloudState(), 400);
           });
         }
       }
