@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Made-Up Meats</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-black: #0f172a;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --important-green: #86efac;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .back-link {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.5rem 0.95rem;
+      background: #ffffff;
+      color: var(--header-bg);
+      border: 1px solid #8fb3c2;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar {
+      padding: 1.15rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-black);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.12rem 0.55rem;
+      border-radius: 3px;
+      text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg);
+      padding: 0.45rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toggle-desc-btn {
+      background: none;
+      border: none;
+      color: #e0f2fe;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .instructions-body {
+      background-color: var(--header-bg);
+      padding: 1.1rem 1.5rem 1.35rem;
+    }
+    .instructions-body.collapsed p.desc-text { display: none; }
+    .examples-box {
+      margin-top: 1rem;
+      background-color: var(--sub-header-bg);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background-color: rgba(0, 0, 0, 0.18);
+      color: #e0f2fe;
+    }
+    .examples-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      color: #111827;
+    }
+    .examples-table th, .examples-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table.translation-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+    }
+    table.translation-table th, table.translation-table td {
+      border: 1.5px solid #9ca3af;
+      padding: 0.75rem 0.9rem;
+      vertical-align: middle;
+    }
+    table.translation-table th {
+      background-color: #ffffff;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #111827;
+      text-align: center;
+    }
+    table.translation-table td {
+      background-color: #ffffff;
+      font-size: 0.98rem;
+      color: #111827;
+    }
+    .col-source { width: 30%; font-weight: 600; }
+    .col-target { width: 70%; }
+
+    .lined-translation-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .lined-words-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem 1rem;
+    }
+    .word-group {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+    }
+    .word-slots {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.18rem;
+    }
+    .slot-wrap {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.04rem;
+    }
+    .slot-bracket {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--header-bg);
+      line-height: 1.95rem;
+      user-select: none;
+    }
+    .letter-box {
+      width: 1.35rem;
+      height: 1.95rem;
+      border: none;
+      border-bottom: 2px solid #1f2937;
+      background-color: transparent;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .letter-box:focus {
+      outline: 2px solid var(--header-bg);
+      outline-offset: -1px;
+      background-color: rgba(185, 210, 220, 0.28);
+    }
+    .letter-box.solved {
+      background-color: var(--correct-bg);
+      border-bottom-color: var(--correct-border);
+      color: #15803d;
+    }
+    .letter-box.wrong {
+      background-color: var(--wrong-bg);
+      border-bottom-color: var(--wrong-border);
+      color: var(--wrong-border);
+    }
+    .row-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 0.45rem;
+    }
+    .btn-check-row {
+      padding: 0.28rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-check-row:hover:not(:disabled) { opacity: 0.9; }
+    .btn-check-row:disabled { opacity: 0.6; cursor: not-allowed; }
+    .row-status { font-size: 0.8rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+
+    .table-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+    .table-feedback { font-size: 0.88rem; font-weight: 600; color: #1e323c; }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-check-table:hover:not(:disabled) { opacity: 0.9; }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid #94b8c7;
+    }
+    .answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.25rem;
+    }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: #d3e5ed;
+      border: 1px solid #8fb3c2;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .question-score-box.earned {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #15803d;
+    }
+    .question-score-box.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-border);
+    }
+    .btn-check-q {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-check-q:hover:not(:disabled) { opacity: 0.9; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      background-color: #edf5f8;
+      color: var(--text-main);
+    }
+    .answer-input-single:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--header-bg);
+      box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18);
+    }
+    .answer-status-line {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 1.15em;
+    }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .total-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: #a4c4d1;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .btn-grade-all, .btn-clear {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear {
+      background-color: #edf5f8;
+      color: #1f2937;
+      border: 1px solid #7c9fae;
+    }
+    .sync-status {
+      font-size: 0.85rem;
+      color: #1e323c;
+      font-weight: 600;
+    }
+    .sync-status.error { color: var(--wrong-border); }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Made-Up Meats</h1>
+          <span class="difficulty-badge">extreme</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">
+            We have come across an interesting made-up language that some of our targets might start using to communicate.
+            Deduce the vocabulary, word order, and comparison markers from the example translations below, complete the
+            editable lined translations in the table, answer the three comprehension questions, and use hints only if you
+            need them (unlocking a hint deducts points from your net score).
+          </p>
+          <div class="examples-box">
+            <div class="examples-title">Example Translations</div>
+            <table class="examples-table">
+              <thead>
+                <tr>
+                  <th style="width: 40%;">English</th>
+                  <th style="width: 60%;">Made-Up Language</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Cows are larger than chickens</td><td class="lang-cell">fadi weizle eem hargam barh</td></tr>
+                <tr><td>Pork is tastier than beef and pork is tastier than chicken</td><td class="lang-cell">shmoolar gkhoitra rojkho eem weizle rojkho barh nad shmoolar gkhoitra rojkho eem hargam rojkho barh</td></tr>
+                <tr><td>Pheasant eggs are not as tasty as chicken eggs</td><td class="lang-cell">shmoolar qianettar morla eem hargam morla blionka</td></tr>
+                <tr><td>Pheasant eggs are smaller than duck eggs</td><td class="lang-cell">fadi qianettar morla eem cotti morla blionka</td></tr>
+                <tr><td>Ducks are smaller than geese</td><td class="lang-cell">fadi cotti eem gargla blionka</td></tr>
+                <tr><td>Goose is not as tasty as pork</td><td class="lang-cell">shmoolar gargla rojkho eem gkhoitra rojkho blionka</td></tr>
+                <tr><td>Pheasants are larger than ducks</td><td class="lang-cell">fadi qianettar eem cotti barh</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">Translation To-Do (Editable Lined Spaces)</h2>
+        <div class="table-wrap">
+          <table class="translation-table">
+            <thead>
+              <tr>
+                <th class="col-source">English Sentence</th>
+                <th class="col-target">Made-Up Language Translation</th>
+              </tr>
+            </thead>
+            <tbody id="made-up-meats-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-actions">
+          <span id="table-feedback" class="table-feedback"></span>
+          <button type="button" class="btn-check-table" id="check-table-btn">Check Table</button>
+        </div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Comprehension Questions</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q1-input" class="answer-label">1. Meat &amp; Egg Markers</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 60</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Which two words mark &ldquo;meat&rdquo; and &ldquo;egg&rdquo; respectively in this language?</p>
+          <input type="text" id="q1-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q2-input" class="answer-label">2. Polarity Markers</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 60</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Which word indicates a greater/tastier comparison, and which word indicates a lesser/not-as-tasty comparison?</p>
+          <input type="text" id="q2-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q3-input" class="answer-label">3. Sentence Frame &amp; Conjunction</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 120</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Give the size frame, taste frame, comparator, and conjunction in order.</p>
+          <input type="text" id="q3-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 240 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 240 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRAFT_STORAGE_KEY = 'made_up_meats_draft_v1';
+      const PUZZLE_ID = 'made_up_meats';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 60, q2: 60, q3: 120 };
+      const MAX_POINTS = 240;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+
+      // Slot layouts only (no answer strings stored in the client).
+      const ROW_LAYOUTS = [
+        { id: 't1', english: 'Goose eggs are larger than chicken eggs', lengths: [4, 6, 5, 3, 6, 5, 4], brackets: [0, 8, 14, 21, 26] },
+        { id: 't2', english: 'Beef is not as tasty as duck', lengths: [8, 6, 6, 3, 5, 6, 7], brackets: [3, 16, 17, 32, 37, 38] },
+        { id: 't3', english: 'Ducks are smaller than pigs', lengths: [4, 5, 3, 8, 7], brackets: [1, 2, 11, 15, 18, 21, 26] }
+      ];
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: { q1: false, q2: false, q3: false }
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      const tbody = document.getElementById('made-up-meats-tbody');
+      const rowMeta = [];
+
+      ROW_LAYOUTS.forEach((row, rowIndex) => {
+        const bracketSet = new Set(row.brackets || []);
+        const tr = document.createElement('tr');
+        const tdSource = document.createElement('td');
+        tdSource.className = 'col-source';
+        tdSource.textContent = row.english;
+
+        const tdTarget = document.createElement('td');
+        tdTarget.className = 'col-target';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'lined-translation-wrap';
+
+        const wordsRow = document.createElement('div');
+        wordsRow.className = 'lined-words-row';
+
+        const wordInputs = [];
+        let charCursor = 0;
+        row.lengths.forEach((len, wIdx) => {
+          const group = document.createElement('div');
+          group.className = 'word-group';
+
+          const slots = document.createElement('div');
+          slots.className = 'word-slots';
+
+          const chars = [];
+          for (let i = 0; i < len; i++) {
+            const isBracketed = bracketSet.has(charCursor);
+            const slotWrap = document.createElement('span');
+            slotWrap.className = 'slot-wrap';
+
+            if (isBracketed) {
+              const openB = document.createElement('span');
+              openB.className = 'slot-bracket';
+              openB.textContent = '[';
+              openB.setAttribute('aria-hidden', 'true');
+              slotWrap.appendChild(openB);
+            }
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.className = 'letter-box';
+            input.autocomplete = 'off';
+            input.dataset.id = `${row.id}-w${wIdx}-c${i}`;
+            slotWrap.appendChild(input);
+
+            if (isBracketed) {
+              const closeB = document.createElement('span');
+              closeB.className = 'slot-bracket';
+              closeB.textContent = ']';
+              closeB.setAttribute('aria-hidden', 'true');
+              slotWrap.appendChild(closeB);
+            }
+
+            slots.appendChild(slotWrap);
+            chars.push(input);
+            charCursor += 1;
+          }
+
+          group.appendChild(slots);
+          wordsRow.appendChild(group);
+          wordInputs.push({ inputs: chars });
+        });
+
+        const actionsBar = document.createElement('div');
+        actionsBar.className = 'row-actions-bar';
+        const statusEl = document.createElement('span');
+        statusEl.className = 'row-status';
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn-check-row';
+        checkBtn.textContent = 'Check line';
+        checkBtn.addEventListener('click', () => validateRow(rowIndex));
+
+        actionsBar.appendChild(statusEl);
+        actionsBar.appendChild(checkBtn);
+
+        wrap.appendChild(wordsRow);
+        wrap.appendChild(actionsBar);
+        tdTarget.appendChild(wrap);
+
+        tr.appendChild(tdSource);
+        tr.appendChild(tdTarget);
+        tbody.appendChild(tr);
+
+        rowMeta.push({ row, wordInputs, statusEl, checkBtn });
+      });
+
+      const allInputs = [];
+      rowMeta.forEach((m, rIdx) => {
+        m.wordInputs.forEach((wg) => {
+          wg.inputs.forEach((inp) => allInputs.push({ input: inp, rowIndex: rIdx }));
+        });
+      });
+
+      allInputs.forEach(({ input, rowIndex }, idx) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^a-zA-Z]/g, '').toLowerCase().slice(0, 1);
+          allInputs.forEach(({ input: inp, rowIndex: r }) => {
+            if (r === rowIndex) inp.classList.remove('solved', 'wrong');
+          });
+          rowMeta[rowIndex].statusEl.textContent = '';
+          rowMeta[rowIndex].statusEl.className = 'row-status';
+          if (input.value && idx + 1 < allInputs.length) {
+            allInputs[idx + 1].input.focus();
+          }
+          saveDraft();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            validateRow(rowIndex);
+          } else if (e.key === 'Backspace' && !input.value && idx > 0) {
+            e.preventDefault();
+            allInputs[idx - 1].input.focus();
+            allInputs[idx - 1].input.select();
+          }
+        });
+      });
+
+      function buildRowGuess(rowIndex) {
+        const meta = rowMeta[rowIndex];
+        return meta.wordInputs
+          .map((wg) => wg.inputs.map((i) => i.value.trim().toLowerCase()).join(''))
+          .join(' ')
+          .trim();
+      }
+
+      async function validateRow(rowIndex) {
+        const meta = rowMeta[rowIndex];
+        const guess = buildRowGuess(rowIndex);
+        const rowInputs = meta.wordInputs.flatMap((wg) => wg.inputs);
+        rowInputs.forEach((inp) => inp.classList.remove('solved', 'wrong'));
+
+        if (!guess) {
+          meta.statusEl.textContent = 'Empty';
+          meta.statusEl.className = 'row-status bad';
+          return false;
+        }
+
+        meta.checkBtn.disabled = true;
+        setSyncStatus('Checking translation with Supabase...');
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: meta.row.id,
+            guess,
+            practice: replayMode,
+            checkOnly: !replayMode
+          });
+          if (res.correct) {
+            rowInputs.forEach((inp) => inp.classList.add('solved'));
+            meta.statusEl.textContent = '✓ Correct translation';
+            meta.statusEl.className = 'row-status ok';
+            setSyncStatus('Verified against Supabase.');
+            return true;
+          }
+          rowInputs.forEach((inp) => inp.classList.add('wrong'));
+          meta.statusEl.textContent = '✕ Full translation is not quite right yet';
+          meta.statusEl.className = 'row-status bad';
+          setSyncStatus('Verified against Supabase.');
+          return false;
+        } catch (err) {
+          meta.statusEl.textContent = 'Could not check line';
+          meta.statusEl.className = 'row-status bad';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+          return false;
+        } finally {
+          meta.checkBtn.disabled = false;
+        }
+      }
+
+      const tableFeedback = document.getElementById('table-feedback');
+      const checkTableBtn = document.getElementById('check-table-btn');
+      checkTableBtn.addEventListener('click', async () => {
+        checkTableBtn.disabled = true;
+        let correctCount = 0;
+        for (let idx = 0; idx < rowMeta.length; idx++) {
+          if (await validateRow(idx)) correctCount += 1;
+        }
+        tableFeedback.textContent = `Checked table: ${correctCount} / ${rowMeta.length} translations correct.`;
+        checkTableBtn.disabled = false;
+      });
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const qInputs = {
+        q1: document.getElementById('q1-input'),
+        q2: document.getElementById('q2-input'),
+        q3: document.getElementById('q3-input')
+      };
+      const qBoxes = {
+        q1: document.getElementById('score-box-q1'),
+        q2: document.getElementById('score-box-q2'),
+        q3: document.getElementById('score-box-q3')
+      };
+      const qTexts = {
+        q1: document.getElementById('score-text-q1'),
+        q2: document.getElementById('score-text-q2'),
+        q3: document.getElementById('score-text-q3')
+      };
+      const qStatuses = {
+        q1: document.getElementById('status-q1'),
+        q2: document.getElementById('status-q2'),
+        q3: document.getElementById('status-q3')
+      };
+      const qButtons = {
+        q1: document.getElementById('check-q1-btn'),
+        q2: document.getElementById('check-q2-btn'),
+        q3: document.getElementById('check-q3-btn')
+      };
+
+      function updateScoreSummaryUI() {
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function refreshCloudState() {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error) {
+          setSyncStatus('Could not read cloud scores from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = {
+          q1: gross >= Q_POINTS.q1,
+          q2: gross >= Q_POINTS.q1 + Q_POINTS.q2,
+          q3: gross >= MAX_POINTS
+        };
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+      }
+
+      async function gradeQuestion(key) {
+        const guess = qInputs[key].value.trim();
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = 'Please enter an answer first.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          await refreshCloudState();
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      qButtons.q1.addEventListener('click', () => gradeQuestion('q1'));
+      qButtons.q2.addEventListener('click', () => gradeQuestion('q2'));
+      qButtons.q3.addEventListener('click', () => gradeQuestion('q3'));
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        await gradeQuestion('q1');
+        await gradeQuestion('q2');
+        await gradeQuestion('q3');
+        gradeAllBtn.disabled = false;
+      });
+
+      ['q1', 'q2', 'q3'].forEach((k) => {
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Local drafts only (never scores or unlocked-hint state).
+      function saveDraft() {
+        const gridValues = {};
+        allInputs.forEach(({ input }) => {
+          const v = input.value.trim().toLowerCase();
+          if (v) gridValues[input.dataset.id] = v;
+        });
+        try {
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+            gridValues,
+            answers: { q1: qInputs.q1.value, q2: qInputs.q2.value, q3: qInputs.q3.value }
+          }));
+        } catch (_) {}
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data.gridValues) {
+            allInputs.forEach(({ input }) => {
+              input.value = data.gridValues[input.dataset.id] || '';
+            });
+          }
+          if (data.answers) {
+            qInputs.q1.value = data.answers.q1 || '';
+            qInputs.q2.value = data.answers.q2 || '';
+            qInputs.q3.value = data.answers.q3 || '';
+          }
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        allInputs.forEach(({ input }) => {
+          input.value = '';
+          input.classList.remove('solved', 'wrong');
+        });
+        rowMeta.forEach((m) => {
+          m.statusEl.textContent = '';
+          m.statusEl.className = 'row-status';
+        });
+        tableFeedback.textContent = '';
+        qInputs.q1.value = '';
+        qInputs.q2.value = '';
+        qInputs.q3.value = '';
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (_) {}
+      });
+
+      async function init() {
+        loadDraft();
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await refreshCloudState();
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(refreshCloudState, 400);
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

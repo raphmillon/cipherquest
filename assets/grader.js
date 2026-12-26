@@ -73,6 +73,7 @@
     guess,
     answer,
     practice = false,
+    checkOnly = false,
     fallbackPoints = 0,
     endpoint = ENDPOINT,
     anonKey = SUPABASE_ANON_KEY,
@@ -93,6 +94,7 @@
           itemKey,
           guess: resolvedGuess,
           practice: Boolean(practice),
+          checkOnly: Boolean(checkOnly),
         }),
       });
       if (res.status === 401) { showSignInNotice(); throw new Error('Sign in required'); }
@@ -109,8 +111,8 @@
 
   window.PuzzleGrader = {
     check,
-    grade(puzzleId, itemKey, guess, fallbackPoints = 0, practice = false) {
-      return check({ puzzleId, itemKey, guess, fallbackPoints, practice });
+    grade(puzzleId, itemKey, guess, fallbackPoints = 0, practice = false, checkOnly = false) {
+      return check({ puzzleId, itemKey, guess, fallbackPoints, practice, checkOnly });
     },
     saveHubScore,
   };
