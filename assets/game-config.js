@@ -33,6 +33,7 @@
     ["the_bazo_clan", "The Bazo Clan", "28 hard the bazo clan.html", "Crack the Bazo clan’s secret language and table to decipher their intercepted message.", "codes", 120, "hard"],
     ["wer_bin_ich_medium", "Wer Bin Ich", "29 medium wer bin ich.html", "Identify German sports personalities from their clues and name patterns.", "culture", 80, "medium"],
     ["made_up_meats", "Made-Up Meats", "30 extreme made up meats.html", "Deduce vocabulary, word order, and comparison markers from example translations, complete the lined table, and answer the comprehension questions.", "languages", 240, "extreme"],
+    ["it_cant_just_be_random_numbers", "It Can't Just Be Random Numbers", "31 hard it can't just be random numbers.html", "Decipher the intercepted numeric message to uncover the meeting details and location in Russia.", "codes", 160, "hard"],
   ];
 
   const PUZZLE_MAX = Object.fromEntries(PUZZLES.map(row => {
