@@ -68,6 +68,7 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../assets/auth-guard.js"></script>
+<script src="../assets/game-config.js"></script>
 </head>
 <body>
   <div id="puzzle-app">
@@ -180,7 +181,7 @@
     (function () {
       const PUZZLE_ID = 'the_bazo_clan';
       const MAX_POINTS = 120;
-      const TOTAL_HUB_MAX_POINTS = 1200;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
       const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
       const BASE_STORAGE_KEY = 'the_bazo_clan_answers_v1_guest';

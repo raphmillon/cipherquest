@@ -180,6 +180,7 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="../assets/auth-guard.js"></script>
+<script src="../assets/game-config.js"></script>
 </head>
 <body>
   <div id="puzzle-app">
@@ -307,7 +308,7 @@
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
       const PUZZLE_ID = 'tradition_but_simplified';
       const MAX_TOTAL = 40;
-      const TOTAL_HUB_MAX_POINTS = 1040;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
       let puzzleSupabaseClient = null;
       let puzzleUserId = null;
       let congratsShown = false;

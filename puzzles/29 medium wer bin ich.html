@@ -353,6 +353,7 @@
   <style>html:not(.auth-verified) #puzzle-app { display: none !important; }</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
   <script src="../assets/auth-guard.js"></script>
+<script src="../assets/game-config.js"></script>
 </head>
 <body>
   <div id="puzzle-app">
@@ -408,7 +409,7 @@
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Expected answer: flagsportlich</p>
+          <p class="answers-help"> </p>
           <input type="text" id="answer-q1" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q1" class="answer-status-line"></div>
         </div>
@@ -421,7 +422,7 @@
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Expected answer: sportlich</p>
+          <p class="answers-help"> </p>
           <input type="text" id="answer-q2" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q2" class="answer-status-line"></div>
         </div>
@@ -434,7 +435,7 @@
               <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
             </div>
           </div>
-          <p class="answers-help">Expected answer: sporty</p>
+          <p class="answers-help"> </p>
           <input type="text" id="answer-q3" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
           <div id="status-q3" class="answer-status-line"></div>
         </div>
@@ -473,7 +474,7 @@
       const POINTS_Q2 = 20;
       const POINTS_Q3 = 40;
       const PUZZLE_MAX_POINTS = POINTS_Q1 + POINTS_Q2 + POINTS_Q3; // 80
-      const TOTAL_HUB_MAX_POINTS = 1280;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
       const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
 
