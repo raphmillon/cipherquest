@@ -1111,7 +1111,9 @@ function renderScores(){
   const inProg=!done&&points>0;
   const notStarted=!done&&!inProg;
   if(done){solved++;byDifficulty[DIFFICULTY_BY_ID[id]]++;if(byCategory[category]!==undefined)byCategory[category]++;}
-  const scoreEl=$(id+'Score');
+  /* look inside the card itself: tiles on other tabs aren't in the page, so an id search misses them */
+  const tile=cardRefs.get(id);
+  const scoreEl=tile&&tile.querySelector('.card-score');
   if(scoreEl){
    scoreEl.replaceChildren();
    scoreEl.appendChild(document.createTextNode('Score: '+points+' / '+maxPts+' pts'));
@@ -1122,7 +1124,7 @@ function renderScores(){
     scoreEl.appendChild(ded);
    }
   }
-  const solversEl=$(id+'Solvers');
+  const solversEl=tile&&tile.querySelector('.solve-count');
   if(solversEl){
    if(solveCountsLoaded){
     const n=solveCounts[id]||0;
