@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Puzzle Hub - Admin Panel</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="./assets/game-config.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -129,6 +130,8 @@
     .msg-box.success { background: #dcfce7; border: 1px solid #86efac; color: #15803d; }
     .msg-box.info { background: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1; }
     .empty { text-align: center; color: #64748b; padding: 1.5rem 0; }
+    select { max-width: 260px; padding: 0.36rem 0.5rem; border: 1px solid #94a3b8; border-radius: 6px; font-size: 0.82rem; background: #f8fafc; }
+    .one-reset { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.45rem; }
     .note { margin-top: 1.5rem; color: #64748b; font-size: 0.85rem; }
     #deniedView { max-width: 480px; margin: 2rem auto; text-align: center; }
   </style>
@@ -181,7 +184,8 @@
 
       <p class="note">
         Under <strong>Action</strong>, you can promote or demote admin roles. Under <strong>Reset</strong>,
-        <strong>Reset Player</strong> permanently clears a player's puzzle scores, hint purchases, Cipher Coins, wallet history, purchased cosmetics and equipped items. Their account and role are preserved. Their score returns to <code id="noteZeroMax">0 / 1040 pts</code>. <br>
+        <strong>Reset Player</strong> permanently clears a player's puzzle scores, hint purchases, Cipher Coins, wallet history, purchased cosmetics, puzzles bought in the shop and equipped items. Their account and role are preserved. Their score returns to <code id="noteZeroMax">0 / 1680 pts</code>. <br>
+        <strong>Reset one puzzle</strong> clears that puzzle's score and hints and takes back the coins it earned. Other puzzles, cosmetics and shop purchases are kept. <br>
         <strong>Reset password</strong> generates a one-time temporary password and shows it to you once.
       </p>
     </section>
@@ -193,7 +197,7 @@
       const SUPABASE_URL = "https://gxhqaeybkjplooscyuat.supabase.co";
       const SUPABASE_ANON_KEY = "sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5";
       const RESET_PASSWORD_FUNCTION = "reset-user-password";
-      const FALLBACK_MAX_TOTAL_SCORE = 1040;
+      const FALLBACK_MAX_TOTAL_SCORE = 1680;
       const DEFAULT_MAX_POINTS = 40;
       const PUZZLE_MAX_OVERRIDES = {
         tradition_but_simplified: 40,
@@ -352,47 +356,94 @@
         });
       }
 
-      function parseIndexPuzzleMaxes(htmlText) {
-        const match = htmlText.match(/const PUZZLES\s*=\s*(\[[\s\S]*?\]);/);
-        if (!match) return null;
-
-        const puzzles = Function('"use strict"; return (' + match[1] + ');')();
-        if (!Array.isArray(puzzles) || puzzles.length === 0) return null;
-
-        const map = {};
-        let total = 0;
-        for (let i = 0; i < puzzles.length; i++) {
-          const item = puzzles[i];
-          if (!Array.isArray(item)) continue;
-          const id = item[0];
-          const rawMax = Number(item[6]);
-          const maxPts = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : DEFAULT_MAX_POINTS;
-          if (id) map[id] = maxPts;
-          total += maxPts;
-        }
-        return { map: map, total: total };
+      function readPuzzleConfig() {
+        const config = window.CipherQuestConfig;
+        if (!config) return; // keep the fallback total
+        puzzleMaxMap = Object.assign({}, config.puzzleMax);
+        maxTotalScore = config.totalMaxPoints;
       }
 
-      async function syncMaxPointsFromIndex() {
-        try {
-          const res = await fetch("./index.html", { cache: "no-store" });
-          if (!res.ok) return;
-          const html = await res.text();
-          const parsed = parseIndexPuzzleMaxes(html);
-          if (!parsed) return;
+      function puzzleInfo(puzzleId) {
+        const list = (window.CipherQuestConfig && window.CipherQuestConfig.puzzles) || [];
+        const i = list.findIndex(function (p) { return p[0] === puzzleId; });
+        return { order: i < 0 ? list.length : i, title: i < 0 ? puzzleId : list[i][1] };
+      }
 
-          puzzleMaxMap = Object.assign({}, parsed.map, PUZZLE_MAX_OVERRIDES);
-          const hasOverrides = Object.keys(PUZZLE_MAX_OVERRIDES).length > 0;
-          maxTotalScore = hasOverrides
-            ? Object.values(puzzleMaxMap).reduce(function (sum, pts) {
-                const n = Number(pts);
-                return sum + (Number.isFinite(n) && n > 0 ? n : DEFAULT_MAX_POINTS);
-              }, 0)
-            : parsed.total;
-
-        } catch (_) {
-          // Keep fallback values (e.g., if opened over file:// where fetch is blocked)
+      async function showPuzzleReset(profile, box, openBtn) {
+        clearMessage(adminMessage);
+        openBtn.disabled = true;
+        const res = await supabaseClient.rpc("admin_player_puzzles", { target: profile.id });
+        openBtn.disabled = false;
+        if (res.error) {
+          showMessage(adminMessage, "Could not load puzzles: " + res.error.message, "error");
+          return;
         }
+        const items = (res.data || []).slice().sort(function (a, b) {
+          return puzzleInfo(a.puzzle_id).order - puzzleInfo(b.puzzle_id).order;
+        });
+        if (!items.length) {
+          showMessage(adminMessage, (profile.username || "This player") + " has not scored or used hints on any puzzle yet.", "info");
+          return;
+        }
+
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Puzzle to reset");
+        items.forEach(function (item) {
+          const option = document.createElement("option");
+          option.value = item.puzzle_id;
+          option.textContent = puzzleInfo(item.puzzle_id).title + " (" + item.points + " pts" +
+            (item.hints ? ", " + item.hints + " hint" + (item.hints === 1 ? "" : "s") : "") + ")";
+          select.appendChild(option);
+        });
+
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "btn btn-sm btn-reset-row";
+        go.textContent = "Reset puzzle";
+        go.addEventListener("click", function () {
+          const item = items.filter(function (i) { return i.puzzle_id === select.value; })[0];
+          resetOnePuzzle(profile, item, go);
+        });
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "btn btn-sm";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", renderRows);
+
+        box.textContent = "";
+        box.append(select, go, cancel);
+        select.focus();
+      }
+
+      async function resetOnePuzzle(profile, item, btn) {
+        if (!isVerifiedAdmin || !supabaseClient || !item) return;
+        const label = profile.username || profile.id;
+        const title = puzzleInfo(item.puzzle_id).title;
+        const confirmed = window.confirm(
+          "Reset \"" + title + "\" for " + label + "?\n\n" +
+          "Their score and hints for this puzzle are removed, and up to " + item.coins + " Cipher Coins are taken back.\n\n" +
+          "THIS CANNOT BE UNDONE. Continue?"
+        );
+        if (!confirmed) return;
+
+        clearMessage(adminMessage);
+        btn.disabled = true;
+        const res = await supabaseClient.rpc("admin_reset_puzzle", { target: profile.id, p_puzzle: item.puzzle_id });
+        if (res.error) {
+          showMessage(adminMessage, "Could not reset " + title + " for " + label + ": " + res.error.message, "error");
+          btn.disabled = false;
+          return;
+        }
+        await loadScoresForUsers();
+        renderRows();
+        const done = res.data || {};
+        showMessage(
+          adminMessage,
+          title + " has been reset for " + label + ". " + (done.coins_taken || 0) + " coins taken back." +
+            (done.coins_already_spent ? " " + done.coins_already_spent + " had already been spent, so they were not deducted." : ""),
+          "success"
+        );
       }
 
       async function resetUserProgress(targetUserId, targetUsername, triggerBtn) {
@@ -402,7 +453,7 @@
         const confirmed = window.confirm(
           "FULL PLAYER RESET\n\n" +
             "Reset " + label + " completely?\n\n" +
-            "This permanently removes all puzzle scores and progress, purchased hints, Cipher Coins, wallet history, purchased avatars and stickers, and equipped cosmetics.\n\n" +
+            "This permanently removes all puzzle scores and progress, purchased hints, Cipher Coins, wallet history, purchased avatars, stickers and frames, puzzles bought in the shop, and equipped cosmetics.\n\n" +
             "The username, password and account role will be preserved.\n\n" +
             "THIS CANNOT BE UNDONE. Continue?"
         );
@@ -574,6 +625,16 @@
 
           resetTd.appendChild(resetActionsWrap);
 
+          const oneWrap = document.createElement("div");
+          oneWrap.className = "one-reset";
+          const oneBtn = document.createElement("button");
+          oneBtn.type = "button";
+          oneBtn.className = "btn btn-sm";
+          oneBtn.textContent = "Reset one puzzle…";
+          oneBtn.addEventListener("click", function () { showPuzzleReset(p, oneWrap, oneBtn); });
+          oneWrap.appendChild(oneBtn);
+          resetTd.appendChild(oneWrap);
+
           tr.appendChild(nameTd);
           tr.appendChild(roleTd);
           tr.appendChild(scoreTd);
@@ -706,7 +767,7 @@
           adminName.textContent = profileRes.data.username || "admin";
           hide(loadingView);
           show(adminView);
-          await syncMaxPointsFromIndex();
+          readPuzzleConfig();
           await loadProfiles();
         } catch (err) {
           console.error("admin init error:", err);

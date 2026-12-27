@@ -1030,6 +1030,17 @@ function writeSeenLocked(ids){
  const key=lockedSeenKey();lockedSeenMemory[key]=ids;
  try{localStorage.setItem(key,JSON.stringify(ids));}catch(_){}
 }
+/* After an admin's "Reset Player", forget what this browser has already celebrated. */
+async function applyFullReset(id){
+ const {data,error}=await client.from('profiles').select('full_reset_at').eq('id',id).maybeSingle();
+ if(error){console.warn('Could not check for a full reset:',error);return;}
+ const mark=data?.full_reset_at,key='cipherquest_full_reset_v1_'+id;
+ if(!mark||id!==currentUserId)return;
+ try{if(localStorage.getItem(key)===mark)return;localStorage.setItem(key,mark);}catch(_){return;}
+ /* only where this browser has a record: a new device still starts quietly */
+ if(readSeenAchievements())writeSeenAchievements(new Set());
+ if(readSeenLocked())writeSeenLocked(PUZZLES.map(p=>p[0]).filter(x=>UNLOCK_RULES[DIFFICULTY_BY_ID[x]]||puzzleUnlocks.offers.some(o=>o.puzzle_id===x)));
+}
 function announceUnlocks(){
  /* wait for real scores and shop data, or puzzles would seem to open while still loading */
  if(!currentUserId||!hasServerScores||unlocksLoadedFor!==currentUserId)return;
@@ -1491,6 +1502,8 @@ async function refreshCosmeticsUI(){
    catalog:catRes.data||[],
    owned:new Map((ownRes.data||[]).map(r=>[r.cosmetic_id,r]))
   };
+  await applyFullReset(id);
+  if(id!==currentUserId)return;
   cosmeticsLoadedFor=id;
   /* separate from the cosmetics, so the shop still works if these tables are missing */
   const [offerRes,boughtRes]=await Promise.all([
