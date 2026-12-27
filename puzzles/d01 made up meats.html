@@ -872,26 +872,33 @@
         }
         serverState.userId = userId;
 
-        const [scoreRes, hintsRes] = await Promise.all([
+        // Fetch the actual per-question records. A gross score cannot tell us
+        // WHICH questions were answered correctly (e.g. q3 alone is 120 pts).
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
           client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
-          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
         ]);
 
-        if (scoreRes.error || hintsRes.error) {
-          setSyncStatus('Could not read cloud scores from Supabase.', true);
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
           return;
         }
 
         const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
         const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = { q1: false, q2: false, q3: false };
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) &&
+              Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
 
         serverState.grossPoints = gross;
         serverState.hintPenalty = penalty;
-        serverState.questionEarned = {
-          q1: gross >= Q_POINTS.q1,
-          q2: gross >= Q_POINTS.q1 + Q_POINTS.q2,
-          q3: gross >= MAX_POINTS
-        };
+        serverState.questionEarned = earnedByQuestion;
         updateScoreSummaryUI();
         setSyncStatus('Synced with Supabase.');
 
