@@ -4,8 +4,16 @@
 (function () {
   'use strict';
 
-  /* ===== Keep these the same as UNLOCK_RULES in index.html ===== */
-  var UNLOCK_RULES = { medium: { solved: 5 }, hard: { solved: 12 }, extreme: { solved: 15, hard: 1 } };
+  /* Read the single source of truth from game-config.js. */
+  var UNLOCK_RULES = window.CipherQuestConfig && window.CipherQuestConfig.unlockRules;
+  if (!UNLOCK_RULES) {
+    document.documentElement.classList.add('lock-pending');
+    var failStyle = document.createElement('style');
+    failStyle.textContent = 'html.lock-pending #puzzle-app{display:none!important}';
+    document.head.appendChild(failStyle);
+    console.error('lock-guard: unlocking rules unavailable; access denied.');
+    return;
+  }
   var SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
   var SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
   var DEFAULT_MAX_POINTS = 40;
@@ -98,7 +106,7 @@
     ]);
     var scores = results[0], bought = results[1];
     if (scores.error) throw scores.error;
-    if (bought.error) console.warn('lock-guard: could not read bought puzzles:', bought.error);
+    if (bought.error) throw bought.error;
 
     var points = {};
     (scores.data || []).forEach(function (s) { points[s.puzzle_id] = Number(s.points) || 0; });
@@ -109,7 +117,7 @@
 
     if (!rule) {
       var offers = results[2];
-      if (offers.error) console.warn('lock-guard: could not read shop offers:', offers.error);
+      if (offers.error) throw offers.error;
       var offer = (offers.data || []).filter(function (o) { return o.puzzle_id === id; })[0];
       return offer ? showScreen('This puzzle is locked', 'Buy it in the shop for ' + offer.price + ' coins to unlock.') : open();
     }

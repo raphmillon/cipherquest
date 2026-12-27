@@ -47,8 +47,15 @@
   Object.values(DIFFICULTY_BY_ID).forEach(level => {
     if (Object.hasOwn(DIFFICULTY_TOTALS, level)) DIFFICULTY_TOTALS[level]++;
   });
+  // Shared difficulty unlock requirements.
+  const UNLOCK_RULES = {
+    medium: { solved: 5 },
+    hard: { solved: 12 },
+    extreme: { solved: 15, hard: 1 }
+  };
   window.CipherQuestConfig = {
     puzzles: PUZZLES,
+    unlockRules: UNLOCK_RULES,
     puzzleMax: PUZZLE_MAX,
     totalMaxPoints: TOTAL_MAX_POINTS,
     puzzleCount: PUZZLES.length,
