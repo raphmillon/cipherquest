@@ -54,7 +54,19 @@
 .difficulty-tabs{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.25rem 0 .25rem;padding-bottom:.55rem;border-bottom:2px solid #e2e8f0}
 .difficulty-tab{padding:.42rem .85rem;border-radius:999px;border:1px solid #cbd5e1;background:white;color:#334155;font-size:.9rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .difficulty-tab:hover{border-color:#00586F;color:#00586F}
-.difficulty-tab.active{background:#00586F;border-color:#00586F;color:white}
+  .difficulty-tab.active{background:#00586F;border-color:#00586F;color:white}
+  .difficulty-tab{display:inline-flex;flex-direction:column;align-items:center;gap:.1rem;min-width:100px}
+  .difficulty-tab .diff-progress{font-size:.72rem;font-weight:600;opacity:.85}
+  .difficulty-tab:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+  .difficulty-summary{grid-column:1/-1;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:9px;padding:.75rem 1rem;color:#075985}
+  .difficulty-summary-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem;font-size:.88rem;font-weight:700}
+  .difficulty-summary-track{height:9px;background:#cbd5e1;border-radius:99px;overflow:hidden;margin-top:.5rem}
+  .difficulty-summary-fill{height:100%;background:#00586F;border-radius:99px}
+  .ach-progress-text{display:block;font-size:.75rem;font-weight:700;color:#00586F;margin-top:.4rem}
+  .ach-progress-track{height:6px;background:#dbe4ed;border-radius:99px;overflow:hidden;margin-top:.25rem;max-width:240px}
+  .ach-progress-fill{height:100%;background:#0284c7;border-radius:99px}
+  .ach-card.unlocked .ach-progress-fill{background:#16a34a}
+  .ach-card.unlocked .ach-progress-text{color:#15803d}
 .puzzle-card h2{margin:0 0 .35rem;font-size:1.2rem;color:#0f172a}.puzzle-card p{margin:0;color:#1f2937;font-size:.92rem}.puzzle-card .card-score{margin-top:.5rem;font-weight:700;color:#00586F}.puzzle-card .hint-deduction{font-size:.82rem;font-weight:600;color:#475569}.puzzle-link{align-self:flex-start;background:#00586F;color:white;padding:.55rem 1rem;border-radius:6px;text-decoration:none;font-weight:600;font-size:.92rem}.puzzle-link:hover,.btn:hover{opacity:.92}.puzzle-link.disabled,.puzzle-card.solved .puzzle-link{background:#cbd5e1;color:#64748b;opacity:.7;cursor:not-allowed;pointer-events:none}.solved-badge,.progress-badge,.not-started-badge{display:none;align-self:flex-start;margin-top:.5rem;padding:.2rem .65rem;border-radius:999px;font-size:.82rem;font-weight:700}.solved .solved-badge{display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#15803d}.in-progress .progress-badge{display:inline-block;background:#fde68a;border:1px solid #d97706;color:#92400e}.not-started .not-started-badge{display:inline-block;background:#e0f2fe;border:1px solid #00586F;color:#00586F}.tier-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:.25rem}.tier-title{margin:0;font-size:1.35rem;color:#0f172a}.tier-count{font-weight:700;color:#00586F}.tier-sub{margin:0 0 .85rem;color:#475569;font-size:.92rem}.tier-tracker{background:#00586F;border-radius:10px;padding:.9rem 1rem 1rem;margin-bottom:1.25rem}.tracker-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}.tracker-label{color:#cbd5e1;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.tracker-toggle{padding:.25rem .6rem;border-radius:6px;border:1px solid #ffffff38;background:#ffffff14;color:#e2e8f0;font-size:.75rem;font-weight:700;cursor:pointer}.tracker-toggle:hover{background:#ffffff26}.tier-tracker.collapsed .clue-slots{display:none}.tracker-bar,.rank-bar{height:8px;border-radius:999px;overflow:hidden;background:#e2e8f0}.tracker-bar{background:#ffffff26}.tracker-fill,.rank-fill{height:100%;width:0;border-radius:999px;background:#5eead4;transition:width .3s}.rank-fill{background:#00586F}.tier.complete .tracker-fill{background:#fbbf24}.clue-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:.4rem;margin-top:.85rem}.clue-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border-radius:10px;border:2px dashed #ffffff4d;background:#ffffff0f;color:#cbd5e1;font:inherit;cursor:pointer}.clue-slot.filtered-out{opacity:.35}.clue-slot.solved{border:2px solid var(--accent,#00586F);background:white;color:#334155}.slot-face{font-size:1.35rem;font-weight:800;line-height:1.1}.slot-face.star{display:block;width:1.75rem;height:1.75rem;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='12,1.6 15.1,8.5 22.6,9.2 17,14.2 18.6,21.7 12,17.8 5.4,21.7 7,14.2 1.4,9.2 8.9,8.5' fill='%23FFC400' stroke='%23B45309' stroke-width='1.4' stroke-linejoin='round'/><polygon points='12,5 13.8,9.3 18.3,9.7 14.9,12.7 15.9,17.1 12,14.8' fill='%23FFE066'/><ellipse cx='9' cy='8.6' rx='1.5' ry='.8' fill='white' opacity='.8' transform='rotate(-25 9 8.6)'/></svg>") center/contain no-repeat;filter:drop-shadow(0 1px 1px #0003)}.slot-num{font-size:.68rem;font-weight:700}.card-top{display:flex;align-items:center;gap:.75rem;margin-bottom:.8rem}.card-chips{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem}.chip{display:inline-flex;align-items:center;gap:.35rem;padding:.1rem .55rem;border-radius:999px;background:white;border:1px solid #0f172a30;color:#0f172a;font-size:.74rem;font-weight:700}.chip-cat{color:var(--accent);border-color:var(--accent)}.chip-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.solve-count{font-size:.74rem;font-weight:600;color:#334155}.chip-stars{color:#16a34a}.rank-panel,.lb-panel,.ach-panel{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1.1rem;margin-bottom:1.5rem;background:#f8fafc}.ach-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem}.ach-title{margin:0;font-size:1.05rem;font-weight:800;color:#0f172a}.ach-count{font-size:.86rem;font-weight:700;color:#00586F}.ach-reveal,.lb-reveal{margin-top:.55rem}.ach-reveal summary,.lb-reveal summary{cursor:pointer;font-weight:700;color:#00586F;font-size:.92rem}.ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;margin-top:.65rem}.ach-card{display:flex;align-items:flex-start;gap:.65rem;padding:.65rem .75rem;border-radius:8px;border:1px solid #cbd5e1;background:white;opacity:.65}.ach-card.unlocked{background:#ecfdf5;border-color:#16a34a;opacity:1}.ach-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;font-size:1.35rem;border-radius:10px;background:#f1f5f9;border:1px solid #cbd5e1;overflow:hidden}.ach-icon img{width:36px;height:36px;object-fit:contain}.ach-card.unlocked .ach-icon{background:#dcfce7;border-color:#86efac}.ach-name{font-size:.9rem;font-weight:800;color:#0f172a;line-height:1.25}.ach-desc{font-size:.78rem;color:#475569;margin-top:.15rem}.ach-status{display:inline-block;margin-top:.3rem;font-size:.72rem;font-weight:700;color:#64748b}.ach-card.unlocked .ach-status{color:#15803d}.rank-main{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}.rank-icon{width:52px;height:52px;display:grid;place-items:center;font-size:1.8rem;background:white;border:2px solid #00586F;border-radius:14px}.rank-text{flex:1 1 160px}.rank-label{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#475569}.rank-title{font-size:1.25rem;font-weight:800;color:#0f172a}.rank-next{font-size:.88rem;font-weight:600;color:#00586F}.rank-bar{margin-top:.75rem}.rank-ladder{margin-top:.75rem}.rank-ladder summary{cursor:pointer;font-weight:700;color:#00586F}.rank-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.4rem}.rank-list li{display:flex;align-items:center;gap:.5rem;padding:.35rem .6rem;border:1px solid #e2e8f0;border-radius:8px;background:white;color:#64748b;font-size:.88rem}.rank-list li.reached{background:#ecfdf5;border-color:#86efac;color:#0f172a}.rank-list li.current{background:#e0f2fe;border-color:#00586F;color:#0f172a;font-weight:700}.rl-name{flex:1}.rl-pts{font-size:.78rem;font-weight:600}.lb-title{margin:0;font-size:1.05rem;color:#0f172a;font-weight:800}.lb-sub{margin-left:.4rem;font-size:.8rem;color:#64748b;font-weight:600}.lb-message{margin:.6rem 0 0;color:#475569;font-size:.92rem}.lb-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.35rem}.lb-row{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:.6rem;padding:.4rem .7rem;background:white;border:1px solid #e2e8f0;border-radius:8px}.lb-row.me{background:#e0f2fe;border-color:#00586F}.lb-place{text-align:center;font-weight:800;color:#475569}.lb-name{display:block;font-weight:700;color:#0f172a;overflow-wrap:anywhere}.lb-rank-title{display:block;font-size:.78rem;font-weight:600;color:#64748b}.lb-pts{font-weight:800;color:#00586F;white-space:nowrap}.lb-gap{text-align:center;color:#94a3b8}.sync-status{margin:0 0 1.25rem;padding:.7rem 1rem;border-radius:6px;border:1px solid #bae6fd;background:#e0f2fe;color:#075985;font-size:.9rem}.sync-status.error{border-color:#fca5a5;background:#fee2e2;color:#991b1b}.sync-status.ok{border-color:#86efac;background:#dcfce7;color:#166534}@media(max-width:600px){.sort-wrap{width:100%}.sort-select{flex:1}.tier-tracker{padding:.75rem .85rem .85rem}.intro-steps{grid-template-columns:1fr}.cosmetics-bar{justify-content:flex-start}.topbar-avatar{width:69px;height:69px;font-size:2.475rem}.topbar-avatar .slot-emoji{font-size:2.475rem}}@media(max-width:420px){body{padding:1rem .5rem}.card{padding:1rem}.lb-row{gap:.3rem;padding:.4rem}}@media(prefers-reduced-motion:reduce){.tracker-fill,.rank-fill{transition:none}}
 #authView{overflow:hidden}.hero{margin:-1.75rem -1.75rem 1.5rem;padding:3.4rem 1.25rem 1.25rem;background:#00586F;color:white;text-align:center}.hero-name{margin:0;font-size:1.7rem;font-weight:800}.hero-sub{margin:0 0 .8rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFD600}.hero-line{margin:.8rem 0 0;color:#cbd5e1;font-size:.95rem}.hero-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}.hero-stats li{padding:.2rem .7rem;border-radius:999px;border:1px solid #ffffff40;font-size:.8rem;font-weight:700;color:#5eead4}@media(max-width:420px){.hero{margin:-1rem -1rem 1.25rem}}
 .home-sub{margin:0 0 .6rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#EF5355}
@@ -69,7 +81,21 @@
 /* Step 3: next recommended puzzle */
 .continue-quest{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#e0f2fe;border:1px solid #7dd3fc;border-left:5px solid #00586F;border-radius:10px;padding:1rem 1.15rem;margin:0 0 1rem}.continue-quest-copy{flex:1 1 240px;min-width:0}.continue-eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.09em;color:#075985}.continue-quest h2{font-size:1.1rem;margin:.15rem 0;color:#0f172a}.continue-quest p{margin:.2rem 0 0;color:#334155;font-size:.9rem}.continue-quest-btn{background:#00586F;color:#fff;white-space:normal;text-align:center;max-width:100%}.continue-quest-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:3px}@media(max-width:600px){.continue-quest-btn{width:100%}}
 
-/* Step 4: completed puzzles remain accessible for review */
+  /* Next Mission: lightweight progress panel, no additional database calls */
+  .mission-panel{background:rgba(224,242,254,.93);border:1px solid #7dd3fc;border-left:5px solid #00586F;border-radius:10px;padding:1rem 1.15rem;margin:0 0 1rem;color:#0f172a}
+  .mission-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35rem .8rem}
+  .mission-eyebrow{font-size:.72rem;font-weight:900;letter-spacing:.07em;color:#075985}
+  .mission-heading h2{font-size:1.1rem;margin:0;color:#0f172a}
+  .mission-description{font-size:.9rem;margin:.4rem 0 .75rem;color:#334155}
+  .mission-progress-top{display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;font-weight:700;color:#075985}
+  .mission-progress-track{height:10px;border-radius:99px;background:#cbd5e1;overflow:hidden;margin-top:.35rem}
+  .mission-progress-fill{height:100%;width:0;background:#00586F;border-radius:99px;transition:width .25s}
+  .mission-secondary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.55rem;margin-top:.85rem}
+  .mission-mini{background:rgba(255,255,255,.78);border:1px solid #bfdbfe;border-radius:8px;padding:.55rem .7rem;min-width:0}
+  .mission-mini-title{font-size:.83rem;font-weight:800;color:#0f172a}
+  .mission-mini-detail{font-size:.76rem;color:#475569;margin-top:.12rem}
+  @media(prefers-reduced-motion:reduce){.mission-progress-fill{transition:none}}
+  /* Step 4: completed puzzles remain accessible for review */
 .puzzle-card.solved .puzzle-link{background:#166534;color:white;opacity:1;cursor:pointer;pointer-events:auto}.puzzle-card.solved .puzzle-link:hover{background:#14532d}
 
 /* Fabulous Achievement Celebration Modal */
@@ -174,6 +200,13 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
 <section class="continue-quest" aria-labelledby="continueQuestTitle">
 <div class="continue-quest-copy"><span class="continue-eyebrow">YOUR NEXT ADVENTURE</span><h2 id="continueQuestTitle">Continue Your Quest</h2><p id="continueQuestDescription" aria-live="polite">Finding your next challenge…</p></div>
 <a id="continueQuestLink" class="btn continue-quest-btn" href="#puzzleGrid" style="display:none">Continue puzzle →</a>
+</section>
+<section id="nextMissionPanel" class="mission-panel" aria-labelledby="nextMissionTitle">
+  <div class="mission-heading"><span class="mission-eyebrow">🎯 YOUR NEXT MISSION</span><h2 id="nextMissionTitle">Your next milestone</h2></div>
+  <p id="missionDescription" class="mission-description" aria-live="polite">Your next objective will appear here.</p>
+  <div class="mission-progress-top"><span id="missionProgressText">Progress</span><span id="missionProgressPercent">0%</span></div>
+  <div id="missionProgressTrack" class="mission-progress-track" role="progressbar" aria-label="Next mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="missionProgressFill" class="mission-progress-fill"></div></div>
+  <div class="mission-secondary" id="missionSecondary" aria-label="Other milestones"></div>
 </section>
 <details class="how-to-play"><summary>New here? How to play</summary>
 <section class="intro-banner" aria-label="Welcome and how to play">
@@ -424,7 +457,18 @@ function bindDetailsToggle(detailsEl,summaryEl,showText,hideText){
 bindDetailsToggle($('achievementsReveal'),$('achievementsSummary'),'Show badges','Hide badges');
 bindDetailsToggle($('leaderboardReveal'),$('leaderboardSummary'),'Show leaderboard','Hide leaderboard');
 
-let activeFilter='all',activeSort='number',activeShopCategory='all',activeDifficultyTab='easy';
+// Keep the selected difficulty while navigating between homepage and puzzles.
+const DIFFICULTY_TAB_KEY='cipherquest_selected_difficulty_v1';
+function restoreDifficultyTab(){
+ try{
+  const saved=sessionStorage.getItem(DIFFICULTY_TAB_KEY);
+  return Object.hasOwn(DIFFICULTY_NAMES,saved)?saved:'easy';
+ }catch(_){return 'easy';}
+}
+function rememberDifficultyTab(level){
+ try{sessionStorage.setItem(DIFFICULTY_TAB_KEY,level);}catch(_){}
+}
+let activeFilter='all',activeSort='number',activeShopCategory='all',activeDifficultyTab=restoreDifficultyTab();
 let trackerCollapsed=matchMedia('(max-width: 600px)').matches;
 const grid=$('puzzleGrid'),slots=$('clueSlots'),tierTracker=$('tierTracker'),toggleTrackerBtn=$('toggleTrackerBtn');
 const cardRefs=new Map();
@@ -520,7 +564,7 @@ PUZZLES.forEach(([id,title,file,description,category],i)=>{
  cardRefs.set(id,card);
  const slot=node('button','clue-slot');slot.type='button';slot.style.setProperty('--accent',COLORS[category]);slot.appendChild(node('span','slot-face','?'));slot.appendChild(node('span','slot-num',String(i+1)));slot.addEventListener('click',()=>{
   const targetDiff=DIFFICULTY_BY_ID[id];
-  if(activeDifficultyTab!==targetDiff){activeDifficultyTab=targetDiff;renderScores();}
+  if(activeDifficultyTab!==targetDiff){activeDifficultyTab=targetDiff;rememberDifficultyTab(targetDiff);renderScores();}
   if(activeFilter!=='all'){setFilter('all');}
   card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   link.focus({preventScroll:true});
@@ -574,20 +618,38 @@ function applyFilterAndSort(pointsById){
  tabBar.setAttribute('aria-label','Puzzle difficulty');
  Object.entries(DIFFICULTY_NAMES).forEach(([level,label])=>{
   const count=(byLevel[level]||[]).length;
-  const tab=node('button','difficulty-tab'+(activeDifficultyTab===level?' active':''),label+' ('+count+')');
+  const totalInLevel=DIFFICULTY_TOTALS[level];
+    const solvedInLevel=PUZZLES.filter(([id])=>DIFFICULTY_BY_ID[id]===level&&getPuzzleStatus(id,safeNumber(pointsById[id],getPuzzleMax(id)),getPuzzleMax(id))==='completed').length;
+    const tab=node('button','difficulty-tab'+(activeDifficultyTab===level?' active':''));
+    tab.appendChild(node('span','',label+' ('+count+')'));
+    tab.appendChild(node('span','diff-progress',solvedInLevel+' / '+totalInLevel+' solved'));
   tab.type='button';
   tab.setAttribute('role','tab');
   tab.setAttribute('aria-selected',String(activeDifficultyTab===level));
   tab.addEventListener('click',()=>{
    if(activeDifficultyTab===level)return;
    activeDifficultyTab=level;
+   rememberDifficultyTab(level);
    renderScores();
   });
   tabBar.appendChild(tab);
  });
  frag.appendChild(tabBar);
 
- const activeGroup=byLevel[activeDifficultyTab]||[];
+    const activeGroup=byLevel[activeDifficultyTab]||[];
+   const levelTotal=DIFFICULTY_TOTALS[activeDifficultyTab];
+   const levelSolved=PUZZLES.filter(([id])=>DIFFICULTY_BY_ID[id]===activeDifficultyTab&&getPuzzleStatus(id,safeNumber(pointsById[id],getPuzzleMax(id)),getPuzzleMax(id))==='completed').length;
+   const summary=node('div','difficulty-summary');
+   const summaryTop=node('div','difficulty-summary-top');
+   summaryTop.appendChild(node('span','',DIFFICULTY_NAMES[activeDifficultyTab]+' progress'));
+   summaryTop.appendChild(node('span','',levelSolved+' / '+levelTotal+' puzzles solved'));
+   summary.appendChild(summaryTop);
+   const track=node('div','difficulty-summary-track');
+   track.setAttribute('role','progressbar');track.setAttribute('aria-label',DIFFICULTY_NAMES[activeDifficultyTab]+' completion');
+   track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(levelTotal));track.setAttribute('aria-valuenow',String(levelSolved));
+   const fill=node('div','difficulty-summary-fill');
+   fill.style.width=(levelTotal?Math.round(levelSolved/levelTotal*100):0)+'%';
+   track.appendChild(fill);summary.appendChild(track);frag.appendChild(summary);
  if(!activeGroup.length){
   const empty=node('div','empty-state');
   const msg=matched.length
@@ -960,7 +1022,36 @@ function claimLocalScores(id){
  }catch(e){syncMessage('Browser storage unavailable. Progress may not be saved.','error');}
 }
 function rankIndex(total){let idx=-1;for(let i=0;i<RANKS.length;i++){if(total>=rankThreshold(i))idx=i;}return idx;}
-function renderAchievements(stats){
+  // Progress is derived from the same statistics as the achievement checks.
+  function achievementProgress(a,s){
+   const id=a.id,shop=s.shop||{total:0,owned:0,avatars:0,avatarsOwned:0};
+   const metric=(have,need)=>({have:Math.max(0,Number(have)||0),need:Math.max(0,Number(need)||0)});
+   const solvedGoals={first_steps:1,getting_started:3,clue_collector:5,double_digits:10,halfway_hero:half(PUZZLES.length),puzzle_master:PUZZLES.length,perfect_solver:PUZZLES.length};
+   if(Object.hasOwn(solvedGoals,id)){
+    if(id==='perfect_solver'&&!s.noHints)return {have:s.solvedCount,need:PUZZLES.length,note:'Hints used: no-hint condition not met'};
+    return metric(s.solvedCount,solvedGoals[id]);
+   }
+   const pointGoals={momentum_starter:200,score_hunter:500,thousand_point_club:1000};
+   if(Object.hasOwn(pointGoals,id))return metric(s.totalPoints,pointGoals[id]);
+   const categoryGoals={culture_explorer:['culture',half(CATEGORY_TOTALS.culture)],culture_master:['culture',CATEGORY_TOTALS.culture],language_explorer:['languages',half(CATEGORY_TOTALS.languages)],language_master:['languages',CATEGORY_TOTALS.languages],cipher_explorer:['codes',half(CATEGORY_TOTALS.codes)],cipher_master:['codes',CATEGORY_TOTALS.codes]};
+   if(categoryGoals[id]){const [cat,need]=categoryGoals[id];return metric(s.byCategory[cat],need);}
+   const eachGoals={polyglot_trio:1,polyglot_explorer:2,polyglot_ambassador:3,polyglot_master:5};
+   if(Object.hasOwn(eachGoals,id)){
+    const n=eachGoals[id];return metric(Object.keys(CATEGORY_TOTALS).reduce((sum,c)=>sum+Math.min(n,s.byCategory[c]),0),n*Object.keys(CATEGORY_TOTALS).length);
+   }
+   if(id==='first_purchase')return metric(shop.owned,1);
+   if(id==='window_shopper')return metric(shop.owned,half(shop.total));
+   if(id==='shopaholic')return metric(shop.owned,shop.total);
+   if(id==='animal_lover')return metric(shop.avatarsOwned,shop.avatars);
+   if(id==='perfectionist')return metric(ACHIEVEMENTS.filter(x=>x.id!=='perfectionist'&&x.check(s)).length,ACHIEVEMENTS.length-1);
+   for(const level of ['medium','hard','extreme']){
+    const names={medium:['stepping_up','steady_climber','medium_trailblazer','medium_conqueror'],hard:['into_the_deep','hardened_solver','hard_trailblazer','hard_conqueror'],extreme:['edge_of_madness','beyond_limits','extreme_trailblazer','extreme_conqueror']};
+    const index=names[level].indexOf(id);
+    if(index!==-1){const need=[1,3,half(DIFFICULTY_TOTALS[level]),DIFFICULTY_TOTALS[level]][index];return metric(s.byDifficulty[level],need);}
+   }
+   return null;
+  }
+  function renderAchievements(stats){
  const gridEl=$('achievementsGrid');
  const countEl=$('achievementsCount');
  if(!gridEl)return;
@@ -976,7 +1067,18 @@ function renderAchievements(stats){
   const info=node('div');
   info.appendChild(node('div','ach-name',ach.name));
   info.appendChild(node('div','ach-desc',ach.desc));
-  info.appendChild(node('span','ach-status',unlocked?'Unlocked':'Locked'));
+      info.appendChild(node('span','ach-status',unlocked?'Unlocked':'Locked'));
+    const progress=achievementProgress(ach,stats);
+    if(progress){
+     const have=Math.min(progress.have,progress.need);
+     const progressText=progress.note?have+' / '+progress.need+' · '+progress.note:have+' / '+progress.need+' completed';
+     info.appendChild(node('span','ach-progress-text',progressText));
+     const track=node('div','ach-progress-track');
+     track.setAttribute('role','progressbar');track.setAttribute('aria-label',ach.name+' progress');
+     track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(progress.need));track.setAttribute('aria-valuenow',String(have));
+     const fill=node('div','ach-progress-fill');fill.style.width=(progress.need?Math.round(have/progress.need*100):0)+'%';
+     track.appendChild(fill);info.appendChild(track);
+    }
   card.appendChild(info);
   frag.appendChild(card);
  });
@@ -1014,7 +1116,8 @@ function refreshAchievements(){
  if(lastAchStats)renderAchievements({...lastAchStats,shop:shopStats()});
 }
 /* ===== Puzzle locks: change the numbers here ===== */
-const UNLOCK_RULES={medium:{solved:5},hard:{solved:12},extreme:{solved:15,hard:1}};
+const UNLOCK_RULES=window.CipherQuestConfig.unlockRules;
+  if(!UNLOCK_RULES)throw new Error('Missing shared unlocking rules in game-config.js');
 let puzzleUnlocks={offers:[],bought:new Set()};
 let unlocksLoadedFor=null;
 /* The locked list from the last visit is remembered, so anything that has opened since gets a popup.
@@ -1093,7 +1196,56 @@ function updateNextQuest(pointsById){const title=$('continueQuestTitle'),desc=$(
  link.href='./puzzles/'+encodeURIComponent(file);
  link.style.display='inline-flex';
 }
-$('continueQuestLink').addEventListener('click',markInternalNav);
+  // Display objectives based on existing score, achievement and unlock data.
+  function updateNextMission(stats){
+   const title=$('nextMissionTitle'),desc=$('missionDescription'),progress=$('missionProgressText'),percent=$('missionProgressPercent'),fill=$('missionProgressFill'),track=$('missionProgressTrack'),secondary=$('missionSecondary');
+   if(!title||!secondary)return;
+   const make=(kind,name,detail,have,need)=>({kind,name,detail,have:Math.max(0,have),need:Math.max(1,need)});
+   const solved=stats.solvedCount;
+   const difficulties=['medium','hard','extreme'];
+   const pending=difficulties.map(level=>{
+    const rule=UNLOCK_RULES[level];
+    if(!rule)return null;
+    const countRemaining=Math.max(0,rule.solved-solved);
+    const hardRemaining=Math.max(0,(rule.hard||0)-stats.byDifficulty.hard);
+    if(!countRemaining&&!hardRemaining)return null;
+    const requirement=rule.solved+(rule.hard||0);
+    const attained=Math.min(solved,rule.solved)+Math.min(stats.byDifficulty.hard,rule.hard||0);
+    const pieces=[];
+    if(countRemaining)pieces.push('solve '+countRemaining+' more puzzle'+(countRemaining===1?'':'s'));
+    if(hardRemaining)pieces.push('solve '+hardRemaining+' Hard puzzle'+(hardRemaining===1?'':'s'));
+    return make('unlock','🔓 Unlock '+DIFFICULTY_NAMES[level]+' Difficulty',pieces.join(' and ')+'.',attained,requirement);
+   }).filter(Boolean);
+   const achCandidates=ACHIEVEMENTS.filter(a=>!a.check(stats)).map(a=>{
+    const p=achievementProgress(a,stats);
+    if(!p||!p.need||p.note)return null;
+    // Skip objectives that depend on shop data until it has loaded.
+    if(['first_purchase','window_shopper','shopaholic','animal_lover'].includes(a.id)&&cosmeticsLoadedFor!==currentUserId)return null;
+    return {...make('achievement','🏅 '+a.name,'Earn the '+a.name+' badge.',Math.min(p.have,p.need),p.need),remaining:p.need-p.have};
+   }).filter(a=>a&&a.remaining>0).sort((a,b)=>(a.remaining/a.need-b.remaining/b.need)||(a.remaining-b.remaining));
+   // Encourage exploration of the least-completed puzzle category.
+   // Use proportions, not raw counts, because categories have different sizes.
+   const categories=Object.keys(CATEGORY_TOTALS).filter(c=>CATEGORY_TOTALS[c]>0&&stats.byCategory[c]<CATEGORY_TOTALS[c]);
+   categories.sort((a,b)=>stats.byCategory[a]/CATEGORY_TOTALS[a]-stats.byCategory[b]/CATEGORY_TOTALS[b]);
+   const category=categories.length?make('category','🧭 Explore '+LABELS[categories[0]],'Discover more puzzles in '+LABELS[categories[0]]+'.',stats.byCategory[categories[0]],CATEGORY_TOTALS[categories[0]]):null;
+   const primary=pending[0]||achCandidates[0]||category||make('complete','🎉 Quest Complete!','You have reached every available milestone.',1,1);
+   title.textContent=primary.name;desc.textContent=primary.detail;
+   const ratio=Math.max(0,Math.min(1,primary.have/primary.need));
+   progress.textContent=primary.have+' / '+primary.need+' completed';
+   percent.textContent=Math.round(ratio*100)+'%';fill.style.width=Math.round(ratio*100)+'%';track.setAttribute('aria-valuenow',String(Math.round(ratio*100)));
+   const extras=[];
+   if(primary.kind!=='achievement'&&achCandidates[0])extras.push(achCandidates[0]);
+   if(primary.kind==='achievement'&&achCandidates[1])extras.push(achCandidates[1]);
+   if(primary.kind!=='category'&&category)extras.push(category);
+   if(extras.length<2&&pending[1])extras.push(pending[1]);
+   secondary.replaceChildren();
+   extras.slice(0,2).forEach(m=>{
+    const card=node('div','mission-mini');card.appendChild(node('div','mission-mini-title',m.name));
+    card.appendChild(node('div','mission-mini-detail',m.have+' / '+m.need+' completed'));
+    secondary.appendChild(card);
+   });
+  }
+  $('continueQuestLink').addEventListener('click',markInternalNav);
 function renderScores(){
  const pointsById={};
  const byCategory={codes:0,languages:0,culture:0};
@@ -1175,8 +1327,9 @@ function renderScores(){
  const noHints=hintsLoadedFor!==null&&hintsLoadedFor===currentUserId&&Object.keys(hintCounts).length===0;
  lastAchStats={solvedCount:solved,totalPoints:total,byCategory,byDifficulty,noHints};
  announceUnlocks();
- refreshAchievements();
- applyFilterAndSort(pointsById);
+   refreshAchievements();
+   updateNextMission({...lastAchStats,shop:shopStats()});
+   applyFilterAndSort(pointsById);
  $('totalScore').textContent=total+' / '+TOTAL_MAX+' pts';$('tierCount').textContent=solved+' / '+PUZZLE_COUNT+' solved'+(solved===PUZZLE_COUNT?' – set complete!':'');$('trackerFill').style.width=Math.round(solved/PUZZLE_COUNT*100)+'%';const idx=rankIndex(total),next=idx+1;
  $('rankIcon').textContent=idx>=0?RANKS[idx][1]:'🧩';$('rankTitle').textContent=idx>=0?RANKS[idx][0]:'Unranked';const hasNext=next<RANKS.length,floor=idx>=0?rankThreshold(idx):0,ceil=hasNext?rankThreshold(next):floor;$('rankNext').textContent=hasNext?(ceil-total)+' pts to '+RANKS[next][0]:'Top rank reached!';$('rankFill').style.width=(hasNext?Math.max(0,Math.min(100,Math.round((total-floor)/(ceil-floor)*100))):100)+'%';$('rankList').replaceChildren();RANKS.forEach(([title,icon],i)=>{const li=node('li',i===idx?'current':i<idx?'reached':'');li.appendChild(node('span','',icon));li.appendChild(node('span','rl-name',title+(i<=idx?' ✓':'')));li.appendChild(node('span','rl-pts',rankThreshold(i)+' pts ('+Math.round((i+1)*100/RANKS.length)+'%)'));$('rankList').appendChild(li);});
 }
