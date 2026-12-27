@@ -119,6 +119,12 @@ html.is-firefox #puzzleGrid[data-frame="frame-fire"] .puzzle-card{box-shadow:ins
 html.is-firefox #puzzleGrid[data-frame="frame-gilded"] .puzzle-card{box-shadow:inset 0 5px 0 var(--accent,transparent)}
 html.is-firefox .ach-celeb-backdrop{background:rgba(15,23,42,.8)}
 html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firefox .ach-celeb-medallion{box-shadow:none}
+.puzzle-card.locked{position:relative;min-height:220px}
+.lock-cover{display:none}
+.puzzle-card.locked .lock-cover{display:flex;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:1rem;text-align:center;border-radius:inherit;background:radial-gradient(circle at 50% 40%,#334155,#0f172a 75%);color:#e2e8f0}
+.puzzle-card.locked>*:not(.lock-cover){visibility:hidden}
+.lock-mark{font-size:4.5rem;font-weight:800;line-height:1;color:#94a3b8}
+.lock-label{font-weight:700}.lock-hint{font-size:.9rem;color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -230,6 +236,7 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
   <button type="button" class="shop-tab active" data-shop-cat="all" role="tab" aria-selected="true">All</button>
   <button type="button" class="shop-tab" data-shop-cat="avatars" role="tab" aria-selected="false">Avatars</button>
   <button type="button" class="shop-tab" data-shop-cat="frames" role="tab" aria-selected="false">Frames</button>
+   <button type="button" class="shop-tab" data-shop-cat="unlocks" role="tab" aria-selected="false">Puzzles</button>
  </div>
  <div id="shopMessage" class="shop-msg" role="status" aria-live="polite"></div>
  <div id="shopItems"></div>
@@ -238,7 +245,7 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
  <div class="ach-celeb-modal">
   <div class="ach-celeb-rays" aria-hidden="true"></div>
   <canvas id="achCelebCanvas" class="ach-celeb-canvas" aria-hidden="true"></canvas>
-  <div class="ach-celeb-kicker">✨ Achievement Unlocked ✨</div>
+  <div id="achCelebKicker" class="ach-celeb-kicker">✨ Achievement Unlocked ✨</div>
   <div id="achCelebIcon" class="ach-celeb-medallion" aria-hidden="true">🏅</div>
   <h2 id="achCelebTitle" class="ach-celeb-title">Achievement Name</h2>
   <p id="achCelebDesc" class="ach-celeb-desc">Description</p>
@@ -717,16 +724,23 @@ function launchAchConfetti(canvas){
  }
  frame();
 }
+let achCurrent=null;
 function flushAchievementQueue(){
  if(achShowing||!achQueue.length)return;
  const item=achQueue.shift();
  achShowing=true;
  const backdrop=$('achCelebBackdrop');
  const iconEl=$('achCelebIcon');
- iconEl.replaceChildren(makeAssetNode(item.sticker||item.fallback,item.name,'',item.fallback));
+ /* the same popup celebrates achievements and puzzles bought in the shop */
+ const bought=item.puzzleId;
+ achCurrent=item;
+ if(bought)iconEl.textContent='🔓';else iconEl.replaceChildren(makeAssetNode(item.sticker||item.fallback,item.name,'',item.fallback));
+ $('achCelebKicker').textContent=bought?'✨ Puzzle Unlocked ✨':'✨ Achievement Unlocked ✨';
  $('achCelebTitle').textContent=item.name;
  $('achCelebDesc').textContent=item.desc;
- $('achCelebMeta').textContent='Badge '+item.unlockedCount+' of '+ACHIEVEMENTS.length+' · '+item.totalPoints+' pts';
+ $('achCelebMeta').textContent=bought?item.meta:'Badge '+item.unlockedCount+' of '+ACHIEVEMENTS.length+' · '+item.totalPoints+' pts';
+ $('achCelebViewBtn').textContent=bought?(item.many?'Show me':'Play now'):'View Badge';
+ $('achCelebNextBtn').textContent=bought?'Maybe later':'Fabulous! Continue';
  backdrop.hidden=false;
  playAchievementFanfare();
  launchAchConfetti($('achCelebCanvas'));
@@ -737,6 +751,17 @@ function closeAchievementModal(scrollToBadge=false){
  const backdrop=$('achCelebBackdrop');
  if(backdrop)backdrop.hidden=true;
  achShowing=false;
+ if(scrollToBadge&&achCurrent?.many){
+  setShopOpen(false);
+  $('puzzleGrid')?.scrollIntoView({block:'start',behavior:'smooth'});
+  flushAchievementQueue();
+  return;
+ }
+ if(scrollToBadge&&achCurrent?.puzzleId){
+  /* use the card's own link, so you stay signed in while the page changes */
+  (cardRefs.get(achCurrent.puzzleId)||$(achCurrent.puzzleId+'Card'))?.querySelector('.puzzle-link')?.click();
+  return;
+ }
  if(scrollToBadge){
   setShopOpen(false);
   const reveal=$('achievementsReveal');
@@ -988,14 +1013,64 @@ function shopStats(){
 function refreshAchievements(){
  if(lastAchStats)renderAchievements({...lastAchStats,shop:shopStats()});
 }
-function updateNextQuest(pointsById){
- const title=$('continueQuestTitle'),desc=$('continueQuestDescription'),link=$('continueQuestLink');
+/* ===== Puzzle locks: change the numbers here ===== */
+const UNLOCK_RULES={medium:{solved:5},hard:{solved:12},extreme:{solved:15,hard:1}};
+let puzzleUnlocks={offers:[],bought:new Set()};
+let unlocksLoadedFor=null;
+/* The locked list from the last visit is remembered, so anything that has opened since gets a popup.
+   The key deliberately avoids the 'puzzlehub_' prefix, which is cleared at logout. */
+const lockedSeenMemory={};
+function lockedSeenKey(){return 'cipherquest_locked_puzzles_v1_'+currentUserId;}
+function readSeenLocked(){
+ const key=lockedSeenKey();
+ if(lockedSeenMemory[key])return lockedSeenMemory[key];
+ try{const raw=JSON.parse(localStorage.getItem(key));return Array.isArray(raw)?raw:null;}catch(_){return null;}
+}
+function writeSeenLocked(ids){
+ const key=lockedSeenKey();lockedSeenMemory[key]=ids;
+ try{localStorage.setItem(key,JSON.stringify(ids));}catch(_){}
+}
+function announceUnlocks(){
+ /* wait for real scores and shop data, or puzzles would seem to open while still loading */
+ if(!currentUserId||!hasServerScores||unlocksLoadedFor!==currentUserId)return;
+ const before=readSeenLocked();
+ writeSeenLocked(Array.from(lockedIds));
+ if(!before)return;
+ const opened=PUZZLES.filter(([id])=>before.includes(id)&&!lockedIds.has(id));
+ if(!opened.length)return;
+ const one=opened.length===1,names=opened.map(p=>p[1]);
+ const levels=Array.from(new Set(opened.map(p=>DIFFICULTY_NAMES[DIFFICULTY_BY_ID[p[0]]])));
+ achQueue.unshift({
+  puzzleId:opened[0][0],many:!one,
+  name:one?names[0]:opened.length+' Puzzles Unlocked!',
+  desc:one?'A new puzzle is ready for you. Good luck!':names.slice(0,5).join(', ')+(names.length>5?' and '+(names.length-5)+' more':''),
+  meta:levels.join(' · ')
+ });
+ flushAchievementQueue();
+}
+let lockedIds=new Set();
+function lockReason(id,points,solved,hardSolved){
+ const rule=UNLOCK_RULES[DIFFICULTY_BY_ID[id]];
+ /* never lock a puzzle the player has bought or already scored on */
+ if(points>0||puzzleUnlocks.bought.has(id))return '';
+ /* an easy puzzle that is for sale in the shop stays locked until bought */
+ if(!rule){const offer=puzzleUnlocks.offers.find(o=>o.puzzle_id===id);return offer?'Buy it in the shop for '+offer.price+' coins to unlock':'';}
+ const more=Math.max(0,rule.solved-solved),needHard=Math.max(0,(rule.hard||0)-hardSolved);
+ const parts=[];
+ if(more)parts.push(more+' more puzzle'+(more===1?'':'s'));
+ if(needHard)parts.push((more?'including ':'')+needHard+' Hard puzzle'+(needHard===1?'':'s'));
+ return parts.length?'Solve '+parts.join(', ')+' to unlock':'';
+}
+function updateNextQuest(pointsById){const title=$('continueQuestTitle'),desc=$('continueQuestDescription'),link=$('continueQuestLink');
  if(!title||!desc||!link)return;
- const unfinished=PUZZLES.filter(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))<getPuzzleMax(id));
- const next=unfinished.find(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))>0)||unfinished[0];
- if(!next){
-  title.textContent='Quest Complete! 🎉';
-  desc.textContent='Congratulations! You have solved all '+PUZZLE_COUNT+' puzzles.';
+ const unsolved=PUZZLES.filter(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))<getPuzzleMax(id));
+ const unfinished=unsolved.filter(([id])=>!lockedIds.has(id));const next=unfinished.find(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))>0)||unfinished[0];
+ if(!next&&unsolved.length){
+  title.textContent='More puzzles are waiting';
+  desc.textContent='Solve more puzzles to unlock the next ones.';
+  link.style.display='none';link.removeAttribute('href');return;
+ }
+ if(!next){title.textContent='Quest Complete! 🎉';desc.textContent='Congratulations! You have solved all '+PUZZLE_COUNT+' puzzles.';
   link.style.display='none';link.removeAttribute('href');return;
  }
  const [id,name,file,,category]=next;
@@ -1014,7 +1089,9 @@ function renderScores(){
  const byDifficulty={easy:0,medium:0,hard:0,extreme:0};
  let total=0,solved=0;
  const shownPoints=hasServerScores?serverPoints:readLocalPoints();
- PUZZLES.forEach(([id,,, ,category],i)=>{
+ let solvedNow=0,hardNow=0;
+ PUZZLES.forEach(([id])=>{const max=getPuzzleMax(id);if(max>0&&safeNumber(shownPoints[id],max)>=max){solvedNow++;if(DIFFICULTY_BY_ID[id]==='hard')hardNow++;}});
+ lockedIds=new Set();PUZZLES.forEach(([id,,, ,category],i)=>{
   const maxPts=getPuzzleMax(id);
   const points=safeNumber(shownPoints[id],maxPts);
   pointsById[id]=points;
@@ -1060,19 +1137,31 @@ function renderScores(){
     link.href='./puzzles/'+encodeURIComponent(PUZZLES[i][2])+(done?'?replay=1':'');
    }
   }
-  const s=slots.children[i];
-  if(s){
-   s.classList.toggle('solved',done);
-   const f=s.querySelector('.slot-face');
-   if(f){f.classList.toggle('star',done);f.textContent=done?'':'?';}
-   s.setAttribute('aria-label','Puzzle '+(i+1)+': '+PUZZLES[i][1]+' '+(done?'solved':inProg?'in progress':'not yet solved'));
+  const reason=lockReason(id,points,solvedNow,hardNow);
+  if(reason)lockedIds.add(id);
+  if(card){
+   card.classList.toggle('locked',!!reason);
+   let cover=card.querySelector('.lock-cover');
+   if(!cover){
+    cover=node('div','lock-cover');
+    const mark=node('span','lock-mark','?');mark.setAttribute('aria-hidden','true');
+    cover.appendChild(mark);cover.appendChild(node('span','lock-label','Locked puzzle '+(i+1)));cover.appendChild(node('span','lock-hint'));
+    card.appendChild(cover);
+   }
+   cover.querySelector('.lock-hint').textContent=reason;
+   const link=card.querySelector('.puzzle-link');
+   if(link&&reason){link.classList.add('disabled');link.setAttribute('aria-disabled','true');link.setAttribute('tabindex','-1');link.removeAttribute('href');}
   }
+  const s=slots.children[i];if(s){s.classList.toggle('solved',done);const f=s.querySelector('.slot-face');
+   if(f){f.classList.toggle('star',done);f.textContent=done?'':'?';}
+   s.setAttribute('aria-label','Puzzle '+(i+1)+': '+(reason?'locked':PUZZLES[i][1]+' '+(done?'solved':inProg?'in progress':'not yet solved')));}
  });
  updateNextQuest(pointsById);
  total=Math.max(0,total-hintSpent);
  $('hintNote').textContent=hintSpent?'(hints: −'+hintSpent+' pts)':'';
  const noHints=hintsLoadedFor!==null&&hintsLoadedFor===currentUserId&&Object.keys(hintCounts).length===0;
  lastAchStats={solvedCount:solved,totalPoints:total,byCategory,byDifficulty,noHints};
+ announceUnlocks();
  refreshAchievements();
  applyFilterAndSort(pointsById);
  $('totalScore').textContent=total+' / '+TOTAL_MAX+' pts';$('tierCount').textContent=solved+' / '+PUZZLE_COUNT+' solved'+(solved===PUZZLE_COUNT?' – set complete!':'');$('trackerFill').style.width=Math.round(solved/PUZZLE_COUNT*100)+'%';const idx=rankIndex(total),next=idx+1;
@@ -1165,8 +1254,8 @@ function resetCosmeticsUI(){
  cosmeticsState={walletBalance:null,equippedAvatarId:null,equippedFrameId:null,catalog:[],owned:new Map()};
  cosmeticsLoadedFor=null;hintsLoadedFor=null;
  activeShopCategory='all';
- const tabs=$('shopTabs');
- if(tabs){
+ puzzleUnlocks={offers:[],bought:new Set()};unlocksLoadedFor=null;
+ const tabs=$('shopTabs');if(tabs){
   tabs.querySelectorAll('.shop-tab').forEach(btn=>{
    const isActive=btn.dataset.shopCat==='all';
    btn.classList.toggle('active',isActive);
@@ -1174,7 +1263,7 @@ function resetCosmeticsUI(){
    if(btn.dataset.shopCat==='all')btn.textContent='All';
    else if(btn.dataset.shopCat==='avatars')btn.textContent='Avatars';
    else if(btn.dataset.shopCat==='frames')btn.textContent='Frames';
-  });
+   else if(btn.dataset.shopCat==='unlocks')btn.textContent='Puzzles';});
  }
  grid.removeAttribute('data-frame');
  syncEmberSparks();
@@ -1267,8 +1356,36 @@ function buildShopRow(item,bal){
  }
  return row;
 }
-function renderCosmeticsUI(){
- const bal=cosmeticsState.walletBalance;
+function buildUnlockRow(offer,bal){
+ const i=PUZZLES.findIndex(p=>p[0]===offer.puzzle_id);
+ const level=DIFFICULTY_BY_ID[offer.puzzle_id];
+ const name='Puzzle '+(i+1)+' · '+DIFFICULTY_NAMES[level];
+ const cost=Number(offer.price||0);
+ const row=node('div','shop-row');
+ row.appendChild(node('span','shop-icon','🔓'));
+ const meta=node('div','shop-meta');
+ meta.appendChild(node('div','shop-name',name));
+ meta.appendChild(node('div','shop-sub',cost+' coins'));
+ row.appendChild(meta);
+ if(!lockedIds.has(offer.puzzle_id)){row.appendChild(node('span','shop-equipped','Unlocked'));return row;}
+ const btn=node('button','btn btn-primary','Buy ('+cost+')');
+ btn.type='button';btn.style.width='auto';btn.disabled=Number(bal||0)<cost;
+ btn.addEventListener('click',async()=>{
+  btn.disabled=true;shopMessage('');
+  const {error}=await client.rpc('purchase_puzzle_unlock',{p_puzzle_id:offer.puzzle_id});
+  if(error){shopMessage(error.message||'Purchase failed.','error');btn.disabled=false;return;}
+  shopMessage('Unlocked '+name+'!','success');
+  /* it has its own popup below, so leave it out of the automatic one */
+  writeSeenLocked((readSeenLocked()||[]).filter(x=>x!==offer.puzzle_id));
+  puzzleUnlocks.bought.add(offer.puzzle_id);renderScores();
+  achQueue.unshift({puzzleId:offer.puzzle_id,name:PUZZLES[i][1],desc:'This puzzle is now yours to solve. Good luck!',meta:name+' · '+cost+' coins'});
+  flushAchievementQueue();
+  await refreshCosmeticsUI();
+ });
+ row.appendChild(btn);
+ return row;
+}
+function renderCosmeticsUI(){const bal=cosmeticsState.walletBalance;
  const balText=bal===null||bal===undefined?'--':Number(bal).toLocaleString();
  $('walletBalance').textContent=balText;
  $('shopWalletBalance').textContent=balText;
@@ -1320,12 +1437,9 @@ function renderCosmeticsUI(){
  const shopCatalog=catalog.filter(isPurchasableCosmetic);
  const avatars=shopCatalog.filter(isAvatarCosmetic);
  const frames=shopCatalog.filter(isFrameCosmetic);
- const tabs=$('shopTabs');
- if(tabs){
-  tabs.querySelectorAll('.shop-tab').forEach(btn=>{
-   const cat=btn.dataset.shopCat;
-   if(cat==='all')btn.textContent='All ('+shopCatalog.length+')';
-   else if(cat==='avatars')btn.textContent='Avatars ('+avatars.length+')';
+ const offers=puzzleUnlocks.offers.filter(o=>PUZZLES.some(p=>p[0]===o.puzzle_id));
+ const tabs=$('shopTabs');if(tabs){tabs.querySelectorAll('.shop-tab').forEach(btn=>{const cat=btn.dataset.shopCat;if(cat==='all')btn.textContent='All ('+(shopCatalog.length+offers.length)+')';
+   else if(cat==='unlocks')btn.textContent='Puzzles ('+offers.length+')';else if(cat==='avatars')btn.textContent='Avatars ('+avatars.length+')';
    else if(cat==='frames')btn.textContent='Frames ('+frames.length+')';
   });
  }
@@ -1341,16 +1455,22 @@ function renderCosmeticsUI(){
   }
   items.forEach(item=>frag.appendChild(buildShopRow(item,bal)));
  }
- if(activeShopCategory==='avatars'){
-  appendSection('Player Avatars',avatars,'No avatars available in the shop yet.');
+ function appendUnlocks(){
+  frag.appendChild(node('div','shop-section-title','Puzzle Unlocks'));
+  if(!offers.length){frag.appendChild(node('div','shop-empty','No puzzle unlocks available in the shop yet.'));return;}
+  offers.forEach(offer=>frag.appendChild(buildUnlockRow(offer,bal)));
+ }
+ if(activeShopCategory==='unlocks'){
+  appendUnlocks();
+ }else if(activeShopCategory==='avatars'){appendSection('Player Avatars',avatars,'No avatars available in the shop yet.');
  }else if(activeShopCategory==='frames'){
   appendSection('Card Frames',frames,'No frames available in the shop yet.');
  }else{
   appendSection('Player Avatars',avatars,'No avatars available in the shop yet.');
   appendSection('Card Frames',frames,'No frames available in the shop yet.');
+  appendUnlocks();
  }
- shopItems.appendChild(frag);
-}
+ shopItems.appendChild(frag);}
 async function refreshCosmeticsUI(){
  if(!client||!currentUserId||mustChangePassword)return;
  const id=currentUserId;
@@ -1372,8 +1492,16 @@ async function refreshCosmeticsUI(){
    owned:new Map((ownRes.data||[]).map(r=>[r.cosmetic_id,r]))
   };
   cosmeticsLoadedFor=id;
-  renderCosmeticsUI();
-  refreshAchievements();
+  /* separate from the cosmetics, so the shop still works if these tables are missing */
+  const [offerRes,boughtRes]=await Promise.all([
+   client.from('puzzle_unlock_offers').select('puzzle_id,price'),
+   client.from('puzzle_unlocks').select('puzzle_id').eq('user_id',id)
+  ]);
+  if(id!==currentUserId)return;
+  if(offerRes.error||boughtRes.error)console.warn('Could not load puzzle unlocks:',offerRes.error||boughtRes.error);
+  else{puzzleUnlocks={offers:offerRes.data||[],bought:new Set((boughtRes.data||[]).map(r=>r.puzzle_id))};unlocksLoadedFor=id;}
+  renderScores();
+  renderCosmeticsUI();refreshAchievements();
  }catch(err){
   console.warn('Could not load cosmetics:',err);
   shopMessage(err?.message||'Could not load cosmetics. Check RLS policies on cosmetics and user_cosmetics.','error');
