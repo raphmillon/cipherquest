@@ -216,7 +216,7 @@
           <div class="answer-header">
             <label for="q1-input" class="answer-label">1. Clue including the flag</label>
             <div class="question-score-box" id="score-box-q1">
-              <span id="score-text-q1">Score: 0 / 40</span>
+              <span id="score-text-q1">Score: 0 / 20</span>
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
@@ -229,7 +229,7 @@
           <div class="answer-header">
             <label for="q2-input" class="answer-label">2. Clue without the flag</label>
             <div class="question-score-box" id="score-box-q2">
-              <span id="score-text-q2">Score: 0 / 40</span>
+              <span id="score-text-q2">Score: 0 / 20</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
@@ -254,7 +254,7 @@
         <div class="score-summary-grid">
           <div class="total-score-banner">
             <span>Cloud Gross Score:</span>
-            <span class="total-score-value" id="gross-score-display">0 / 120 pts</span>
+            <span class="total-score-value" id="gross-score-display">0 / 80 pts</span>
           </div>
           <div class="total-score-banner">
             <span>Cloud Hint Penalties:</span>
@@ -262,7 +262,7 @@
           </div>
           <div class="total-score-banner">
             <span>Cloud Net Score:</span>
-            <span class="total-score-value" id="net-score-display">0 / 120 pts</span>
+            <span class="total-score-value" id="net-score-display">0 / 8 pts</span>
           </div>
         </div>
 
@@ -288,8 +288,8 @@
       const PUZZLE_ID = 'getaway';
       const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
-      const Q_POINTS = { q1: 40, q2: 40, q3: 40 };
-      const MAX_POINTS = 120;
+      const Q_POINTS = { q1: 20, q2: 20, q3: 40 };
+      const MAX_POINTS = 80;
       const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
       const replayMode = new URLSearchParams(location.search).get('replay') === '1';
       let congratsShown = false;
