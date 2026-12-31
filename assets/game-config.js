@@ -64,6 +64,8 @@
     ["ser_estarban", "Ser Estarban & Rohabertenero", "c11 ser estarban and rohabertenero.html", "Apply your knowledge of Spanish verbs in order to crack the code.", "languages", 120, "hard"],
     ["we_are_not_friends", "We Are Not Friends", "c12 we are not friends.html", "Identify the false friends in French and Italian in order to solve the puzzle", "languages", 120, "hard"],
     ["code_switching_it_up", "Code-switching It Up", "c13 code switching it up.html", "Deduce the code-switching rules between Languages A and B and translate the target sentence.", "languages", 120, "hard"],
+    ["give_me_a_sign", "Give Me A Sign", "c14 give me a sign.html", "Three silent films, three signed codes. Can you unlock them all?", "languages", 120, "hard"],
+    ["selkanth_patrol", "Selkanth Patrol", "c15 selkanth patrol.html", "A patrol is missing. Follow their orders across the grid before nightfall.", "languages", 120, "hard"],
     ["made_up_meats", "Made-Up Meats", "d01 made up meats.html", "Deduce vocabulary, word order, and comparison markers from example translations, complete the lined table, and answer the comprehension questions.", "languages", 240, "extreme"],
     ["sneaky_spies", "Sneaky Spies", "d02 sneaky spies.html", "Work out some of the words in a made-up language and translate the coded message.", "codes", 320, "extreme"],
     ["mangled", "Mangled", "d03 mangled.html", "Complete the Manglish and English conversation transcript and translation using the given phrases to extract the clue.", "languages", 240, "extreme"],
