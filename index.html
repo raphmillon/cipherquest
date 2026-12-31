@@ -151,6 +151,7 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
 .puzzle-card.locked>*:not(.lock-cover){visibility:hidden}
 .lock-mark{font-size:4.5rem;font-weight:800;line-height:1;color:#94a3b8}
 .lock-label{font-weight:700}.lock-hint{font-size:.9rem;color:#cbd5e1}
+.continue-quest-details{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}.continue-quest-details[hidden],.continue-quest-reason[hidden]{display:none}.quest-chip{display:inline-flex;align-items:center;padding:.3rem .6rem;border-radius:999px;background:#fff;border:1px solid #93c5fd;color:#075985;font-size:.78rem;font-weight:700}.continue-quest .continue-quest-reason{margin-top:.55rem;color:#075985;font-size:.85rem;line-height:1.4}
 </style>
 </head>
 <body>
@@ -198,7 +199,7 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
 </div></section>
 <div class="sync-status" id="syncPanel" style="display:none"><span id="syncStatus" role="status" aria-live="polite">Checking cloud scores...</span> <button id="retrySyncBtn" type="button" class="btn btn-secondary" style="display:none;margin-left:.5rem;padding:.3rem .65rem;font-size:.8rem">Retry sync</button></div>
 <section class="continue-quest" aria-labelledby="continueQuestTitle">
-<div class="continue-quest-copy"><span class="continue-eyebrow">YOUR NEXT ADVENTURE</span><h2 id="continueQuestTitle">Continue Your Quest</h2><p id="continueQuestDescription" aria-live="polite">Finding your next challenge…</p></div>
+<div class="continue-quest-copy"><span class="continue-eyebrow">YOUR NEXT ADVENTURE</span><h2 id="continueQuestTitle">Continue Your Quest</h2><p id="continueQuestDescription" aria-live="polite">Finding your next challenge…</p><div id="continueQuestDetails" class="continue-quest-details" hidden><span id="continueQuestDifficulty" class="quest-chip"></span><span id="continueQuestCategory" class="quest-chip"></span><span id="continueQuestProgress" class="quest-chip"></span></div><p id="continueQuestReason" class="continue-quest-reason" hidden></p></div>
 <a id="continueQuestLink" class="btn continue-quest-btn" href="#puzzleGrid" style="display:none">Continue puzzle →</a>
 </section>
 <section id="nextMissionPanel" class="mission-panel" aria-labelledby="nextMissionTitle">
@@ -289,54 +290,14 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
   </div>
  </div>
 </div>
-<script>
-/* Animate the logo. Firefox and "reduce motion" keep the plain picture. */
-(function(){
- if(document.documentElement.classList.contains('is-firefox')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const Q_GEAR='./assets/logo_q_gear.png';
- /* [type, centre x, centre y, radius (logo pixels), seconds per turn or twinkle delay, turn] */
- const PARTS=[
-  ['gear',172,432,33.2,24,'360deg'],
-  ['gear',741,431,41,24,'-360deg',Q_GEAR],
-  ['gear',770,312,34.3,24,'360deg'],
-  ['gear',865,258.5,15.5,12,'-360deg'],
-  ['dial',640,254.5,68.5],
-  ['spark',550,163,15,0],['spark',714.5,155.8,12,.8],['spark',744,178.8,14,1.6],['spark',456.5,224.5,12,2.3]
- ];
- /* [left, top, width, height (logo pixels), picture, outline] for the pieces that are not round */
- const SHAPES={key:[465,176,67,192,'./assets/logo_key.png','./assets/logo_key_outline.png'],
-  lens:[745,182,130,136,'./assets/logo_lens.png','./assets/logo_lens_outline.png']};
- const X=94,Y=92,W=1092,H=517;
- function build(box,img,n){
-  const src=img.getAttribute('src'),id='logoHoles'+n;
-  const holes=PARTS.map(p=>'<circle cx="'+p[1]+'" cy="'+p[2]+'" r="'+(p[3]-(p[0]==='dial'?.6:0))+'" fill="#000"/>').join('')
-   +Object.values(SHAPES).map(([x,y,w,h,,hole])=>'<image href="'+hole+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>').join('');
-  let html='<svg class="logo-base" viewBox="'+[X,Y,W,H].join(' ')+'" aria-hidden="true"><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><rect width="1280" height="720" fill="#fff"/>'+holes+'</mask><image href="'+src+'" width="1280" height="720" mask="url(#'+id+')"/></svg>';
-  PARTS.forEach(([type,cx,cy,r,t,turn,sprite])=>{
-   const d=2*r;
-   const inner=sprite?'<img alt="" src="'+sprite+'" style="left:0;top:0;width:100%">'
-    :'<img alt="" src="'+src+'" style="width:'+(128000/d)+'%;left:'+(-(cx-r)/d*100)+'%;top:'+(-(cy-r)/d*100)+'%">';
-   html+='<span class="logo-part logo-'+type+'" aria-hidden="true" style="left:'+((cx-r-X)/W*100)+'%;top:'+((cy-r-Y)/H*100)+'%;width:'+(d/W*100)+'%;--t:'+(t||0)+'s;--turn:'+(turn||'0deg')+'">'+inner+'</span>';
-  });
-  Object.entries(SHAPES).forEach(([name,[x,y,w,h,pic]])=>{
-   html+='<span class="logo-shape logo-'+name+'" aria-hidden="true" style="left:'+((x-X)/W*100)+'%;top:'+((y-Y)/H*100)+'%;width:'+(w/W*100)+'%"><img alt="" src="'+pic+'"></span>';
-  });
-  /* the tail of the Q stays still, on top of its gear */
-  html+='<img class="logo-tail" alt="" src="'+src+'" style="width:'+(128000/W)+'%;left:'+(-X/W*100)+'%;top:'+(-Y/H*100)+'%;clip-path:polygon(58.125% 64.722%,58.516% 63.889%,59.141% 63.333%,59.922% 63.333%,61.016% 63.889%,61.875% 64.722%,61.875% 68.333%,58.125% 68.333%)">';
-  /* glint: a band of light that only shows on the lettering */
-  /* drawn in SVG, not with CSS mask-image, so that it also works when the page is opened as a local file */
-  const g='logoGlint'+n;
-  html+='<svg class="logo-glint" viewBox="'+[X,Y,W,H].join(' ')+'" aria-hidden="true"><linearGradient id="'+g+'g" gradientUnits="userSpaceOnUse" x1="560" y1="398" x2="720" y2="468"><stop offset="0" stop-color="#fffce6" stop-opacity="0"/><stop offset=".5" stop-color="#fffce6" stop-opacity=".9"/><stop offset="1" stop-color="#fffce6" stop-opacity="0"/></linearGradient><mask id="'+g+'m" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="356" width="1280" height="155"><image href="'+src+'" width="1280" height="720"/></mask><g mask="url(#'+g+'m)"><rect x="440" y="356" width="400" height="155" fill="url(#'+g+'g)"/></g></svg>';
-  box.setAttribute('role','img');box.setAttribute('aria-label',img.alt);
-  box.innerHTML=html;box.classList.add('animated');
- }
- document.querySelectorAll('.logo-crop').forEach((box,n)=>{
-  const img=box.querySelector('img');
-  if(img.complete&&img.naturalWidth)build(box,img,n);
-  else img.addEventListener('load',()=>build(box,img,n),{once:true});
- });
-})();
-</script>
+<script src="./assets/animations.js"></script>
+<script src="./assets/achievements.js"></script>
+<script src="./assets/shop.js"></script>
+<script src="./assets/progression.js"></script>
+<script src="./assets/leaderboard.js"></script>
+<script src="./assets/homepage.js?v=12b2"></script>
+<script src="./assets/scores.js?v=9d1"></script>
+<script src="./assets/auth.js?v=8g1"></script>
 <script src="./assets/version.js"></script>
 <footer class="site-version">Cipher Quest v<span id="siteVersion"></span><span id="siteUpdated"></span></footer>
 <script>
@@ -386,88 +347,25 @@ const LABELS={codes:'Scripts & Codes',languages:'Languages',culture:'Culture'};
 const CATEGORY_TOTALS={codes:0,languages:0,culture:0};
 PUZZLES.forEach(([, , , , cat])=>{if(CATEGORY_TOTALS[cat]!==undefined)CATEGORY_TOTALS[cat]++;});
 const RANKS=[['Alphabet Apprentice','🔤'],['Word Wrangler','📚'],['Cipher Cadet','🔐'],['Pattern Spotter','🔍'],['Code Cracker','🗝️'],['Etymology Explorer','🧭'],['Syntax Sleuth','🕵️'],['Polyglot Detective','🌐'],['Master Decipherer','🧠'],['Rosetta Master','👑']];
-const STICKER_BASE='./cosmetics/';
 /* Difficulty is the optional 7th value of a PUZZLES row: 'medium', 'hard' or 'extreme' (default 'easy'). */
 const DIFFICULTY_BY_ID=Object.fromEntries(PUZZLES.map(row=>[row[0],row[6]||'easy']));
 const DIFFICULTY_TOTALS={easy:0,medium:0,hard:0,extreme:0};
 Object.values(DIFFICULTY_BY_ID).forEach(d=>{DIFFICULTY_TOTALS[d]++;});
 const DIFFICULTY_NAMES={easy:'Easy',medium:'Medium',hard:'Hard',extreme:'Extreme'};
-const half=n=>Math.ceil(n/2);
-/* "All" and "half" goals stay locked while there is nothing to count. */
-const reached=(have,need)=>need>0&&have>=need;
-const eachCategory=(s,n)=>Object.keys(CATEGORY_TOTALS).every(c=>s.byCategory[c]>=n);
-function ach(id,file,fallback,name,desc,check){return{id,sticker:STICKER_BASE+'achievement'+file+'.png',fallback,name,desc,check};}
-const ACHIEVEMENTS=[
- ach('first_steps',1,'🧩','First Steps','Solve your first puzzle',s=>s.solvedCount>=1),
- ach('getting_started',2,'🚀','Getting Started','Solve 3 puzzles',s=>s.solvedCount>=3),
- ach('clue_collector',3,'🔎','Clue Collector','Solve 5 puzzles',s=>s.solvedCount>=5),
- ach('polyglot_trio',4,'🌐','Polyglot Trio','Solve 1 puzzle from each category',s=>eachCategory(s,1)),
- ach('polyglot_explorer',5,'🧭','Polyglot Explorer','Solve 2 puzzles from each category',s=>eachCategory(s,2)),
- ach('momentum_starter',6,'⚡','Momentum Starter','Score 200+ points',s=>s.totalPoints>=200),
- ach('score_hunter',7,'🎯','Score Hunter','Score 500+ points',s=>s.totalPoints>=500),
- ach('shopaholic',19,'🛍️','Shopaholic','Buy every item in the shop',s=>reached(s.shop.owned,s.shop.total)),
- ach('double_digits',16,'🔟','Double Digits','Solve 10 puzzles',s=>s.solvedCount>=10),
- ach('polyglot_ambassador',8,'🤝','Polyglot Ambassador','Solve 3 puzzles from each category',s=>eachCategory(s,3)),
- ach('polyglot_master',21,'🌍','Polyglot Master','Solve 5 puzzles from each category',s=>eachCategory(s,5)),
- ach('thousand_point_club',15,'💯','Thousand-Point Club','Score 1000+ points',s=>s.totalPoints>=1000),
- ach('culture_master',22,'🏛️','Culture Master','Solve all Culture puzzles',s=>reached(s.byCategory.culture,CATEGORY_TOTALS.culture)),
- ach('culture_explorer',21,'🎭','Culture Explorer','Solve half of the Culture puzzles',s=>reached(s.byCategory.culture,half(CATEGORY_TOTALS.culture))),
- ach('language_explorer',21,'🔤','Language Explorer','Solve half of the Languages puzzles',s=>reached(s.byCategory.languages,half(CATEGORY_TOTALS.languages))),
- ach('language_master',22,'📚','Language Master','Solve all Languages puzzles',s=>reached(s.byCategory.languages,CATEGORY_TOTALS.languages)),
- ach('cipher_explorer',21,'🔐','Script and Cipher Explorer','Solve half of the Scripts & Codes puzzles',s=>reached(s.byCategory.codes,half(CATEGORY_TOTALS.codes))),
- ach('cipher_master',22,'🗝️','Script and Cipher Master','Solve all Scripts & Codes puzzles',s=>reached(s.byCategory.codes,CATEGORY_TOTALS.codes)),
- ach('halfway_hero',22,'💎','Halfway Hero','Solve half of all puzzles',s=>reached(s.solvedCount,half(PUZZLES.length))),
- ach('puzzle_master',23,'👑','Puzzle Master','Solve all puzzles',s=>reached(s.solvedCount,PUZZLES.length)),
- ach('perfect_solver',24,'⭐','Perfect Solver','Solve all puzzles without using any hints',s=>s.noHints&&reached(s.solvedCount,PUZZLES.length))
-];
-[
- ['medium',[['stepping_up','Stepping Up',9],['steady_climber','Steady Climber',10],['medium_trailblazer','Medium Trailblazer',22],['medium_conqueror','Medium Conqueror',23]]],
- ['hard',[['into_the_deep','Into the Deep',11],['hardened_solver','Hardened Solver',12],['hard_trailblazer','Hard Trailblazer',22],['hard_conqueror','Hard Conqueror',23]]],
- ['extreme',[['edge_of_madness','Edge of Madness',13],['beyond_limits','Beyond Limits',14],['extreme_trailblazer','Extreme Trailblazer',22],['extreme_conqueror','Extreme Conqueror',23]]]
-].forEach(([level,[first,three,most,all]])=>{
- const total=DIFFICULTY_TOTALS[level],done=s=>s.byDifficulty[level];
- ACHIEVEMENTS.push(
-  ach(first[0],first[2],'🥉',first[1],'Solve your first '+level+' puzzle',s=>done(s)>=1),
-  ach(three[0],three[2],'🥈',three[1],'Solve 3 '+level+' puzzles',s=>done(s)>=3),
-  ach(most[0],most[2],'🥇',most[1],'Solve half of the '+level+' puzzles',s=>reached(done(s),half(total))),
-  ach(all[0],all[2],'🏆',all[1],'Solve all '+level+' puzzles',s=>reached(done(s),total))
- );
-});
-ACHIEVEMENTS.push(
- ach('first_purchase',17,'🪙','First Purchase','Buy your first item from the shop',s=>s.shop.owned>=1),
- ach('window_shopper',18,'🪟','Window Shopper','Buy half of the items in the shop',s=>reached(s.shop.owned,half(s.shop.total))),
- ach('animal_lover',21,'🐾','Animal lover','Buy every avatar in the shop',s=>reached(s.shop.avatarsOwned,s.shop.avatars)),
- ach('perfectionist',24,'🏅','Perfectionist','Unlock every other achievement',s=>ACHIEVEMENTS.every(a=>a.id==='perfectionist'||a.check(s)))
-);
+const {ACHIEVEMENTS,achievementProgress}=window.CipherQuestAchievements.create({PUZZLES,CATEGORY_TOTALS,DIFFICULTY_TOTALS});
 const TOTAL_MAX = window.CipherQuestConfig.totalMaxPoints;
 const PUZZLE_COUNT = window.CipherQuestConfig.puzzleCount;
 const COUNTS={puzzles:PUZZLE_COUNT,points:TOTAL_MAX,ranks:RANKS.length};
 document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=COUNTS[el.dataset.count];});
-function rankThreshold(i){return Math.ceil(TOTAL_MAX*(i+1)/RANKS.length);}
+function rankThreshold(i){return window.CipherQuestProgression.rankThreshold(i,TOTAL_MAX,RANKS.length);}
 const $=id=>document.getElementById(id);
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
-function markInternalNav(){try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}}
+function markInternalNav(){window.CipherQuestAuth.markInternalNav(NAV_KEY);}
 
-function bindDetailsToggle(detailsEl,summaryEl,showText,hideText){
- if(!detailsEl||!summaryEl)return;
- const sync=()=>{summaryEl.textContent=detailsEl.open?hideText:showText;};
- detailsEl.addEventListener('toggle',sync);
- sync();
-}
+const DIFFICULTY_TAB_KEY='cipherquest_selected_difficulty_v1';
+const {bindDetailsToggle,restoreDifficultyTab,rememberDifficultyTab,matchesFilter,comparePuzzleCards,updateTrackerToggle,updateFilterButtons}=window.CipherQuestHomepage.create({KEY:DIFFICULTY_TAB_KEY,names:DIFFICULTY_NAMES});
 bindDetailsToggle($('achievementsReveal'),$('achievementsSummary'),'Show badges','Hide badges');
 bindDetailsToggle($('leaderboardReveal'),$('leaderboardSummary'),'Show leaderboard','Hide leaderboard');
-
-// Keep the selected difficulty while navigating between homepage and puzzles.
-const DIFFICULTY_TAB_KEY='cipherquest_selected_difficulty_v1';
-function restoreDifficultyTab(){
- try{
-  const saved=sessionStorage.getItem(DIFFICULTY_TAB_KEY);
-  return Object.hasOwn(DIFFICULTY_NAMES,saved)?saved:'easy';
- }catch(_){return 'easy';}
-}
-function rememberDifficultyTab(level){
- try{sessionStorage.setItem(DIFFICULTY_TAB_KEY,level);}catch(_){}
-}
 let activeFilter='all',activeSort='number',activeShopCategory='all',activeDifficultyTab=restoreDifficultyTab();
 let trackerCollapsed=matchMedia('(max-width: 600px)').matches;
 const grid=$('puzzleGrid'),slots=$('clueSlots'),tierTracker=$('tierTracker'),toggleTrackerBtn=$('toggleTrackerBtn');
@@ -545,11 +443,7 @@ function syncEmberSparks(){
 
 function setTrackerCollapsed(collapsed){
  trackerCollapsed=!!collapsed;
- if(tierTracker)tierTracker.classList.toggle('collapsed',trackerCollapsed);
- if(toggleTrackerBtn){
-  toggleTrackerBtn.setAttribute('aria-expanded',String(!trackerCollapsed));
-  toggleTrackerBtn.textContent=trackerCollapsed?'Show slots':'Hide slots';
- }
+ updateTrackerToggle(tierTracker,toggleTrackerBtn,trackerCollapsed);
 }
 if(toggleTrackerBtn){
  toggleTrackerBtn.addEventListener('click',()=>setTrackerCollapsed(!trackerCollapsed));
@@ -572,41 +466,21 @@ PUZZLES.forEach(([id,title,file,description,category],i)=>{
 });
 $('adminLink').addEventListener('click',markInternalNav);
 $('statsLink').addEventListener('click',markInternalNav);
-function getPuzzleStatus(id,points,maxPts){
- const done=maxPts>0&&points>=maxPts;
- if(done)return 'completed';
- if(points>0)return 'in_progress';
- return 'not_started';
-}
-function matchesFilter(id,category,status){
- if(activeFilter==='all')return true;
- if(activeFilter==='not_started'||activeFilter==='in_progress'||activeFilter==='completed')return status===activeFilter;
- return category===activeFilter;
-}
+const getPuzzleStatus = window.CipherQuestProgression.getPuzzleStatus;
 function applyFilterAndSort(pointsById){
  const matched=[];
+ const solvedByLevel=window.CipherQuestHomepage.countSolvedByDifficulty(PUZZLES,DIFFICULTY_BY_ID,pointsById,getPuzzleMax,safeNumber,getPuzzleStatus,DIFFICULTY_NAMES);
  for(let i=0;i<PUZZLES.length;i++){
   const [id,title,, ,category]=PUZZLES[i];
   const maxPts=getPuzzleMax(id);
   const pts=safeNumber(pointsById[id],maxPts);
   const status=getPuzzleStatus(id,pts,maxPts);
-  const visible=matchesFilter(id,category,status);
+  const visible=matchesFilter(activeFilter,category,status);
   const slot=slots.children[i];
   if(slot)slot.classList.toggle('filtered-out',!visible);
   if(visible)matched.push({id,title,index:i,solvers:Number(solveCounts[id]||0)});
  }
- matched.sort((a,b)=>{
-  if(activeSort==='alpha')return a.title.localeCompare(b.title,undefined,{sensitivity:'base'})||a.index-b.index;
-  if(activeSort==='popular'){
-   if(!solveCountsLoaded)return a.index-b.index;
-   return (b.solvers-a.solvers)||a.index-b.index;
-  }
-  if(activeSort==='least_solved'){
-   if(!solveCountsLoaded)return a.index-b.index;
-   return (a.solvers-b.solvers)||a.index-b.index;
-  }
-  return a.index-b.index;
- });
+ matched.sort((a,b)=>comparePuzzleCards(a,b,activeSort,solveCountsLoaded));
  const frag=document.createDocumentFragment();
  const byLevel={};
  Object.keys(DIFFICULTY_NAMES).forEach(level=>{
@@ -619,7 +493,7 @@ function applyFilterAndSort(pointsById){
  Object.entries(DIFFICULTY_NAMES).forEach(([level,label])=>{
   const count=(byLevel[level]||[]).length;
   const totalInLevel=DIFFICULTY_TOTALS[level];
-    const solvedInLevel=PUZZLES.filter(([id])=>DIFFICULTY_BY_ID[id]===level&&getPuzzleStatus(id,safeNumber(pointsById[id],getPuzzleMax(id)),getPuzzleMax(id))==='completed').length;
+    const solvedInLevel=solvedByLevel[level]||0;
     const tab=node('button','difficulty-tab'+(activeDifficultyTab===level?' active':''));
     tab.appendChild(node('span','',label+' ('+count+')'));
     tab.appendChild(node('span','diff-progress',solvedInLevel+' / '+totalInLevel+' solved'));
@@ -638,7 +512,7 @@ function applyFilterAndSort(pointsById){
 
     const activeGroup=byLevel[activeDifficultyTab]||[];
    const levelTotal=DIFFICULTY_TOTALS[activeDifficultyTab];
-   const levelSolved=PUZZLES.filter(([id])=>DIFFICULTY_BY_ID[id]===activeDifficultyTab&&getPuzzleStatus(id,safeNumber(pointsById[id],getPuzzleMax(id)),getPuzzleMax(id))==='completed').length;
+   const levelSolved=solvedByLevel[activeDifficultyTab]||0;
    const summary=node('div','difficulty-summary');
    const summaryTop=node('div','difficulty-summary-top');
    summaryTop.appendChild(node('span','',DIFFICULTY_NAMES[activeDifficultyTab]+' progress'));
@@ -673,11 +547,7 @@ function applyFilterAndSort(pointsById){
 }
 function setFilter(nextFilter){
  activeFilter=nextFilter;
- $('filterPills').querySelectorAll('.filter-btn').forEach(btn=>{
-  const isActive=btn.dataset.filter===activeFilter;
-  btn.classList.toggle('active',isActive);
-  btn.setAttribute('aria-pressed',String(isActive));
- });
+ updateFilterButtons($('filterPills'),activeFilter);
  renderScores();
 }
 $('filterPills').addEventListener('click',e=>{
@@ -697,6 +567,7 @@ let solveCounts={},solveCountsLoaded=false,lastCounts=0;
 let cosmeticsState={walletBalance:null,equippedAvatarId:null,equippedFrameId:null,catalog:[],owned:new Map()};
 
 const ACH_SEEN_PREFIX='cipherquest_seen_achievements_v2_';
+const ACH_ELIGIBILITY_PREFIX='cipherquest_achievement_eligibility_v1_';
 let lastAchStats=null,cosmeticsLoadedFor=null,hintsLoadedFor=null;
 const achSeenMemory={};
 let achQueue=[];
@@ -719,6 +590,14 @@ function writeSeenAchievements(set){
  const key=getAchSeenKey();
  achSeenMemory[key]=Array.from(set);
  try{localStorage.setItem(key,JSON.stringify(achSeenMemory[key]));}catch(_){}
+}
+function readAchievementEligibility(){
+ const key=ACH_ELIGIBILITY_PREFIX+(currentUserId||'guest');
+ try{const data=JSON.parse(localStorage.getItem(key));return data&&typeof data==='object'&&!Array.isArray(data)?data:null;}catch(_){return null;}
+}
+function writeAchievementEligibility(states){
+ const key=ACH_ELIGIBILITY_PREFIX+(currentUserId||'guest');
+ try{localStorage.setItem(key,JSON.stringify(states));}catch(_){}
 }
 function playAchievementFanfare(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -839,78 +718,11 @@ $('achCelebViewBtn')?.addEventListener('click',()=>closeAchievementModal(true));
 $('achCelebBackdrop')?.addEventListener('click',e=>{if(e.target===e.currentTarget)closeAchievementModal(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&achShowing)closeAchievementModal(false);});
 
-function readTabs(){
- try{
-  const raw=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');
-  const now=Date.now();
-  const clean={};
-  if(raw&&typeof raw==='object'){
-   Object.keys(raw).forEach(k=>{
-    if(Number(raw[k])&&now-Number(raw[k])<TAB_STALE_MS)clean[k]=Number(raw[k]);
-   });
-  }
-  return clean;
- }catch(_){return {};}
-}
-function touchTab(){
- try{
-  sessionStorage.removeItem(NAV_KEY);
-  const tabs=readTabs();
-  tabs[TAB_ID]=Date.now();
-  localStorage.setItem(TABS_KEY,JSON.stringify(tabs));
- }catch(_){}
-}
-function removeTab(){
- try{
-  const tabs=readTabs();
-  delete tabs[TAB_ID];
-  localStorage.setItem(TABS_KEY,JSON.stringify(tabs));
-  return Object.keys(tabs).length;
- }catch(_){return 0;}
-}
-function clearAllLocalSiteData(keepSupabaseSessionInTab=false){
- try{
-  const keysToRemove=[];
-  for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);
-   if(!k||k===TABS_KEY||k===LOGOUT_SIGNAL_KEY)continue;
-   if(
-    k===SCORE_KEY||
-    k===OWNER_KEY||
-    k===PUZZLE1_GUEST_KEY||
-    EXTRA_GUEST_KEYS.includes(k)||
-    k.startsWith('puzzlehub_')||
-    k.startsWith(PUZZLE1_BACKUP_PREFIX)||
-    k.endsWith('_scored_answers_v1_guest')||
-    k.endsWith('_scored_answers_v2_guest')||
-    k.endsWith('_scored_answers_v6_guest')||
-    k.endsWith('_scored_answers_v7_guest')||
-    k.endsWith('_scored_answers_v8_guest')||
-    k.endsWith('_answers_v1_guest')||
-    k.endsWith('_answers_v2_guest')||
-    k.endsWith('_answers_v5_guest')||
-    (!keepSupabaseSessionInTab&&k.startsWith('sb-'))
-   ){
-    keysToRemove.push(k);
-   }
-  }
-  keysToRemove.forEach(k=>localStorage.removeItem(k));
- }catch(_){}
- try{
-  if(!keepSupabaseSessionInTab){
-   const sKeys=[];
-   for(let i=0;i<sessionStorage.length;i++){
-    const k=sessionStorage.key(i);
-    if(k&&(k.startsWith('sb-')||k.startsWith('puzzlehub_')))sKeys.push(k);
-   }
-   sKeys.forEach(k=>sessionStorage.removeItem(k));
-  }
- }catch(_){}
-}
-function emitLogoutSignal(){
- try{localStorage.setItem(LOGOUT_SIGNAL_KEY,TAB_ID+':'+Date.now());}catch(_){}
-}
-function isRecentInternalNav(){try{const ts=Number(sessionStorage.getItem(NAV_KEY)||'0');return !!(ts&&Date.now()-ts<5000);}catch(_){return false;}}
+const {readTabs,touchTab,removeTab,asEmail,clearAllLocalSiteData,emitLogoutSignal,isRecentInternalNav}=window.CipherQuestAuth.create({
+ TABS_KEY,TAB_ID,TAB_STALE_MS,NAV_KEY,USERNAME_EMAIL_DOMAIN,
+ LOGOUT_SIGNAL_KEY,SCORE_KEY,OWNER_KEY,PUZZLE1_GUEST_KEY,EXTRA_GUEST_KEYS,PUZZLE1_BACKUP_PREFIX
+});
+
 function noteWindowClose(){
  if(isRecentInternalNav()||!currentUserId)return;
  if(removeTab()===0){
@@ -928,129 +740,20 @@ function finishCloseLogout(){
  }catch(_){}
 }
 
-function message(text,kind='error'){const el=$('authMessage');el.textContent=text;el.className='msg-box visible '+kind;}
-function passwordMessage(text,kind='error'){const el=$('forcePasswordMessage');el.textContent=text;el.className='msg-box visible '+kind;}
-function syncMessage(text,kind='info'){const el=$('syncStatus');el.textContent=text;$('syncPanel').className='sync-status '+kind;$('retrySyncBtn').style.display=kind==='error'?'inline-flex':'none';$('syncPanel').style.display=kind==='error'?'block':'none';}
-function shopMessage(text,kind='success'){const el=$('shopMessage');if(!el)return;if(!text){el.textContent='';el.className='shop-msg';return;}el.textContent=text;el.className='shop-msg visible '+kind;}
-function mode(value){mustChangePassword=false;pendingSession=null;$('forcePasswordView').style.display='none';$('loginForm').style.display=value==='signin'?'block':'none';$('signupForm').style.display=value==='signup'?'block':'none';$('tabSignIn').classList.toggle('active',value==='signin');$('tabSignUp').classList.toggle('active',value==='signup');$('authTitle').textContent=value==='signin'?'Sign In':'Create Account';$('authSubtitle').textContent=value==='signin'?'Log in with your username and password.':'Choose a username and password to create your account.';$('authMessage').className='msg-box';}
-function showForcePasswordView(session){pendingSession=session;mustChangePassword=true;clearTimeout(syncTimer);delete document.documentElement.dataset.prepaintAuth;$('authView').style.display='none';$('homeView').style.display='none';$('forcePasswordView').style.display='block';$('newPasswordInput').value='';$('confirmNewPasswordInput').value='';$('forcePasswordMessage').className='msg-box';$('newPasswordInput').focus();}
-function asEmail(s){return s.trim().toLowerCase()+'@'+USERNAME_EMAIL_DOMAIN;}
-function getPuzzleMax(id,entry){const savedMax=Number(entry&&entry.max);if(Number.isFinite(savedMax)&&savedMax>0)return savedMax;return PUZZLE_MAX[id]||DEFAULT_MAX_POINTS;}
-function safeNumber(v,max=DEFAULT_MAX_POINTS){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(max,n)):0;}
-function readLocalPoints(){
- let saved={};
- try{const v=localStorage.getItem(SCORE_KEY);saved=v?JSON.parse(v):{};if(!saved||typeof saved!=='object'||Array.isArray(saved))saved={};}catch(e){console.warn('Invalid shared score data:',e);}
- const result={};
- for(const [id] of PUZZLES){
-  const entry=saved[id]||{};
-  const maxPts=getPuzzleMax(id,entry);
-  let points=safeNumber(entry.points,maxPts);
-  if(entry.q&&typeof entry.q==='object'){
-   const fromQuestions=Object.values(entry.q).reduce((sum,n)=>sum+(Number.isFinite(Number(n))?Math.max(0,Number(n)):0),0);
-   points=Math.max(points,safeNumber(fromQuestions,maxPts));
-  }
-  result[id]=points;
- }
- try{
-  if(currentUserId&&!fallbackAllowed)return result;
-  const progress=JSON.parse(localStorage.getItem(PUZZLE1_GUEST_KEY)||'null');
-  if(progress&&progress.scores){
-   const q=progress.scores;
-   const fromPuzzle1=Math.min(10,Math.max(0,Number(q.q1)||0))+Math.min(10,Math.max(0,Number(q.q2)||0))+Math.min(20,Math.max(0,Number(q.q3)||0));
-   result.rats=Math.max(result.rats,safeNumber(fromPuzzle1,getPuzzleMax('rats',saved.rats)));
-  }
- }catch(e){console.warn('Puzzle 1 backup progress could not be read:',e);}
- return result;
-}
-const SYNC_MARK_PREFIX='puzzlehub_synced_v1_';
-function readSyncMarks(userId){try{const v=JSON.parse(localStorage.getItem(SYNC_MARK_PREFIX+userId)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return {};}}
-function writeSyncMarks(userId,marks){try{localStorage.setItem(SYNC_MARK_PREFIX+userId,JSON.stringify(marks));}catch(_){}}
-function reconcileLocalWithServer(userId,nextServerPoints){
- try{
-  const marks=readSyncMarks(userId);
-  const wiped=[];
-  for(const [id] of PUZZLES){
-   const serverPts=safeNumber(nextServerPoints[id],getPuzzleMax(id));
-   if(serverPts<safeNumber(marks[id],getPuzzleMax(id)))wiped.push(id);
-   marks[id]=serverPts;
-  }
-  writeSyncMarks(userId,marks);
-  if(!wiped.length)return;
-  const raw=localStorage.getItem(SCORE_KEY);
-  const saved=raw?JSON.parse(raw):{};
-  const nextSaved=saved&&typeof saved==='object'&&!Array.isArray(saved)?{...saved}:{};
-  for(const id of wiped){
-   const serverPts=safeNumber(nextServerPoints[id],getPuzzleMax(id));
-   if(serverPts===0)delete nextSaved[id];
-   else nextSaved[id]={...(nextSaved[id]||{}),points:serverPts,q:{}};
-  }
-  localStorage.setItem(SCORE_KEY,JSON.stringify(nextSaved));
-  if(userId)localStorage.setItem('puzzlehub_scores_backup_'+userId,JSON.stringify(nextSaved));
-  if(wiped.includes('rats')&&safeNumber(nextServerPoints.rats,getPuzzleMax('rats'))===0){
-   try{
-    const p1Raw=localStorage.getItem(PUZZLE1_GUEST_KEY);
-    if(p1Raw){
-     const p1=JSON.parse(p1Raw);
-     if(p1&&p1.scores&&(Number(p1.scores.q1)||Number(p1.scores.q2)||Number(p1.scores.q3))){
-      p1.scores={q1:0,q2:0,q3:0};
-      localStorage.setItem(PUZZLE1_GUEST_KEY,JSON.stringify(p1));
-     }
-    }
-    if(userId)localStorage.removeItem(PUZZLE1_BACKUP_PREFIX+userId);
-   }catch(_){}
-  }
- }catch(e){console.warn('Could not reconcile local scores with server:',e);}
-}
-function claimLocalScores(id){
- try{
-  const owner=localStorage.getItem(OWNER_KEY);
-  fallbackAllowed=!owner||owner===id;
-  if(owner&&owner!==id){
-   const current=localStorage.getItem(SCORE_KEY);
-   if(current)localStorage.setItem('puzzlehub_scores_backup_'+owner,current);
-   const savedForUser=localStorage.getItem('puzzlehub_scores_backup_'+id);
-   if(savedForUser)localStorage.setItem(SCORE_KEY,savedForUser);
-   else localStorage.removeItem(SCORE_KEY);
+const message = window.CipherQuestAuth.ui.message;
+const passwordMessage = window.CipherQuestAuth.ui.passwordMessage;
+const syncMessage = window.CipherQuestScores.syncMessage;
+const shopMessage = window.CipherQuestShop.shopMessage;
+function mode(value){mustChangePassword=false;pendingSession=null;window.CipherQuestAuth.ui.mode(value);}
+function showForcePasswordView(session){pendingSession=session;mustChangePassword=true;clearTimeout(syncTimer);window.CipherQuestAuth.ui.showForcePasswordView();}
 
-   const p1Current=localStorage.getItem(PUZZLE1_GUEST_KEY);
-   if(p1Current)localStorage.setItem(PUZZLE1_BACKUP_PREFIX+owner,p1Current);
-   const p1ForUser=localStorage.getItem(PUZZLE1_BACKUP_PREFIX+id);
-   if(p1ForUser)localStorage.setItem(PUZZLE1_GUEST_KEY,p1ForUser);
-   else localStorage.removeItem(PUZZLE1_GUEST_KEY);
-  }
-  localStorage.setItem(OWNER_KEY,id);
- }catch(e){syncMessage('Browser storage unavailable. Progress may not be saved.','error');}
-}
+const SYNC_MARK_PREFIX='puzzlehub_synced_v1_';
+const {getPuzzleMax,safeNumber,readLocalPoints,readSyncMarks,writeSyncMarks,fetchCloudScores,reconcileLocalWithServer,claimLocalScores,loadCloudScoreState,runScoreRefresh}=window.CipherQuestScores.create({
+ PUZZLES,PUZZLE_MAX,DEFAULT_MAX_POINTS,SCORE_KEY,PUZZLE1_GUEST_KEY,SYNC_MARK_PREFIX,OWNER_KEY,PUZZLE1_BACKUP_PREFIX,
+ getState:()=>({currentUserId,fallbackAllowed}),setFallbackAllowed:value=>{fallbackAllowed=value;}
+});
 function rankIndex(total){let idx=-1;for(let i=0;i<RANKS.length;i++){if(total>=rankThreshold(i))idx=i;}return idx;}
   // Progress is derived from the same statistics as the achievement checks.
-  function achievementProgress(a,s){
-   const id=a.id,shop=s.shop||{total:0,owned:0,avatars:0,avatarsOwned:0};
-   const metric=(have,need)=>({have:Math.max(0,Number(have)||0),need:Math.max(0,Number(need)||0)});
-   const solvedGoals={first_steps:1,getting_started:3,clue_collector:5,double_digits:10,halfway_hero:half(PUZZLES.length),puzzle_master:PUZZLES.length,perfect_solver:PUZZLES.length};
-   if(Object.hasOwn(solvedGoals,id)){
-    if(id==='perfect_solver'&&!s.noHints)return {have:s.solvedCount,need:PUZZLES.length,note:'Hints used: no-hint condition not met'};
-    return metric(s.solvedCount,solvedGoals[id]);
-   }
-   const pointGoals={momentum_starter:200,score_hunter:500,thousand_point_club:1000};
-   if(Object.hasOwn(pointGoals,id))return metric(s.totalPoints,pointGoals[id]);
-   const categoryGoals={culture_explorer:['culture',half(CATEGORY_TOTALS.culture)],culture_master:['culture',CATEGORY_TOTALS.culture],language_explorer:['languages',half(CATEGORY_TOTALS.languages)],language_master:['languages',CATEGORY_TOTALS.languages],cipher_explorer:['codes',half(CATEGORY_TOTALS.codes)],cipher_master:['codes',CATEGORY_TOTALS.codes]};
-   if(categoryGoals[id]){const [cat,need]=categoryGoals[id];return metric(s.byCategory[cat],need);}
-   const eachGoals={polyglot_trio:1,polyglot_explorer:2,polyglot_ambassador:3,polyglot_master:5};
-   if(Object.hasOwn(eachGoals,id)){
-    const n=eachGoals[id];return metric(Object.keys(CATEGORY_TOTALS).reduce((sum,c)=>sum+Math.min(n,s.byCategory[c]),0),n*Object.keys(CATEGORY_TOTALS).length);
-   }
-   if(id==='first_purchase')return metric(shop.owned,1);
-   if(id==='window_shopper')return metric(shop.owned,half(shop.total));
-   if(id==='shopaholic')return metric(shop.owned,shop.total);
-   if(id==='animal_lover')return metric(shop.avatarsOwned,shop.avatars);
-   if(id==='perfectionist')return metric(ACHIEVEMENTS.filter(x=>x.id!=='perfectionist'&&x.check(s)).length,ACHIEVEMENTS.length-1);
-   for(const level of ['medium','hard','extreme']){
-    const names={medium:['stepping_up','steady_climber','medium_trailblazer','medium_conqueror'],hard:['into_the_deep','hardened_solver','hard_trailblazer','hard_conqueror'],extreme:['edge_of_madness','beyond_limits','extreme_trailblazer','extreme_conqueror']};
-    const index=names[level].indexOf(id);
-    if(index!==-1){const need=[1,3,half(DIFFICULTY_TOTALS[level]),DIFFICULTY_TOTALS[level]][index];return metric(s.byDifficulty[level],need);}
-   }
-   return null;
-  }
   function renderAchievements(stats){
  const gridEl=$('achievementsGrid');
  const countEl=$('achievementsCount');
@@ -1085,33 +788,39 @@ function rankIndex(total){let idx=-1;for(let i=0;i<RANKS.length;i++){if(total>=r
  gridEl.replaceChildren(frag);
  if(countEl)countEl.textContent=unlockedCount+' / '+ACHIEVEMENTS.length+' unlocked';
 
- /* Wait for cloud scores and shop data before deciding what is new. */
- if(!currentUserId||!hasServerScores||cosmeticsLoadedFor!==currentUserId)return;
- const seen=readSeenAchievements();
- if(!seen){writeSeenAchievements(new Set(unlockedIds));return;}
- const newlyUnlocked=ACHIEVEMENTS.filter(a=>unlockedIds.includes(a.id)&&!seen.has(a.id));
- if(newlyUnlocked.length){
-  newlyUnlocked.forEach(a=>{
-   seen.add(a.id);
-   achQueue.push({
-    sticker:a.sticker,
-    fallback:a.fallback,
-    name:a.name,
-    desc:a.desc,
-    unlockedCount,
-    totalPoints:stats.totalPoints
-   });
-  });
-  writeSeenAchievements(seen);
-  flushAchievementQueue();
+ /* Only compare achievement transitions once all relevant cloud data has loaded. */
+ if(!currentUserId||!hasServerScores||cosmeticsLoadedFor!==currentUserId||unlocksLoadedFor!==currentUserId)return;
+ const existingSeen=readSeenAchievements();
+ const seen=existingSeen||new Set(unlockedIds);
+ const previous=readAchievementEligibility();
+ const current=Object.fromEntries(ACHIEVEMENTS.map(a=>[a.id,unlockedIds.includes(a.id)]));
+ const shopMarker='shopaholic_acquired_puzzles_v2';
+ const shopEarned=current.shopaholic&&!!stats.shop?.ready;
+ // Only a genuinely uncelebrated award should produce a popup.
+  // An absent history on a new device is a baseline, not a new achievement.
+  const newShopCelebration=shopEarned&&existingSeen!==null&&!seen.has('shopaholic');
+ const newlyUnlocked=existingSeen?ACHIEVEMENTS.filter(a=>
+  current[a.id]&&a.id!=='shopaholic'&&(!seen.has(a.id)||(previous&&previous[a.id]===false))
+ ):[];
+ // Previously earned achievements can be celebrated again only after a recorded
+ // transition from incomplete to complete, never merely on another login.
+ if(newShopCelebration){
+  const shop=ACHIEVEMENTS.find(a=>a.id==='shopaholic');
+  if(shop)newlyUnlocked.push(shop);
  }
+ if(shopEarned){seen.add('shopaholic');seen.add(shopMarker);}
+ newlyUnlocked.forEach(a=>{
+  seen.add(a.id);
+  achQueue.push({
+   sticker:a.sticker,fallback:a.fallback,name:a.name,desc:a.desc,
+   unlockedCount,totalPoints:stats.totalPoints
+  });
+ });
+ writeSeenAchievements(seen);
+ writeAchievementEligibility(current);
+ if(newlyUnlocked.length)flushAchievementQueue();
 }
-function shopStats(){
- const items=(cosmeticsState.catalog||[]).filter(isPurchasableCosmetic);
- const avatars=items.filter(isAvatarCosmetic);
- const owned=list=>list.filter(c=>cosmeticsState.owned.has(c.id)).length;
- return{total:items.length,owned:owned(items),avatars:avatars.length,avatarsOwned:owned(avatars)};
-}
+const shopStats = () => window.CipherQuestShop.shopStats(cosmeticsState,isPurchasableCosmetic,isAvatarCosmetic,puzzleUnlocks.offers,puzzleUnlocks.bought,cosmeticsLoadedFor===currentUserId&&unlocksLoadedFor===currentUserId&&hasServerScores,serverPoints,getPuzzleMax,safeNumber);
 function refreshAchievements(){
  if(lastAchStats)renderAchievements({...lastAchStats,shop:shopStats()});
 }
@@ -1164,86 +873,14 @@ function announceUnlocks(){
 }
 let lockedIds=new Set();
 function lockReason(id,points,solved,hardSolved){
- const rule=UNLOCK_RULES[DIFFICULTY_BY_ID[id]];
- /* never lock a puzzle the player has bought or already scored on */
- if(points>0||puzzleUnlocks.bought.has(id))return '';
- /* an easy puzzle that is for sale in the shop stays locked until bought */
- if(!rule){const offer=puzzleUnlocks.offers.find(o=>o.puzzle_id===id);return offer?'Buy it in the shop for '+offer.price+' coins to unlock':'';}
- const more=Math.max(0,rule.solved-solved),needHard=Math.max(0,(rule.hard||0)-hardSolved);
- const parts=[];
- if(more)parts.push(more+' more puzzle'+(more===1?'':'s'));
- if(needHard)parts.push((more?'including ':'')+needHard+' Hard puzzle'+(needHard===1?'':'s'));
- return parts.length?'Solve '+parts.join(', ')+' to unlock':'';
+ return window.CipherQuestProgression.lockReason(id,points,solved,hardSolved,{UNLOCK_RULES,DIFFICULTY_BY_ID,puzzleUnlocks});
 }
-function updateNextQuest(pointsById){const title=$('continueQuestTitle'),desc=$('continueQuestDescription'),link=$('continueQuestLink');
- if(!title||!desc||!link)return;
- const unsolved=PUZZLES.filter(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))<getPuzzleMax(id));
- const unfinished=unsolved.filter(([id])=>!lockedIds.has(id));const next=unfinished.find(([id])=>safeNumber(pointsById[id],getPuzzleMax(id))>0)||unfinished[0];
- if(!next&&unsolved.length){
-  title.textContent='More puzzles are waiting';
-  desc.textContent='Solve more puzzles to unlock the next ones.';
-  link.style.display='none';link.removeAttribute('href');return;
- }
- if(!next){title.textContent='Quest Complete! 🎉';desc.textContent='Congratulations! You have solved all '+PUZZLE_COUNT+' puzzles.';
-  link.style.display='none';link.removeAttribute('href');return;
- }
- const [id,name,file,,category]=next;
- const pts=safeNumber(pointsById[id],getPuzzleMax(id));
- const started=pts>0;
- title.textContent=started?'Pick up where you left off':'Ready for your next puzzle?';
- desc.textContent=name+' · '+LABELS[category]+' · '+(started?'In progress ('+pts+' / '+getPuzzleMax(id)+' pts)':'Not started');
- link.textContent=(started?'Continue ':'Start ')+name+' →';
- link.href='./puzzles/'+encodeURIComponent(file);
- link.style.display='inline-flex';
+function updateNextQuest(pointsById){
+ window.CipherQuestHomepage.updateNextQuest(pointsById,{PUZZLES,lockedIds,safeNumber,getPuzzleMax,PUZZLE_COUNT,LABELS,DIFFICULTY_BY_ID,UNLOCK_RULES});
 }
   // Display objectives based on existing score, achievement and unlock data.
   function updateNextMission(stats){
-   const title=$('nextMissionTitle'),desc=$('missionDescription'),progress=$('missionProgressText'),percent=$('missionProgressPercent'),fill=$('missionProgressFill'),track=$('missionProgressTrack'),secondary=$('missionSecondary');
-   if(!title||!secondary)return;
-   const make=(kind,name,detail,have,need)=>({kind,name,detail,have:Math.max(0,have),need:Math.max(1,need)});
-   const solved=stats.solvedCount;
-   const difficulties=['medium','hard','extreme'];
-   const pending=difficulties.map(level=>{
-    const rule=UNLOCK_RULES[level];
-    if(!rule)return null;
-    const countRemaining=Math.max(0,rule.solved-solved);
-    const hardRemaining=Math.max(0,(rule.hard||0)-stats.byDifficulty.hard);
-    if(!countRemaining&&!hardRemaining)return null;
-    const requirement=rule.solved+(rule.hard||0);
-    const attained=Math.min(solved,rule.solved)+Math.min(stats.byDifficulty.hard,rule.hard||0);
-    const pieces=[];
-    if(countRemaining)pieces.push('solve '+countRemaining+' more puzzle'+(countRemaining===1?'':'s'));
-    if(hardRemaining)pieces.push('solve '+hardRemaining+' Hard puzzle'+(hardRemaining===1?'':'s'));
-    return make('unlock','🔓 Unlock '+DIFFICULTY_NAMES[level]+' Difficulty',pieces.join(' and ')+'.',attained,requirement);
-   }).filter(Boolean);
-   const achCandidates=ACHIEVEMENTS.filter(a=>!a.check(stats)).map(a=>{
-    const p=achievementProgress(a,stats);
-    if(!p||!p.need||p.note)return null;
-    // Skip objectives that depend on shop data until it has loaded.
-    if(['first_purchase','window_shopper','shopaholic','animal_lover'].includes(a.id)&&cosmeticsLoadedFor!==currentUserId)return null;
-    return {...make('achievement','🏅 '+a.name,'Earn the '+a.name+' badge.',Math.min(p.have,p.need),p.need),remaining:p.need-p.have};
-   }).filter(a=>a&&a.remaining>0).sort((a,b)=>(a.remaining/a.need-b.remaining/b.need)||(a.remaining-b.remaining));
-   // Encourage exploration of the least-completed puzzle category.
-   // Use proportions, not raw counts, because categories have different sizes.
-   const categories=Object.keys(CATEGORY_TOTALS).filter(c=>CATEGORY_TOTALS[c]>0&&stats.byCategory[c]<CATEGORY_TOTALS[c]);
-   categories.sort((a,b)=>stats.byCategory[a]/CATEGORY_TOTALS[a]-stats.byCategory[b]/CATEGORY_TOTALS[b]);
-   const category=categories.length?make('category','🧭 Explore '+LABELS[categories[0]],'Discover more puzzles in '+LABELS[categories[0]]+'.',stats.byCategory[categories[0]],CATEGORY_TOTALS[categories[0]]):null;
-   const primary=pending[0]||achCandidates[0]||category||make('complete','🎉 Quest Complete!','You have reached every available milestone.',1,1);
-   title.textContent=primary.name;desc.textContent=primary.detail;
-   const ratio=Math.max(0,Math.min(1,primary.have/primary.need));
-   progress.textContent=primary.have+' / '+primary.need+' completed';
-   percent.textContent=Math.round(ratio*100)+'%';fill.style.width=Math.round(ratio*100)+'%';track.setAttribute('aria-valuenow',String(Math.round(ratio*100)));
-   const extras=[];
-   if(primary.kind!=='achievement'&&achCandidates[0])extras.push(achCandidates[0]);
-   if(primary.kind==='achievement'&&achCandidates[1])extras.push(achCandidates[1]);
-   if(primary.kind!=='category'&&category)extras.push(category);
-   if(extras.length<2&&pending[1])extras.push(pending[1]);
-   secondary.replaceChildren();
-   extras.slice(0,2).forEach(m=>{
-    const card=node('div','mission-mini');card.appendChild(node('div','mission-mini-title',m.name));
-    card.appendChild(node('div','mission-mini-detail',m.have+' / '+m.need+' completed'));
-    secondary.appendChild(card);
-   });
+   window.CipherQuestHomepage.updateNextMission(stats,{UNLOCK_RULES,DIFFICULTY_NAMES,ACHIEVEMENTS,achievementProgress,cosmeticsLoadedFor,currentUserId,unlocksLoadedFor,CATEGORY_TOTALS,LABELS,node});
   }
   $('continueQuestLink').addEventListener('click',markInternalNav);
 function renderScores(){
@@ -1334,76 +971,8 @@ function renderScores(){
  $('rankIcon').textContent=idx>=0?RANKS[idx][1]:'🧩';$('rankTitle').textContent=idx>=0?RANKS[idx][0]:'Unranked';const hasNext=next<RANKS.length,floor=idx>=0?rankThreshold(idx):0,ceil=hasNext?rankThreshold(next):floor;$('rankNext').textContent=hasNext?(ceil-total)+' pts to '+RANKS[next][0]:'Top rank reached!';$('rankFill').style.width=(hasNext?Math.max(0,Math.min(100,Math.round((total-floor)/(ceil-floor)*100))):100)+'%';$('rankList').replaceChildren();RANKS.forEach(([title,icon],i)=>{const li=node('li',i===idx?'current':i<idx?'reached':'');li.appendChild(node('span','',icon));li.appendChild(node('span','rl-name',title+(i<=idx?' ✓':'')));li.appendChild(node('span','rl-pts',rankThreshold(i)+' pts ('+Math.round((i+1)*100/RANKS.length)+'%)'));$('rankList').appendChild(li);});
 }
 
-function isImageAssetRef(ref){
- if(!ref)return false;
- const s=String(ref).trim();
- return /^(https?:\/\/|data:image\/|blob:|\/|\.\.?\/)/i.test(s)||/\.(png|jpe?g|gif|webp|svg|avif)(\?.*)?$/i.test(s);
-}
-function framePreviewSvg(key){
- const palettes={
-  'frame-brass':{bg:'#fef3c7',stroke:'#b45309',accent:'#f59e0b',dash:''},
-  'frame-blueprint':{bg:'#e0f2fe',stroke:'#0284c7',accent:'#38bdf8',dash:'4 2'},
-  'frame-dispatch':{bg:'#ffe4e6',stroke:'#9f1239',accent:'#fb7185',dash:''},
-  'frame-gilded':{bg:'#fef9c3',stroke:'#d97706',accent:'#fde047',dash:''},
-  'frame-aurora':{bg:'#f3e8ff',stroke:'#7c3aed',accent:'#06b6d4',dash:''},
-  'frame-fire':{bg:'#450a0a',stroke:'#f97316',accent:'#fef08a',dash:''}
- };
- const p=palettes[key]||{bg:'#f8fafc',stroke:'#64748b',accent:'#94a3b8',dash:''};
- const dashAttr=p.dash?' stroke-dasharray="'+p.dash+'"':'';
- return 'data:image/svg+xml;utf8,'+encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">'
-  +'<rect x="2" y="2" width="40" height="40" rx="8" fill="'+p.bg+'" stroke="'+p.stroke+'" stroke-width="2.5"'+dashAttr+'/>'
-  +'<rect x="8" y="9" width="28" height="26" rx="4" fill="#ffffff" stroke="'+p.accent+'" stroke-width="1.5"/>'
-  +'<line x1="13" y1="16" x2="31" y2="16" stroke="'+p.stroke+'" stroke-width="2" stroke-linecap="round"/>'
-  +'<line x1="13" y1="22" x2="26" y2="22" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>'
-  +'</svg>'
- );
-}
-function makeAssetNode(ref,alt,cls,fallbackText='❔'){
- if(cls&&cls.includes('frame-swatch')){
-  const key=String(ref||'').trim();
-  const safeKey=/^frame-[a-z0-9-]+$/i.test(key)?key:'';
-  const img=node('img','shop-icon frame-swatch'+(safeKey?' '+safeKey:''));
-  img.src=framePreviewSvg(safeKey);
-  img.alt=alt||'Frame preview';
-  return img;
- }
- if(isImageAssetRef(ref)){
-  const img=node('img',cls||'');
-  img.src=ref;
-  img.alt=alt||'';
-  img.addEventListener('error',()=>{
-   const span=node('span',cls||'');
-   span.textContent=fallbackText;
-   span.setAttribute('aria-label',alt||'');
-   img.replaceWith(span);
-  },{once:true});
-  return img;
- }
- const span=node('span',cls||'');
- span.textContent=ref||fallbackText;
- span.setAttribute('aria-label',alt||'');
- return span;
-}
-function isAvatarCosmetic(item){
- const kind=String(item?.kind||'').toLowerCase();
- const id=String(item?.id||'').toLowerCase();
- return kind==='avatar'||id.startsWith('avatar_');
-}
-function isFrameCosmetic(item){
- const kind=String(item?.kind||'').toLowerCase();
- const id=String(item?.id||'').toLowerCase();
- const ref=String(item?.asset_ref||'').toLowerCase();
- return kind==='frame'||kind==='card_frame'||kind==='border'||id.startsWith('frame_')||id.startsWith('frame-')||ref.startsWith('frame-');
-}
-function isStickerCosmetic(item){
- const kind=String(item?.kind||'').toLowerCase();
- const id=String(item?.id||'').toLowerCase();
- return kind==='sticker'||id.startsWith('sticker_')||id.startsWith('sticker-');
-}
-function isPurchasableCosmetic(item){
- return isAvatarCosmetic(item)||isFrameCosmetic(item);
-}
+const {makeAssetNode,isAvatarCosmetic,isFrameCosmetic,isStickerCosmetic,isPurchasableCosmetic}=
+ window.CipherQuestShop.create({node});
 function setShopCategory(cat){
  activeShopCategory=cat==='stickers'?'all':(cat||'all');
  const tabs=$('shopTabs');
@@ -1693,28 +1262,45 @@ $('openShopBtn').addEventListener('click',()=>setShopOpen(true));
 $('closeShopBtn').addEventListener('click',()=>setShopOpen(false));
 $('shopBackdrop').addEventListener('click',()=>setShopOpen(false));
 
-function showLeaderboardMessage(text){$('lbList').replaceChildren();$('lbMessage').textContent=text;$('lbMessage').style.display='block';}
-function renderLeaderboard(rows){const list=$('lbList');list.replaceChildren();if(!rows.length){showLeaderboardMessage('Nobody is on the board yet. Solve a puzzle to be the first!');return;}$('lbMessage').style.display='none';rows.forEach((r,i)=>{const place=Number(r.place)||i+1;if(r.is_me&&i===rows.length-1&&place>10)list.appendChild(node('li','lb-gap','⋯'));const li=node('li','lb-row'+(r.is_me?' me':''));li.appendChild(node('span','lb-place',({1:'🥇',2:'🥈',3:'🥉'})[place]||'#'+place));const who=node('div');who.appendChild(node('span','lb-name',String(r.username||'Player')+(r.is_me?' (you)':'')));const ix=rankIndex(Number(r.total_points)||0);if(ix>=0)who.appendChild(node('span','lb-rank-title',RANKS[ix][1]+' '+RANKS[ix][0]));li.appendChild(who);li.appendChild(node('span','lb-pts',(Number(r.total_points)||0)+' pts'));list.appendChild(li);});}
-async function refreshLeaderboard(force=false){if(!client||!currentUserId||mustChangePassword)return;if(!force&&Date.now()-lastFetch<20000)return;const id=currentUserId,version=requestVersion;try{const {data,error}=await client.rpc('get_leaderboard',{max_rows:10});if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;if(error)throw error;lastFetch=Date.now();renderLeaderboard(data||[]);}catch(err){if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;console.warn('Leaderboard error:',err);showLeaderboardMessage('The leaderboard is unavailable right now. Please try again later.');syncMessage('The leaderboard could not be loaded right now. Your scores are safe.','error');}}
+const {showLeaderboardMessage,renderLeaderboard,refreshLeaderboard}=window.CipherQuestLeaderboard.create({
+ $,node,rankIndex,RANKS,
+ getState:()=>({client,currentUserId,mustChangePassword,lastFetch,requestVersion}),
+ setLastFetch:value=>{lastFetch=value;},syncMessage
+});
 async function loadSolveCounts(force=false){if(!client||!currentUserId||mustChangePassword)return;if(!force&&solveCountsLoaded&&Date.now()-lastCounts<60000)return;const id=currentUserId;try{const {data,error}=await client.rpc('get_puzzle_solve_counts');if(id!==currentUserId)return;if(error)throw error;const next={};(data||[]).forEach(r=>{next[r.puzzle_id]=Number(r.solvers)||0;});solveCounts=next;solveCountsLoaded=true;lastCounts=Date.now();renderScores();}catch(err){console.warn('Could not load solve counts:',err);}}
-async function loadScores(){if(!client||!currentUserId||mustChangePassword)return;const id=currentUserId,version=requestVersion;try{const {data,error}=await client.from('puzzle_scores').select('puzzle_id,points').eq('user_id',id);if(error)throw error;const hints=await client.from('puzzle_hint_uses').select('puzzle_id,cost').eq('user_id',id);if(id!==currentUserId||version!==requestVersion||mustChangePassword)return;if(hints.error)console.warn('Could not load hint costs:',hints.error);else{hintsLoadedFor=id;hintSpent=0;hintCounts={};hintCostsByPuzzle={};(hints.data||[]).forEach(r=>{const c=Number(r.cost)||0;hintSpent+=c;hintCounts[r.puzzle_id]=(hintCounts[r.puzzle_id]||0)+1;hintCostsByPuzzle[r.puzzle_id]=(hintCostsByPuzzle[r.puzzle_id]||0)+c;});}const nextServer={};(data||[]).forEach(r=>{nextServer[r.puzzle_id]=safeNumber(r.points,getPuzzleMax(r.puzzle_id));});serverPoints=nextServer;hasServerScores=true;reconcileLocalWithServer(id,nextServer);renderScores();syncMessage('','ok');loadSolveCounts();}catch(err){console.warn('Could not load cloud scores:',err);if(id===currentUserId&&!mustChangePassword)syncMessage('Could not load your saved scores right now. Your progress on this device is kept.','error');}}
+async function loadScores(){
+ if(!client||!currentUserId||mustChangePassword)return;
+ const id=currentUserId,version=requestVersion;
+ await loadCloudScoreState(client,id,{
+  isCurrent:()=>id===currentUserId&&version===requestVersion&&!mustChangePassword,
+  apply:({points,hintData})=>{
+   if(hintData){hintsLoadedFor=id;hintSpent=hintData.spent;hintCounts=hintData.counts;hintCostsByPuzzle=hintData.costs;}
+   serverPoints=points;hasServerScores=true;
+   reconcileLocalWithServer(id,points);renderScores();syncMessage('','ok');loadSolveCounts();
+  },
+  onError:err=>{
+   console.warn('Could not load cloud scores:',err);
+   if(id===currentUserId&&!mustChangePassword)syncMessage('Could not load your saved scores right now. Your progress on this device is kept.','error');
+  }
+ });
+}
 function scheduleSync(delay=300){if(!client||!currentUserId||mustChangePassword)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncScores,delay);}
 async function syncScores(){
  if(!client||!currentUserId||mustChangePassword)return;
- await loadScores();
- await refreshCosmeticsUI();
- await refreshLeaderboard(true);
+ await runScoreRefresh({loadScores,refreshCosmeticsUI,refreshLeaderboard});
 }
-async function profile(user){let username=user.user_metadata?.username||'User',role='user';try{const {data,error}=await client.from('profiles').select('username,role').eq('id',user.id).maybeSingle();if(error)throw error;if(data){username=data.username||username;role=data.role==='admin'?'admin':'user';}}catch(err){console.warn('Could not load profile:',err);}if(currentUserId!==user.id)return;currentRole=role;$('displayUsername').textContent=username;$('displayRole').textContent=role;$('displayRole').classList.toggle('admin',role==='admin');$('adminLink').style.display=role==='admin'?'inline-flex':'none';}
+async function profile(user){
+ const id=user.id;
+ const {username,role}=await window.CipherQuestAuth.fetchProfile(client,user);
+ if(currentUserId!==id)return;
+ currentRole=role;
+ $('displayUsername').textContent=username;
+ $('displayRole').textContent=role;
+ $('displayRole').classList.toggle('admin',role==='admin');
+ $('adminLink').style.display=role==='admin'?'inline-flex':'none';
+}
 async function fetchMustChange(user){
- try{
-  const {data,error}=await client.from('profiles').select('must_change_password').eq('id',user.id).maybeSingle();
-  if(error)throw error;
-  return {mustChange:!!(data&&data.must_change_password),ok:true};
- }catch(err){
-  console.warn('Could not check password status:',err);
-  return {mustChange:false,ok:false};
- }
+ return window.CipherQuestAuth.fetchMustChange(client,user);
 }
 async function sessionChanged(session,opts={}){
  const id=session?.user?.id||null;

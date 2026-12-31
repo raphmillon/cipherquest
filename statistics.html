@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Statistics | Cipher Quest</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon_512.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="./assets/game-config.js"></script>
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1f2937;background:#f4f6f8}*{box-sizing:border-box}body{margin:0;padding:26px 16px}.wrap{max-width:1000px;margin:auto}header{background:#00586f;color:white;padding:24px;border-radius:14px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}h1{margin:0;font-size:1.8rem}header p{margin:6px 0 0;color:#d4f1f5}a.button{display:inline-block;padding:11px 15px;background:white;color:#00586f;text-decoration:none;border-radius:8px;font-weight:750}#status{margin:16px 0;padding:12px;border-radius:8px;background:#e0f2fe;color:#075985}#status.error{background:#fee2e2;color:#991b1b}main[hidden]{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}.stat,.panel{background:white;border:1px solid #cbd5e1;border-radius:12px;padding:19px;box-shadow:0 3px 10px #0f172a0c}.stat small{color:#475569;font-weight:650}.stat strong{display:block;font-size:1.6rem;color:#00586f;margin-top:8px}.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}h2{color:#00586f;font-size:1.15rem;margin:0 0 16px}.bar-row{margin:0 0 16px}.bar-head{display:flex;justify-content:space-between;gap:8px;font-size:.91rem;margin-bottom:6px}.track{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden}.fill{height:100%;background:#00945e;width:0;border-radius:20px}.note{font-size:.82rem;color:#64748b;margin:12px 0 0}.foot{margin:18px 0;color:#64748b;font-size:.82rem}
+</style></head><body><div class="wrap"><header><div><h1>📊 My Statistics</h1><p>Your Cipher Quest journey</p></div><a id="backLink" class="button" href="./index.html">← Back to puzzles</a></header><div id="status" role="status">Checking your session…</div><main id="content" hidden><section class="grid" id="summary"></section><div class="panels"><section class="panel"><h2>Progress by difficulty</h2><div id="difficulty"></div></section><section class="panel"><h2>Progress by category</h2><div id="category"></div></section><section class="panel"><h2>Hint statistics</h2><div id="hints" class="grid"></div><p class="note">Hints reduce your overall score, but do not change whether a puzzle counts as solved.</p></section><section class="panel"><h2>Your journey</h2><div id="journey"></div></section></div></main><p class="foot">Statistics are based on your saved scores and hint records.</p></div>
+<script>
+(async function(){'use strict';
+const $=id=>document.getElementById(id), status=$('status');
+const error=text=>{status.textContent=text;status.className='error';};
+/* Same keys as index.html, so sign-in and log-out behave the same on both pages */
+const TABS_KEY='puzzlehub_active_tabs_v1', LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1', NAV_KEY='puzzlehub_navigating_v1', CLOSED_KEY='puzzlehub_closed_v1';
+const TAB_ID='tab_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
+let goingHome=false;
+function readTabs(){try{const raw=JSON.parse(localStorage.getItem(TABS_KEY)||'{}'),now=Date.now();return Object.fromEntries(Object.entries(raw||{}).filter(([,t])=>now-Number(t)<6000));}catch(_){return {};}}
+function touchTab(){try{sessionStorage.removeItem(NAV_KEY);localStorage.removeItem(CLOSED_KEY);const tabs=readTabs();tabs[TAB_ID]=Date.now();localStorage.setItem(TABS_KEY,JSON.stringify(tabs));}catch(_){}}
+$('backLink').addEventListener('click',()=>{goingHome=true;try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}});
+window.addEventListener('pageshow',()=>{goingHome=false;touchTab();});
+window.addEventListener('pagehide',()=>{
+ if(goingHome)return;
+ try{
+  const tabs=readTabs();delete tabs[TAB_ID];localStorage.setItem(TABS_KEY,JSON.stringify(tabs));
+  /* localStorage only: the homepage ignores this flag while this tab still has its session (e.g. Back button) */
+  if(!Object.keys(tabs).length)localStorage.setItem(CLOSED_KEY,'1');
+ }catch(_){}
+});
+window.addEventListener('storage',e=>{
+ if(e.key!==LOGOUT_SIGNAL_KEY||!e.newValue)return;
+ try{Object.keys(sessionStorage).filter(k=>k.startsWith('sb-')).forEach(k=>sessionStorage.removeItem(k));}catch(_){}
+ $('content').hidden=true;$('summary').replaceChildren();status.hidden=false;error('You have been logged out. Please sign in on the homepage.');
+});
+touchTab();setInterval(touchTab,2000);
+try{
+ const cfg=window.CipherQuestConfig;
+ if(!cfg||!Array.isArray(cfg.puzzles))throw Error('Game configuration did not load. Check assets/game-config.js.');
+ if(!window.supabase?.createClient)throw Error('Supabase library did not load.');
+ const client=window.supabase.createClient('https://gxhqaeybkjplooscyuat.supabase.co','sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5',{auth:{storage:window.sessionStorage,persistSession:true,detectSessionInUrl:false}});
+ const {data:auth,error:authErr}=await client.auth.getSession();if(authErr)throw authErr;
+ const user=auth.session?.user;if(!user){error('Please sign in on the homepage first, then open My Statistics.');return;}
+ const [scoreRes,hintRes,profileRes]=await Promise.all([
+ client.from('puzzle_scores').select('puzzle_id,points').eq('user_id',user.id),
+ client.from('puzzle_hint_uses').select('puzzle_id,cost').eq('user_id',user.id),
+ client.from('profiles').select('username,wallet_balance,must_change_password').eq('id',user.id).maybeSingle()
+ ]);
+ for(const r of [scoreRes,hintRes,profileRes])if(r.error)throw r.error;
+ if(profileRes.data?.must_change_password){error('Please change your temporary password on the homepage first.');return;}
+ const puzzles=cfg.puzzles, scores=new Map((scoreRes.data||[]).map(r=>[r.puzzle_id,Number(r.points)||0]));
+ const hints=hintRes.data||[];const hintCost=hints.reduce((n,h)=>n+(Number(h.cost)||0),0);
+ const maxFor=p=>{const n=Number(p[5]);return Number.isFinite(n)&&n>0?n:40;};
+ const solved=puzzles.filter(p=>(scores.get(p[0])||0)>=maxFor(p));
+ const gross=puzzles.reduce((sum,p)=>sum+Math.max(0,Math.min(maxFor(p),scores.get(p[0])||0)),0);
+ const total=Math.max(0,gross-hintCost), max=cfg.totalMaxPoints;
+ const ranks=['Alphabet Apprentice','Word Wrangler','Cipher Cadet','Pattern Spotter','Code Cracker','Etymology Explorer','Syntax Sleuth','Polyglot Detective','Master Decipherer','Rosetta Master'];
+ let rank='Unranked';ranks.forEach((r,i)=>{if(total>=Math.ceil(max*(i+1)/ranks.length))rank=r;});
+ function tile(label,value,parent){const el=document.createElement('div');el.className='stat';const s=document.createElement('small');s.textContent=label;const v=document.createElement('strong');v.textContent=value;el.append(s,v);parent.append(el);}
+ const summary=$('summary');tile('Player',profileRes.data?.username||user.user_metadata?.username||'Player',summary);tile('Current rank',rank,summary);tile('Total score',`${total.toLocaleString()} / ${max.toLocaleString()}`,summary);tile('Puzzles solved',`${solved.length} / ${puzzles.length}`,summary);tile('Cipher Coins',Number(profileRes.data?.wallet_balance||0).toLocaleString(),summary);
+ function progress(el,items){items.forEach(([label,count,available])=>{const row=document.createElement('div');row.className='bar-row';const head=document.createElement('div');head.className='bar-head';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=`${count} / ${available}`;head.append(a,b);const track=document.createElement('div');track.className='track';track.setAttribute('role','progressbar');track.setAttribute('aria-label',label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(available));track.setAttribute('aria-valuenow',String(count));const fill=document.createElement('div');fill.className='fill';fill.style.width=(available?100*count/available:0)+'%';track.append(fill);row.append(head,track);el.append(row);});}
+ const diffs=[['easy','Easy'],['medium','Medium'],['hard','Hard'],['extreme','Extreme']];progress($('difficulty'),diffs.map(([key,label])=>[label,solved.filter(p=>(p[6]||'easy')===key).length,puzzles.filter(p=>(p[6]||'easy')===key).length]));
+ const cats=[['codes','Scripts & Codes'],['languages','Languages'],['culture','Culture']];progress($('category'),cats.map(([key,label])=>[label,solved.filter(p=>p[4]===key).length,puzzles.filter(p=>p[4]===key).length]));
+ tile('Hints used',hints.length,$('hints'));tile('Points spent on hints',hintCost,$('hints'));
+ const hinted=new Set(hints.map(h=>h.puzzle_id));tile('Solved without hints',solved.filter(p=>!hinted.has(p[0])).length,$('hints'));
+ tile('Completion',`${puzzles.length?Math.round(solved.length/puzzles.length*100):0}%`,$('journey'));
+ tile('Available points earned',`${max?Math.round(total/max*100):0}%`,$('journey'));
+ const highest=[...diffs].reverse().find(([key])=>solved.some(p=>(p[6]||'easy')===key));tile('Highest difficulty solved',highest?highest[1]:'None yet',$('journey'));
+ $('content').hidden=false;status.hidden=true;
+}catch(e){console.error('Statistics error:',e);error('Could not load your statistics: '+(e.message||'Unknown error'));}
+})();
+</script></body></html>
