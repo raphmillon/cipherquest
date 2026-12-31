@@ -267,16 +267,17 @@
     (function () {
       // 14 columns per row; orange highlight is strictly index 7 (8th box) on every row
       // 'B' = black cell, 'O' = orange cell, '.' = white editable cell
+      // Layout only: the answers live in Supabase (item keys row1 to row9).
       const GRID_ROWS = [
-        { emojiHtml: '&#127937;', pattern: 'BBBBBBBO......', answer: 'FINNISH', expectedOrange: 'G' },
-        { emojiHtml: '(&#128059;&#128010;&#128053;)&#128701;', pattern: 'BBBBBO.O.BBBBB', answer: 'ZULU', expectedOrange: 'A' },
-        { emojiHtml: '&#128084;', pattern: 'BBBBBO.O.BBBBB', answer: 'THAI', expectedOrange: 'A' },
-        { emojiHtml: '&#129440;&#128102;', pattern: 'BBBBBBBO.....B', answer: 'GERMAN', expectedOrange: 'B' },
-        { emojiHtml: '&#128133;', pattern: 'BBBBBBBO.....B', answer: 'POLISH', expectedOrange: 'A' },
-        { emojiHtml: '&#9794;&#65039;&#9749;&#65039;', pattern: 'BBBBBB.O....BB', answer: 'HEBREW', expectedOrange: 'N' },
-        { emojiHtml: '&#128065;&#65039;&#174;&#65039;&#129323;', pattern: 'BBBB.O.O.BBBBB', answer: 'IRISH', expectedOrange: 'T' },
-        { emojiHtml: '&#127994;&#128656;&#129461;&#129461;&#129461;&#129461;', pattern: 'BB.....O..BBBB', answer: 'JAVANESE', expectedOrange: 'U' },
-        { emojiHtml: '&#127818;', pattern: '.....O.OBBBBBB', answer: 'MANDARIN', expectedOrange: 'N' }
+        { emojiHtml: '&#127937;', pattern: 'BBBBBBBO......' },
+        { emojiHtml: '(&#128059;&#128010;&#128053;)&#128701;', pattern: 'BBBBBO.O.BBBBB' },
+        { emojiHtml: '&#128084;', pattern: 'BBBBBO.O.BBBBB' },
+        { emojiHtml: '&#129440;&#128102;', pattern: 'BBBBBBBO.....B' },
+        { emojiHtml: '&#128133;', pattern: 'BBBBBBBO.....B' },
+        { emojiHtml: '&#9794;&#65039;&#9749;&#65039;', pattern: 'BBBBBB.O....BB' },
+        { emojiHtml: '&#128065;&#65039;&#174;&#65039;&#129323;', pattern: 'BBBB.O.O.BBBBB' },
+        { emojiHtml: '&#127994;&#128656;&#129461;&#129461;&#129461;&#129461;', pattern: 'BB.....O..BBBB' },
+        { emojiHtml: '&#127818;', pattern: '.....O.OBBBBBB' }
       ];
 
       const PUZZLE_ID = 'what_a_picture';
@@ -317,14 +318,6 @@
       const allInputs = [];
       const rowMeta = [];
 
-      function applyOrangeCheckHighlight(entry, rowAllMatch) {
-        if (!entry || entry.kind !== 'O') return;
-        const val = entry.input.value.trim().toUpperCase();
-        const expected = (entry.expectedOrange || '').toUpperCase();
-        const isAccurate = rowAllMatch || (expected.length > 0 && val === expected);
-        entry.cell.classList.toggle('filled-accurate', isAccurate);
-      }
-
       GRID_ROWS.forEach((row, rowIndex) => {
         const tr = document.createElement('tr');
 
@@ -339,8 +332,6 @@
         gridEl.className = 'crossword-row';
 
         const rowCells = [];
-        const answerLetters = (row.answer || '').toUpperCase().replace(/[^A-Z]/g, '');
-        let answerCursor = 0;
 
         for (let col = 0; col < 14; col++) {
           const raw = row.pattern[col] || '.';
@@ -367,15 +358,12 @@
           cell.appendChild(input);
           gridEl.appendChild(cell);
 
-          const expectedLetter = answerCursor < answerLetters.length ? answerLetters[answerCursor++] : '';
           const entry = {
             col,
             kind,
             cell,
             input,
-            rowIndex,
-            expectedLetter,
-            expectedOrange: kind === 'O' ? row.expectedOrange : ''
+            rowIndex
           };
           rowCells.push(entry);
           allInputs.push(entry);
@@ -435,7 +423,7 @@
         const { input, cell, rowIndex } = entry;
         input.addEventListener('input', () => {
           input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
-          cell.classList.remove('solved', 'wrong', 'filled-accurate');
+          markRow(rowMeta[rowIndex], false);
           if (rowMeta[rowIndex]) {
             rowMeta[rowIndex].statusEl.textContent = '';
             rowMeta[rowIndex].statusEl.className = 'row-status';
@@ -463,50 +451,69 @@
         });
       });
 
-      function validateRow(rowIndex, shouldSave = true) {
-        if (replayRequested && !replayVerified) return { filled: 0, total: 0, correct: 0 };
-        const meta = rowMeta[rowIndex];
-        if (!meta) return { filled: 0, total: 0, correct: 0 };
-        const answerLetters = (meta.row.answer || '').toUpperCase().replace(/[^A-Z]/g, '');
-        const editableEntries = meta.cells.filter((e) => e.expectedLetter);
-        const typedWord = editableEntries.map((e) => e.input.value.trim().toUpperCase()).join('');
-        const filled = editableEntries.filter((e) => e.input.value.trim().length > 0).length;
-        const allMatch = answerLetters.length > 0 && typedWord === answerLetters;
+      const rowValue = (meta) => meta.cells.map((e) => e.input.value.trim().toLowerCase() || '_').join('');
 
-        meta.cells.forEach((entry) => {
-          entry.cell.classList.remove('solved', 'wrong', 'filled-accurate');
-          if (allMatch && entry.expectedLetter) {
-            entry.cell.classList.add('solved');
-          }
-          applyOrangeCheckHighlight(entry, allMatch);
+      // A solved row turns green; its orange letter is highlighted too.
+      function markRow(meta, solved) {
+        meta.cells.forEach((e) => {
+          e.cell.classList.remove('solved', 'wrong', 'filled-accurate');
+          if (!solved) return;
+          e.cell.classList.add('solved');
+          if (e.kind === 'O') e.cell.classList.add('filled-accurate');
         });
+      }
 
-        if (filled === 0) {
-          meta.statusEl.textContent = 'Empty';
-          meta.statusEl.className = 'row-status bad';
-        } else if (allMatch) {
-          meta.statusEl.textContent = 'OK';
-          meta.statusEl.className = 'row-status ok';
+      function setRowStatus(meta, text, kind) {
+        meta.statusEl.textContent = text;
+        meta.statusEl.className = kind ? `row-status ${kind}` : 'row-status';
+      }
+
+      // The row is graded by the server.
+      async function validateRow(rowIndex, shouldSave = true) {
+        const meta = rowMeta[rowIndex];
+        if (!meta || (replayRequested && !replayVerified)) return false;
+        const guess = rowValue(meta);
+        let correct = false;
+        markRow(meta, false);
+
+        if (/^_+$/.test(guess)) {
+          setRowStatus(meta, 'Empty', 'bad');
+        } else if (guess.includes('_')) {
+          setRowStatus(meta, 'Try again', 'bad');
         } else {
-          meta.statusEl.textContent = 'Try again';
-          meta.statusEl.className = 'row-status bad';
+          setRowStatus(meta, 'Checking...');
+          try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: `row${rowIndex + 1}`,
+            guess,
+            practice: replayMode,
+            checkOnly: !replayMode
+          });
+          if (rowValue(meta) !== guess) return false;
+            correct = Boolean(res.correct);
+            markRow(meta, correct);
+            setRowStatus(meta, correct ? 'OK' : 'Try again', correct ? 'ok' : 'bad');
+          } catch (err) {
+            console.error('Row check failed:', err);
+            setRowStatus(meta, 'Not checked', 'bad');
+          }
         }
 
         if (shouldSave) saveProgress();
-        return { filled, total: answerLetters.length, correct: allMatch ? answerLetters.length : 0 };
+        return correct;
       }
 
-      checkTableBtn.addEventListener('click', () => {
+      checkTableBtn.addEventListener('click', async () => {
         if (replayRequested && !replayVerified) return;
-        let filledRows = 0;
-        let matchedRows = 0;
-        rowMeta.forEach((_, i) => {
-          const res = validateRow(i, false);
-          if (res.filled > 0) filledRows += 1;
-          if (res.correct === res.total && res.total > 0) matchedRows += 1;
-        });
+        checkTableBtn.disabled = true;
+        tableFeedback.textContent = 'Checking...';
+        const filledRows = rowMeta.filter((meta) => !/^_+$/.test(rowValue(meta))).length;
+        const results = await Promise.all(rowMeta.map((_, i) => validateRow(i, false)));
+        const matchedRows = results.filter(Boolean).length;
         tableFeedback.textContent = `Checked grid: ${matchedRows} / ${rowMeta.length} rows exact (${filledRows} filled).`;
         saveProgress();
+        checkTableBtn.disabled = false;
       });
 
       function updateScoreUI() {
@@ -668,16 +675,17 @@
       function saveProgress() {
         if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
         const gridValues = {};
-        allInputs.forEach(({ input }) => {
+        allInputs.forEach(({ input, cell }) => {
           const v = input.value.trim().toUpperCase();
-          if (v) gridValues[input.dataset.id] = v;
+          if (v && cell.classList.contains('solved')) gridValues[input.dataset.id] = v;
         });
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             resetMark,
             gridValues,
-            clueWithFlag: clueWithFlagInput.value,
-            wordWithoutFlag: wordWithoutFlagInput.value,
+            validatedOnly: true,
+            clueWithFlag: questionScores.q1 === Q1_POINTS ? clueWithFlagInput.value : '',
+            wordWithoutFlag: questionScores.q2 === Q2_POINTS ? wordWithoutFlagInput.value : '',
             scores: { ...questionScores }
           }));
           saveStatus.classList.add('visible');
@@ -706,13 +714,19 @@
         if (!saved) { updateScoreUI(); return; }
         try {
           const data = JSON.parse(saved);
-          if (data.gridValues) {
-            allInputs.forEach((entry) => {
-              entry.input.value = (data.gridValues[entry.input.dataset.id] || '').trim().toUpperCase();
+          // Saves made before this version could hold unchecked letters, so they are skipped.
+          if (data.validatedOnly && data.gridValues) {
+            rowMeta.forEach((meta) => {
+              const values = meta.cells.map((e) => data.gridValues[e.input.dataset.id] || '');
+              if (!values.every(Boolean)) return;
+              meta.cells.forEach((e, i) => { e.input.value = values[i]; });
+              markRow(meta, true);
+              setRowStatus(meta, 'OK', 'ok');
             });
           }
-          clueWithFlagInput.value = data.clueWithFlag || '';
-          wordWithoutFlagInput.value = data.wordWithoutFlag || '';
+          const s = data.scores || {};
+          clueWithFlagInput.value = Number(s.q1) === Q1_POINTS ? data.clueWithFlag || '' : '';
+          wordWithoutFlagInput.value = Number(s.q2) === Q2_POINTS ? data.wordWithoutFlag || '' : '';
           if (data.scores) {
             questionScores.q1 = Number(data.scores.q1) === Q1_POINTS ? Q1_POINTS : 0;
             questionScores.q2 = Number(data.scores.q2) === Q2_POINTS ? Q2_POINTS : 0;
@@ -822,6 +836,9 @@
 
       resetPuzzleView();
       restoreCloudScores();
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
     })();
   </script>
   <script>

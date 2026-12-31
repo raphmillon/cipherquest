@@ -738,14 +738,13 @@
         return puzzleSupabaseClient;
       }
 
+      // Layout only: the answers live in Supabase (item keys lang1-lang9 and trans1-trans9).
       const ROWS = [
         {
           sport: 'Piłka nożna',
-          language: 'POLISH',
           langParts: [
             { type: 'blanks', count: 6 }
           ],
-          translation: 'FOOTBALL',
           transParts: [
             { type: 'slot', num: 1 },
             { type: 'blanks', count: 7 }
@@ -753,13 +752,11 @@
         },
         {
           sport: 'Pallavolo',
-          language: 'ITALIAN',
           langParts: [
             { type: 'blanks', count: 3 },
             { type: 'slot', num: 2 },
             { type: 'blanks', count: 3 }
           ],
-          translation: 'VOLLEYBALL',
           transParts: [
             { type: 'blanks', count: 8 },
             { type: 'slot', num: 3 },
@@ -768,13 +765,11 @@
         },
         {
           sport: 'Golfe',
-          language: 'PORTUGUESE',
           langParts: [
             { type: 'blanks', count: 5 },
             { type: 'slot', num: 4 },
             { type: 'blanks', count: 4 }
           ],
-          translation: 'GOLF',
           transParts: [
             { type: 'slot', num: 5 },
             { type: 'blanks', count: 3 }
@@ -782,11 +777,9 @@
         },
         {
           sport: 'Handbal',
-          language: 'DUTCH',
           langParts: [
             { type: 'blanks', count: 5 }
           ],
-          translation: 'HANDBALL',
           transParts: [
             { type: 'blanks', count: 1 },
             { type: 'slot', num: 6 },
@@ -795,11 +788,9 @@
         },
         {
           sport: 'Rodd',
-          language: 'SWEDISH',
           langParts: [
             { type: 'blanks', count: 7 }
           ],
-          translation: 'ROWING',
           transParts: [
             { type: 'blanks', count: 5 },
             { type: 'slot', num: 7 }
@@ -807,13 +798,11 @@
         },
         {
           sport: 'Atletik',
-          language: 'DANISH',
           langParts: [
             { type: 'blanks', count: 2 },
             { type: 'slot', num: 8 },
             { type: 'blanks', count: 3 }
           ],
-          translation: 'ATHLETICS',
           transParts: [
             { type: 'slot', num: 9 },
             { type: 'blanks', count: 8 }
@@ -821,24 +810,20 @@
         },
         {
           sport: 'Ciclism',
-          language: 'ROMANIAN',
           langParts: [
             { type: 'blanks', count: 4 },
-            { type: 'slot', num: 10, expectedOverride: 'N' },
+            { type: 'slot', num: 10 },
             { type: 'blanks', count: 3 }
           ],
-          translation: 'CYCLING',
           transParts: [
             { type: 'blanks', count: 7 }
           ]
         },
         {
           sport: 'Baloncesto',
-          language: 'SPANISH',
           langParts: [
             { type: 'blanks', count: 7 }
           ],
-          translation: 'BASKETBALL',
           transParts: [
             { type: 'blanks', count: 5 },
             { type: 'slot', num: 11 },
@@ -847,11 +832,9 @@
         },
         {
           sport: 'Netzball',
-          language: 'GERMAN',
           langParts: [
             { type: 'blanks', count: 6 }
           ],
-          translation: 'NETBALL',
           transParts: [
             { type: 'blanks', count: 1 },
             { type: 'slot', num: 12 },
@@ -877,16 +860,23 @@
 
       const tbody = document.getElementById('eurosport-tbody');
       const letterBoxes = [];
+      const words = []; // one entry per language or translation cell
 
-      function buildWordSlots(parts, word, rowIndex, prefix, labelPrefix) {
+      function buildWordSlots(parts, itemKey, rowIndex, prefix, labelPrefix) {
         const slotsWrap = document.createElement('div');
         slotsWrap.className = 'letter-slots';
         let letterIdx = 0;
+        const word = { itemKey, boxes: [] };
+        words.push(word);
+        const addBox = (input, slotEl) => {
+          const box = { input, slotEl, word };
+          word.boxes.push(box);
+          letterBoxes.push(box);
+        };
 
         parts.forEach((part) => {
           if (part.type === 'blanks') {
             for (let i = 0; i < part.count; i++) {
-              const expectedLetter = word[letterIdx] || '';
               const input = document.createElement('input');
               input.type = 'text';
               input.maxLength = 1;
@@ -898,14 +888,13 @@
               input.setAttribute('aria-label', `${labelPrefix} letter ${letterIdx + 1}`);
 
               slotsWrap.appendChild(input);
-              letterBoxes.push({ input, slotEl: null, expectedLetter });
+              addBox(input, null);
               letterIdx += 1;
             }
             return;
           }
 
           if (part.type === 'slot') {
-            const expectedLetter = part.expectedOverride || (word[letterIdx] || '');
 
             const slotEl = document.createElement('span');
             slotEl.className = 'marked-slot';
@@ -929,7 +918,7 @@
             slotEl.appendChild(bgNum);
             slotsWrap.appendChild(slotEl);
 
-            letterBoxes.push({ input, slotEl, expectedLetter });
+            addBox(input, slotEl);
             letterIdx += 1;
           }
         });
@@ -946,11 +935,11 @@
 
         const tdLang = document.createElement('td');
         tdLang.className = 'col-language';
-        tdLang.appendChild(buildWordSlots(row.langParts, row.language, rowIndex, 'lang', `${row.sport} language`));
+        tdLang.appendChild(buildWordSlots(row.langParts, `lang${rowIndex + 1}`, rowIndex, 'lang', `${row.sport} language`));
 
         const tdTrans = document.createElement('td');
         tdTrans.className = 'col-translation';
-        tdTrans.appendChild(buildWordSlots(row.transParts, row.translation, rowIndex, 'trans', `${row.sport} translation`));
+        tdTrans.appendChild(buildWordSlots(row.transParts, `trans${rowIndex + 1}`, rowIndex, 'trans', `${row.sport} translation`));
 
         tr.appendChild(tdSport);
         tr.appendChild(tdLang);
@@ -1000,11 +989,10 @@
         toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
       });
 
-      letterBoxes.forEach(({ input, slotEl }, idx) => {
+      letterBoxes.forEach(({ input, word }, idx) => {
         input.addEventListener('input', () => {
           input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
-          input.classList.remove('solved', 'wrong');
-          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+          markWord(word);
           if (tableFeedback) tableFeedback.textContent = '';
           if (input.value && idx + 1 < letterBoxes.length) {
             letterBoxes[idx + 1].input.focus();
@@ -1021,26 +1009,48 @@
         });
       });
 
-      function validateTable() {
-        let correctCount = 0;
-        letterBoxes.forEach(({ input, slotEl, expectedLetter }) => {
-          const val = input.value.trim().toUpperCase();
-          input.classList.remove('solved', 'wrong');
-          if (slotEl) slotEl.classList.remove('solved', 'wrong');
-          if (!val) return;
-          if (val === expectedLetter) {
-            correctCount += 1;
-            input.classList.add('solved');
-            if (slotEl) slotEl.classList.add('solved');
-          } else {
-            input.classList.add('wrong');
-            if (slotEl) slotEl.classList.add('wrong');
-          }
+      function markBox({ input, slotEl }, cls) {
+        [input, slotEl].forEach((el) => {
+          if (!el) return;
+          el.classList.remove('solved', 'wrong');
+          if (cls) el.classList.add(cls);
         });
-        if (tableFeedback) {
-          tableFeedback.textContent = `Checked: ${correctCount} / ${letterBoxes.length} letters correct.`;
-        }
+      }
+
+      function markWord(word, cls) {
+        word.boxes.forEach((box) => markBox(box, cls));
+      }
+
+      const typedWord = (word) => word.boxes.map((b) => b.input.value.trim() || '_').join('').toLowerCase();
+
+      // Returns true / false, or null when the word was not checked.
+      async function checkWord(word) {
+        const guess = typedWord(word);
+        markWord(word);
+        if (guess.includes('_')) return null;
+        const res = await window.PuzzleGrader.check({
+          puzzleId: PUZZLE_ID,
+          itemKey: word.itemKey,
+          guess,
+          practice: replayMode,
+          checkOnly: !replayMode
+        });
+        if (typedWord(word) !== guess) return null;
+        markWord(word, res.correct ? 'solved' : 'wrong');
+        return Boolean(res.correct);
+      }
+
+      async function validateTable() {
+        if (replayMode && !replayVerified) return;
+        checkTableBtn.disabled = true;
+        tableFeedback.textContent = 'Checking...';
+        const results = await Promise.allSettled(words.map(checkWord));
+        const correct = results.filter((r) => r.value === true).length;
+        tableFeedback.textContent = results.some((r) => r.status === 'rejected')
+          ? 'Some words could not be checked. Check your connection and try again.'
+          : `Checked: ${correct} / ${words.length} words correct. Only complete words are checked.`;
         saveProgress();
+        checkTableBtn.disabled = false;
       }
 
       checkTableBtn.addEventListener('click', validateTable);
@@ -1240,10 +1250,10 @@
         if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
         const gridValues = {};
         const solvedKeys = [];
-        letterBoxes.forEach(({ input, expectedLetter }) => {
+        letterBoxes.forEach(({ input }) => {
           const id = input.dataset.id;
           const val = input.value.trim().toUpperCase();
-          if (input.classList.contains('solved') && val === expectedLetter) {
+          if (input.classList.contains('solved') && val) {
             gridValues[id] = val;
             solvedKeys.push(id);
           }
@@ -1327,18 +1337,13 @@
 
           const solvedSet = new Set(Array.isArray(data.solvedKeys) ? data.solvedKeys : []);
           if (data.gridValues) {
-            letterBoxes.forEach(({ input, slotEl, expectedLetter }) => {
+            letterBoxes.forEach((box) => {
+              const { input } = box;
               const id = input.dataset.id;
               const val = (data.gridValues[id] || '').trim().toUpperCase();
-              if (val === expectedLetter && (solvedSet.size === 0 || solvedSet.has(id))) {
-                input.value = val;
-                input.classList.add('solved');
-                if (slotEl) slotEl.classList.add('solved');
-              } else {
-                input.value = '';
-                input.classList.remove('solved', 'wrong');
-                if (slotEl) slotEl.classList.remove('solved', 'wrong');
-              }
+              const restored = val && solvedSet.has(id);
+              input.value = restored ? val : '';
+              markBox(box, restored ? 'solved' : '');
             });
           }
 

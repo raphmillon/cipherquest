@@ -315,15 +315,16 @@
   </script>
   <script>
     (function () {
+      // Layout only: the answers live in Supabase (item keys w1 to w7).
       // null = plain line, number = numbered key-letter line [n]
       const IPA_ROWS = [
-        { ipa: "'teɪbl",     slots: [null, 3, null, 2, null],                         accepted: ['TABLE'] },
-        { ipa: "'flaʊəz",    slots: [1, null, null, null, null, null, null],          accepted: ['FLOWERS'] },
-        { ipa: "ʃəːd",      slots: [8, null, null, null],                            accepted: ['SHED'] },
-        { ipa: "'griːnhaʊs", slots: [4, null, null, null, 11, 5, null, null, null, null], accepted: ['GREENHOUSE'] },
-        { ipa: "triː",       slots: [7, null, null, null],                            accepted: ['TREE'] },
-        { ipa: "buːʃ",       slots: [null, 9, null, null],                            accepted: ['BUSH'] },
-        { ipa: "'pætɪəʊ",    slots: [null, 6, null, null, 10],                        accepted: ['PATIO'] }
+        { ipa: "'teɪbl",     slots: [null, 3, null, 2, null] },
+        { ipa: "'flaʊəz",    slots: [1, null, null, null, null, null, null] },
+        { ipa: "ʃəːd",      slots: [8, null, null, null] },
+        { ipa: "'griːnhaʊs", slots: [4, null, null, null, 11, 5, null, null, null, null] },
+        { ipa: "triː",       slots: [7, null, null, null] },
+        { ipa: "buːʃ",       slots: [null, 9, null, null] },
+        { ipa: "'pætɪəʊ",    slots: [null, 6, null, null, 10] }
       ];
 
       const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
@@ -367,36 +368,49 @@
         return String(val || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
       }
 
-      function validateRow(idx, shouldSave = true) {
+      const rowValue = (entry) => entry.slots.map((s) => lettersOnly(s.input.value) || '_').join('').toLowerCase();
+
+      function markRow(entry, cls, text = '', kind = '') {
+        entry.slots.forEach((s) => {
+          s.wrapper.classList.remove('solved', 'wrong');
+          if (cls) s.wrapper.classList.add(cls);
+        });
+        entry.statusEl.textContent = text;
+        entry.statusEl.className = kind ? `row-status ${kind}` : 'row-status';
+      }
+
+      // The row is graded by the server.
+      async function validateRow(idx, shouldSave = true) {
         const entry = rowEntries[idx];
-        if (!entry) return false;
-        const { row, slots, statusEl } = entry;
-        const typed = slots.map((s) => lettersOnly(s.input.value)).join('');
-        const filled = slots.filter((s) => lettersOnly(s.input.value).length > 0).length;
+        if (!entry || (replayRequested && !replayVerified)) return false;
+        const guess = rowValue(entry);
+        let correct = false;
 
-        slots.forEach((s) => s.wrapper.classList.remove('solved', 'wrong'));
-        statusEl.classList.remove('ok', 'bad');
-
-        if (filled === 0) {
-          statusEl.textContent = 'Empty';
-          statusEl.classList.add('bad');
-          if (shouldSave) saveState();
-          return false;
-        }
-
-        const isCorrect = typed.length === row.slots.length && row.accepted.includes(typed);
-        if (isCorrect) {
-          slots.forEach((s) => s.wrapper.classList.add('solved'));
-          statusEl.textContent = 'OK';
-          statusEl.classList.add('ok');
+        if (/^_+$/.test(guess)) {
+          markRow(entry, '', 'Empty', 'bad');
+        } else if (guess.includes('_')) {
+          markRow(entry, 'wrong', 'Try again', 'bad');
         } else {
-          slots.forEach((s) => s.wrapper.classList.add('wrong'));
-          statusEl.textContent = 'Try again';
-          statusEl.classList.add('bad');
+          markRow(entry, '', 'Checking...');
+          try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: `w${idx + 1}`,
+            guess,
+            practice: replayMode,
+            checkOnly: !replayMode
+          });
+          if (rowValue(entry) !== guess) return false;
+            correct = Boolean(res.correct);
+            markRow(entry, correct ? 'solved' : 'wrong', correct ? 'OK' : 'Try again', correct ? 'ok' : 'bad');
+          } catch (err) {
+            console.error('Row check failed:', err);
+            markRow(entry, '', 'Not checked', 'bad');
+          }
         }
 
         if (shouldSave) saveState();
-        return isCorrect;
+        return correct;
       }
 
       IPA_ROWS.forEach((row, rowIdx) => {
@@ -517,15 +531,16 @@
       const saveStatus = document.getElementById('save-status');
       const questionScores = { q1: 0, q2: 0, q3: 0 };
 
-      function checkTable() {
-        let exact = 0;
-        let filled = 0;
-        rowEntries.forEach((entry, i) => {
-          if (entry.slots.some((s) => lettersOnly(s.input.value).length > 0)) filled += 1;
-          if (validateRow(i, false)) exact += 1;
-        });
+      async function checkTable() {
+        if (replayRequested && !replayVerified) return;
+        checkTableBtn.disabled = true;
+        tableFeedback.textContent = 'Checking...';
+        const filled = rowEntries.filter((entry) => !/^_+$/.test(rowValue(entry))).length;
+        const results = await Promise.all(rowEntries.map((_, i) => validateRow(i, false)));
+        const exact = results.filter(Boolean).length;
         tableFeedback.textContent = `Checked table: ${exact} / ${rowEntries.length} exact (${filled} filled).`;
         saveState();
+        checkTableBtn.disabled = false;
       }
 
       function updateScoreUI() {
@@ -704,14 +719,15 @@
         const slotValues = {};
         allSlotInputs.forEach((s) => {
           const v = lettersOnly(s.input.value);
-          if (v) slotValues[s.input.dataset.id] = v;
+          if (v && s.wrapper.classList.contains('solved')) slotValues[s.input.dataset.id] = v;
         });
         const data = {
           resetMark,
           slotValues,
-          clueWithFlag: clueWithFlag.value,
-          wordWithoutFlag: wordWithoutFlag.value,
-          meaning: wordMeaning.value,
+          validatedOnly: true,
+          clueWithFlag: questionScores.q1 === 10 ? clueWithFlag.value : '',
+          wordWithoutFlag: questionScores.q2 === 10 ? wordWithoutFlag.value : '',
+          meaning: questionScores.q3 === 20 ? wordMeaning.value : '',
           scores: { ...questionScores }
         };
         try {
@@ -749,14 +765,19 @@
         if (!saved) { updateScoreUI(); return; }
         try {
           const data = JSON.parse(saved);
-          if (data.slotValues) {
-            allSlotInputs.forEach((s) => {
-              s.input.value = (data.slotValues[s.input.dataset.id] || '').trim().toUpperCase();
+          // Saves made before this version could hold unchecked letters, so they are skipped.
+          if (data.validatedOnly && data.slotValues) {
+            rowEntries.forEach((entry) => {
+              const values = entry.slots.map((s) => data.slotValues[s.input.dataset.id] || '');
+              if (!values.every(Boolean)) return;
+              entry.slots.forEach((s, i) => { s.input.value = values[i]; });
+              markRow(entry, 'solved', 'OK', 'ok');
             });
           }
-          clueWithFlag.value = data.clueWithFlag || '';
-          wordWithoutFlag.value = data.wordWithoutFlag || '';
-          wordMeaning.value = data.meaning || '';
+          const s = data.scores || {};
+          clueWithFlag.value = Number(s.q1) === 10 ? data.clueWithFlag || '' : '';
+          wordWithoutFlag.value = Number(s.q2) === 10 ? data.wordWithoutFlag || '' : '';
+          wordMeaning.value = Number(s.q3) === 20 ? data.meaning || '' : '';
           if (data.scores) {
             questionScores.q1 = Number(data.scores.q1) === 10 ? 10 : 0;
             questionScores.q2 = Number(data.scores.q2) === 10 ? 10 : 0;

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miskvit Mayhem</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-black: #0f172a;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --cipher-black: #1c1c1c;
+      --cipher-pink: #fbc4e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link {
+      display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff;
+      color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg); color: var(--text-light); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-black); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { padding: 1.1rem 1.5rem 1.35rem; }
+    .instructions-body.collapsed .desc-text { display: none; }
+    .desc-text { margin-bottom: 0.75rem; }
+    .desc-quote { font-style: italic; padding-left: 1rem; }
+    .examples-box {
+      margin-top: 1rem; background-color: var(--sub-header-bg); border-radius: 6px;
+      overflow-x: auto; border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; background-color: rgba(0, 0, 0, 0.18); color: #e0f2fe;
+    }
+    .examples-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #111827; }
+    .examples-table th, .examples-table td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.9rem; text-align: left; }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);
+      border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;
+    }
+
+    .part-lead { margin: 1rem 0 0.6rem; font-weight: 600; }
+    .table-card .examples-box { margin-top: 0; }
+    .sentence { background: #ffffff; border: 1.5px solid #9ca3af; border-radius: 6px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }
+    .sentence-text { display: block; margin-bottom: 0.45rem; }
+    .sentence-row { display: flex; gap: 0.6rem; align-items: center; }
+    .sentence-row .translation { flex: 1; min-width: 0; }
+    .translation.solved { background: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .translation.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+    .key-label { font-size: 0.85rem; font-weight: 700; }
+    .key-slot { position: relative; display: inline-block; }
+    .key-num { position: absolute; top: 1px; left: 3px; font: 800 0.62rem "Courier New", Courier, monospace; color: #15803d; pointer-events: none; }
+    .key-input {
+      width: 2.5rem; height: 2.8rem; padding-top: 0.7rem; border: none; border-bottom: 2.5px solid #15803d; border-radius: 3px 3px 0 0;
+      background: #fef9c3; text-align: center; text-transform: uppercase; font: 800 1.1rem "Courier New", Courier, monospace; color: #0f172a;
+      cursor: default; user-select: none;
+    }
+    .key-input:focus { outline: 2px solid var(--header-bg); }
+    .key-input.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); color: #14532d; }
+    .key-input.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); color: #7f1d1d; }
+
+    .table-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .row-status { font-size: 0.88rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 600; border: none; border-radius: 5px;
+      background-color: var(--header-bg); color: #ffffff; cursor: pointer; margin-left: auto;
+    }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1rem;
+      font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main);
+    }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .total-score-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .btn-grade-all, .btn-clear { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .sync-status { font-size: 0.85rem; color: #1e323c; font-weight: 600; }
+    .sync-status.error { color: var(--wrong-border); }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Miskvit Mayhem</h1>
+          <span class="difficulty-badge">hard</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">You’re an agent trying to decode a message from one of your colleagues who is deep undercover. They need to tell you a password so you can access a laptop, but you can’t risk it falling into the wrong hands!</p>
+          <p class="desc-text">To avoid anyone else understanding what they’ve written, they’ve left you a piece of paper in a locker, covered in an obscure language called Miskvit, along with a key to help you understand.</p>
+          <p class="desc-text">The agent has seemingly hidden the password within the translations of the following sentences. Your task is to translate the below sentences using the sentences provided to help, highlight the specified letter from each sentence and then string the letters together to uncover the password. Note that spaces and punctuation don’t count towards the letter count and that all words in Miskvit have been bold faced to help distinguish between Miskvit and English.</p>
+
+          <div class="examples-box">
+            <div class="examples-title">Sentences to help you</div>
+            <table class="examples-table">
+              <thead><tr><th style="width:50%;">Miskvit</th><th style="width:50%;">English</th></tr></thead>
+              <tbody>
+                <tr><td class="lang-cell"><strong>Go lora lit</strong></td><td><em>I tell you</em></td></tr>
+                <tr><td class="lang-cell"><strong>Li rota nit</strong></td><td><em>You see him</em></td></tr>
+                <tr><td class="lang-cell"><strong>Plara pofa dranat</strong></td><td><em>The gardener loves the dog</em></td></tr>
+                <tr><td class="lang-cell"><strong>Nu infopa morat</strong></td><td><em>She summoned the cook</em></td></tr>
+                <tr><td class="lang-cell"><strong>Ginata loraga got</strong></td><td><em>The child will tell me</em></td></tr>
+                <tr><td class="lang-cell"><strong>Ni inpofa plarat</strong></td><td><em>He loved the gardener</em></td></tr>
+                <tr><td class="lang-cell"><strong>Drana nota nut</strong></td><td><em>The dog knows her</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="part1">
+        <h2 id="part1" class="section-title">Part 1</h2>
+        <p class="part-lead">Using the sentences above, translate the following into <strong>Miskvit</strong>:</p>
+          <div class="sentence" data-item="s1">
+            <label class="sentence-text" for="s1-input">1. I will love her</label>
+            <div class="sentence-row">
+              <input type="text" id="s1-input" class="answer-input-single translation" data-id="s1" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">5th</span><input type="text" class="key-input" maxlength="1" data-id="k1-5" data-pos="5" aria-label="Sentence 1, 5th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+          <div class="sentence" data-item="s2">
+            <label class="sentence-text" for="s2-input">2. The gardener summoned you.</label>
+            <div class="sentence-row">
+              <input type="text" id="s2-input" class="answer-input-single translation" data-id="s2" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">2nd</span><input type="text" class="key-input" maxlength="1" data-id="k2-2" data-pos="2" aria-label="Sentence 2, 2nd letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">11th</span><input type="text" class="key-input" maxlength="1" data-id="k2-11" data-pos="11" aria-label="Sentence 2, 11th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+        <p class="part-lead">Translate the following into <strong>English</strong>:</p>
+          <div class="sentence" data-item="s3">
+            <label class="sentence-text" for="s3-input">3. <strong>Drana pofaga nit</strong></label>
+            <div class="sentence-row">
+              <input type="text" id="s3-input" class="answer-input-single translation" data-id="s3" placeholder="Your English translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">6th</span><input type="text" class="key-input" maxlength="1" data-id="k3-6" data-pos="6" aria-label="Sentence 3, 6th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">7th</span><input type="text" class="key-input" maxlength="1" data-id="k3-7" data-pos="7" aria-label="Sentence 3, 7th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+          <div class="sentence" data-item="s4">
+            <label class="sentence-text" for="s4-input">4. <strong>Go inrota ginatat</strong></label>
+            <div class="sentence-row">
+              <input type="text" id="s4-input" class="answer-input-single translation" data-id="s4" placeholder="Your English translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">3rd</span><input type="text" class="key-input" maxlength="1" data-id="k4-3" data-pos="3" aria-label="Sentence 4, 3rd letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="part2">
+        <h2 id="part2" class="section-title">Part 2</h2>
+          <div class="examples-box">
+            <div class="examples-title">Additional sentences</div>
+            <table class="examples-table">
+              <thead><tr><th style="width:50%;">Miskvit</th><th style="width:50%;">English</th></tr></thead>
+              <tbody>
+                <tr><td class="lang-cell"><strong>Ni ingola renu dranat</strong></td><td><em>He walked her dog</em></td></tr>
+                <tr><td class="lang-cell"><strong>Plara fopaga remora polut</strong></td><td><em>The gardener will summon the cook’s sister</em></td></tr>
+                <tr><td class="lang-cell"><strong>Drana ingena ginatatlan</strong></td><td><em>The dog ran away from the child</em></td></tr>
+                <tr><td class="lang-cell"><strong>Rego poli golaga gotnal</strong></td><td><em>My brother will walk towards me</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <p class="part-lead">Now using what you have learnt so far and the additional sentences above, translate the following from Miskvit into <strong>English</strong>:</p>
+          <div class="sentence" data-item="s5">
+            <label class="sentence-text" for="s5-input">5. <strong>Replara polu ingola litnal</strong></label>
+            <div class="sentence-row">
+              <input type="text" id="s5-input" class="answer-input-single translation" data-id="s5" placeholder="Your English translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">6th</span><input type="text" class="key-input" maxlength="1" data-id="k5-6" data-pos="6" aria-label="Sentence 5, 6th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">20th</span><input type="text" class="key-input" maxlength="1" data-id="k5-20" data-pos="20" aria-label="Sentence 5, 20th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+          <div class="sentence" data-item="s6">
+            <label class="sentence-text" for="s6-input">6. <strong>Remora ginata genaga dranatlan</strong></label>
+            <div class="sentence-row">
+              <input type="text" id="s6-input" class="answer-input-single translation" data-id="s6" placeholder="Your English translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">11th</span><input type="text" class="key-input" maxlength="1" data-id="k6-11" data-pos="11" aria-label="Sentence 6, 11th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">20th</span><input type="text" class="key-input" maxlength="1" data-id="k6-20" data-pos="20" aria-label="Sentence 6, 20th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">34th</span><input type="text" class="key-input" maxlength="1" data-id="k6-34" data-pos="34" aria-label="Sentence 6, 34th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+        <p class="part-lead">Translate the following from English into <strong>Miskvit</strong>:</p>
+          <div class="sentence" data-item="s7">
+            <label class="sentence-text" for="s7-input">7. My sister saw my brother</label>
+            <div class="sentence-row">
+              <input type="text" id="s7-input" class="answer-input-single translation" data-id="s7" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">4th</span><input type="text" class="key-input" maxlength="1" data-id="k7-4" data-pos="4" aria-label="Sentence 7, 4th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">7th</span><input type="text" class="key-input" maxlength="1" data-id="k7-7" data-pos="7" aria-label="Sentence 7, 7th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">14th</span><input type="text" class="key-input" maxlength="1" data-id="k7-14" data-pos="14" aria-label="Sentence 7, 14th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">15th</span><input type="text" class="key-input" maxlength="1" data-id="k7-15" data-pos="15" aria-label="Sentence 7, 15th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">16th</span><input type="text" class="key-input" maxlength="1" data-id="k7-16" data-pos="16" aria-label="Sentence 7, 16th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+          <div class="sentence" data-item="s8">
+            <label class="sentence-text" for="s8-input">8. The cook will know his sister</label>
+            <div class="sentence-row">
+              <input type="text" id="s8-input" class="answer-input-single translation" data-id="s8" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">5th</span><input type="text" class="key-input" maxlength="1" data-id="k8-5" data-pos="5" aria-label="Sentence 8, 5th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">18th</span><input type="text" class="key-input" maxlength="1" data-id="k8-18" data-pos="18" aria-label="Sentence 8, 18th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="part3">
+        <h2 id="part3" class="section-title">Part 3</h2>
+          <div class="examples-box">
+            <div class="examples-title">A few more sentences</div>
+            <table class="examples-table">
+              <thead><tr><th style="width:50%;">Miskvit</th><th style="width:50%;">English</th></tr></thead>
+              <tbody>
+                <tr><td class="lang-cell"><strong>Go rota renu polut golanda daratnal</strong></td><td><em>I see her sister walking towards the house</em></td></tr>
+                <tr><td class="lang-cell"><strong>Li inrota rego polit genanda gotlan pio?</strong></td><td><em>Did you see my brother running away from me?</em></td></tr>
+                <tr><td class="lang-cell"><strong>Ni infopa warat daratmol pio?</strong></td><td><em>Did he summon the teacher into the house?</em></td></tr>
+                <tr><td class="lang-cell"><strong>Plara daratmol inlora got gola dranat</strong></td><td><em>The gardener in the house told me to walk the dog</em></td></tr>
+              </tbody>
+            </table>
+          </div>
+        <p class="part-lead">Finally, using everything you know now and the above few sentences, translate the following from English into <strong>Miskvit</strong>:</p>
+          <div class="sentence" data-item="s9">
+            <label class="sentence-text" for="s9-input">9. Did the cook’s sister tell you to summon the child?</label>
+            <div class="sentence-row">
+              <input type="text" id="s9-input" class="answer-input-single translation" data-id="s9" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">?
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">7th</span><input type="text" class="key-input" maxlength="1" data-id="k9-7" data-pos="7" aria-label="Sentence 9, 7th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">8th</span><input type="text" class="key-input" maxlength="1" data-id="k9-8" data-pos="8" aria-label="Sentence 9, 8th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">17th</span><input type="text" class="key-input" maxlength="1" data-id="k9-17" data-pos="17" aria-label="Sentence 9, 17th letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+          <div class="sentence" data-item="s10">
+            <label class="sentence-text" for="s10-input">10. I saw her brother running away from the dog into the house</label>
+            <div class="sentence-row">
+              <input type="text" id="s10-input" class="answer-input-single translation" data-id="s10" placeholder="Your Miskvit translation" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+              <button type="button" class="btn-check-table check-sentence">Check</button>
+            </div>
+            <div class="key-row">
+              <span class="key-label">Key letters:</span>
+              <span class="key-slot"><span class="key-num">12th</span><input type="text" class="key-input" maxlength="1" data-id="k10-12" data-pos="12" aria-label="Sentence 10, 12th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">17th</span><input type="text" class="key-input" maxlength="1" data-id="k10-17" data-pos="17" aria-label="Sentence 10, 17th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">22nd</span><input type="text" class="key-input" maxlength="1" data-id="k10-22" data-pos="22" aria-label="Sentence 10, 22nd letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">35th</span><input type="text" class="key-input" maxlength="1" data-id="k10-35" data-pos="35" aria-label="Sentence 10, 35th letter" readonly tabindex="-1"></span>
+              <span class="key-slot"><span class="key-num">41st</span><input type="text" class="key-input" maxlength="1" data-id="k10-41" data-pos="41" aria-label="Sentence 10, 41st letter" readonly tabindex="-1"></span>
+            </div>
+            <div class="row-status" role="status"></div>
+          </div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Comprehension Questions</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q1-input" class="answer-label">1. Clue including the flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 80</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Enter the full clue including the flag</p>
+          <input type="text" id="q1-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q2-input" class="answer-label">2. Clue without the flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 80</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Remove the flag to get the actual clue</p>
+          <input type="text" id="q2-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q3-input" class="answer-label">3. Decoded clue, in English</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 80</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Final answer once the previous answer is deciphered.</p>
+          <input type="text" id="q3-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 240 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 240 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_STORAGE_KEY = 'miskvit_mayhem_solved_v1';
+      let storageKey = null;
+      let resetMark = null;
+      const validated = {}; // Q1-Q3 answers exactly as they were confirmed correct
+      try { localStorage.removeItem('miskvit_mayhem_draft_v1'); } catch (_) {} // old drafts held unchecked entries
+      const PUZZLE_ID = 'miskvit_mayhem';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 80, q2: 80, q3: 80 };
+      const MAX_POINTS = 240;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: { q1: false, q2: false, q3: false }
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      // Translations are graded by the server (item keys s1 to s10). No answers are stored in the client.
+      const sentences = [...document.querySelectorAll('.sentence')];
+      const translations = [...document.querySelectorAll('.translation')];
+      const normalise = (v) => v.trim().replace(/\s+/g, ' ').replace(/’/g, "'").replace(/[.!?]+$/, '').toLowerCase();
+
+      // Autofill read-only key letters from a verified translation (spaces and punctuation excluded).
+      function syncKeys(block) {
+        const box = block.querySelector('.translation');
+        const solved = box.classList.contains('solved');
+        const letters = box.value.toLowerCase().replace(/[^a-z]/g, '');
+        block.querySelectorAll('.key-input').forEach((k) => {
+          const ch = solved ? (letters[k.dataset.pos - 1] || '') : '';
+          k.value = ch.toUpperCase();
+          k.classList.toggle('solved', solved && ch !== '');
+          k.classList.remove('wrong');
+        });
+      }
+
+      function clearMarks(block) {
+        block.querySelector('.translation').classList.remove('solved', 'wrong');
+        const status = block.querySelector('.row-status');
+        status.textContent = '';
+        status.className = 'row-status';
+        syncKeys(block);
+      }
+
+      sentences.forEach((block) => {
+        const box = block.querySelector('.translation');
+        const btn = block.querySelector('.check-sentence');
+        const status = block.querySelector('.row-status');
+
+        async function check() {
+          clearMarks(block);
+          const guess = normalise(box.value);
+          if (!guess) {
+            status.textContent = 'Please enter a translation first.';
+            status.className = 'row-status bad';
+            return;
+          }
+          btn.disabled = true;
+          try {
+            const res = await window.PuzzleGrader.check({
+              puzzleId: PUZZLE_ID,
+              itemKey: block.dataset.item,
+              guess,
+              practice: replayMode,
+              checkOnly: !replayMode
+            });
+            if (normalise(box.value) !== guess) return;
+            box.classList.add(res.correct ? 'solved' : 'wrong');
+            status.textContent = res.correct ? '✓ Correct translation' : '✕ Not quite right yet';
+            status.className = res.correct ? 'row-status ok' : 'row-status bad';
+            syncKeys(block);
+            setSyncStatus('Verified against Supabase.');
+            saveDraft();
+          } catch (err) {
+            status.textContent = 'Could not check translation';
+            status.className = 'row-status bad';
+            setSyncStatus(err?.message || 'Supabase grading failed.', true);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        btn.addEventListener('click', check);
+        box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+        box.addEventListener('input', () => { clearMarks(block); saveDraft(); });
+      });
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const byKey = (fn) => ({ q1: fn('q1'), q2: fn('q2'), q3: fn('q3') });
+      const qInputs = byKey((k) => document.getElementById(`${k}-input`));
+      const qBoxes = byKey((k) => document.getElementById(`score-box-${k}`));
+      const qTexts = byKey((k) => document.getElementById(`score-text-${k}`));
+      const qStatuses = byKey((k) => document.getElementById(`status-${k}`));
+      const qButtons = byKey((k) => document.getElementById(`check-${k}-btn`));
+
+      function updateScoreSummaryUI() {
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = { q1: false, q2: false, q3: false };
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) && Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = earnedByQuestion;
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
+      }
+
+      async function gradeQuestion(key, opts = {}) {
+        const guess = qInputs[key].value.trim();
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = 'Please enter an answer first.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            validated[key] = guess;
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          saveDraft();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        await gradeQuestion('q1');
+        await gradeQuestion('q2');
+        await gradeQuestion('q3', { batchEnd: true });
+        gradeAllBtn.disabled = false;
+      });
+
+      ['q1', 'q2', 'q3'].forEach((k) => {
+        qButtons[k].addEventListener('click', () => gradeQuestion(k));
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Only validated answers are kept; anything unchecked is gone after a reload.
+      function saveDraft() {
+        if (replayMode || !storageKey) return;
+        const solved = {};
+        translations.forEach((i) => { if (i.classList.contains('solved')) solved[i.dataset.id] = i.value; });
+        try { localStorage.setItem(storageKey, JSON.stringify({ resetMark, solved, answers: validated })); } catch (_) {}
+      }
+
+      // Saved answers are dropped if an admin has reset the player's scores since.
+      async function loadDraft(client) {
+        if (replayMode) return;
+        try {
+          const { data: auth } = await client.auth.getUser();
+          if (!auth?.user) return;
+          const { data: profile, error } = await client.from('profiles').select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (error) return;
+          resetMark = profile?.scores_reset_at || null;
+          storageKey = `${BASE_STORAGE_KEY}_user_${auth.user.id}`;
+          const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!data || (data.resetMark || null) !== resetMark) return;
+          sentences.forEach((block) => {
+            const box = block.querySelector('.translation');
+            const v = data.solved?.[box.dataset.id];
+            if (v !== undefined) { box.value = v; box.classList.add('solved'); syncKeys(block); }
+          });
+          Object.assign(validated, data.answers);
+          ['q1', 'q2', 'q3'].forEach((k) => { if (validated[k]) qInputs[k].value = validated[k]; });
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        ['q1', 'q2', 'q3'].forEach((k) => { delete validated[k]; });
+        translations.forEach((input) => { input.value = ''; });
+        sentences.forEach(clearMarks);
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          qInputs[k].value = '';
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { if (storageKey && !replayMode) localStorage.removeItem(storageKey); } catch (_) {}
+      });
+
+      async function init() {
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await loadDraft(client);
+        await refreshCloudState({ initialLoad: true });
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(() => refreshCloudState(), 400);
+          });
+        }
+      }
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

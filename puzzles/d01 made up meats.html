@@ -485,7 +485,7 @@
           <div class="answer-header">
             <label for="q1-input" class="answer-label">1. Clue including the flag</label>
             <div class="question-score-box" id="score-box-q1">
-              <span id="score-text-q1">Score: 0 / 60</span>
+              <span id="score-text-q1">Score: 0 / 80</span>
               <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
             </div>
           </div>
@@ -498,7 +498,7 @@
           <div class="answer-header">
             <label for="q2-input" class="answer-label">2. Clue without the flag</label>
             <div class="question-score-box" id="score-box-q2">
-              <span id="score-text-q2">Score: 0 / 60</span>
+              <span id="score-text-q2">Score: 0 / 80</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
@@ -511,7 +511,7 @@
           <div class="answer-header">
             <label for="q3-input" class="answer-label">3. What this clue means in English</label>
             <div class="question-score-box" id="score-box-q3">
-              <span id="score-text-q3">Score: 0 / 120</span>
+              <span id="score-text-q3">Score: 0 / 80</span>
               <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
             </div>
           </div>
@@ -554,7 +554,7 @@
       const PUZZLE_ID = 'made_up_meats';
       const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
-      const Q_POINTS = { q1: 60, q2: 60, q3: 120 };
+      const Q_POINTS = { q1: 80, q2: 80, q3: 80 };
       const MAX_POINTS = 240;
       const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
       const replayMode = new URLSearchParams(location.search).get('replay') === '1';
@@ -873,7 +873,7 @@
         serverState.userId = userId;
 
         // Fetch the actual per-question records. A gross score cannot tell us
-        // WHICH questions were answered correctly (e.g. q3 alone is 120 pts).
+        // WHICH questions were answered correctly.
         const [scoreRes, hintsRes, itemsRes] = await Promise.all([
           client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
           client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),

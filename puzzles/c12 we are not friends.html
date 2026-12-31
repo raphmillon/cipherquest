@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>We Are Not Friends</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-black: #0f172a;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --cipher-black: #1c1c1c;
+      --cipher-pink: #fbc4e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link {
+      display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff;
+      color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg); color: var(--text-light); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-black); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { padding: 1.1rem 1.5rem 1.35rem; }
+    .instructions-body.collapsed .desc-text { display: none; }
+    .desc-text { margin-bottom: 0.75rem; }
+    .desc-quote { font-style: italic; padding-left: 1rem; }
+    .examples-box {
+      margin-top: 1rem; background-color: var(--sub-header-bg); border-radius: 6px;
+      overflow-x: auto; border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; background-color: rgba(0, 0, 0, 0.18); color: #e0f2fe;
+    }
+    .examples-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #111827; }
+    .examples-table th, .examples-table td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.9rem; text-align: left; }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);
+      border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;
+    }
+
+    .friends { width: 100%; border-collapse: collapse; background: #ffffff; table-layout: fixed; }
+    .friends th, .friends td { border: 2.5px solid #111827; padding: 0.7rem 0.85rem; text-align: left; vertical-align: top; }
+    .friends thead th { background: #f1f5f9; font-weight: 800; }
+    .friends td { line-height: 1.9; }
+    .w { font: inherit; color: inherit; line-height: 1.5; background: none; border: none; border-radius: 3px; padding: 0; margin: 0; cursor: pointer; }
+    .w:hover { background: #e0f2fe; }
+    .w[aria-pressed="true"] { background: #fde047; box-shadow: 0 0 0 1px #ca8a04; }
+    .w.solved[aria-pressed="true"] { background: var(--correct-bg); box-shadow: 0 0 0 1.5px var(--correct-border); color: #14532d; }
+    .example { background: #fde047; font-weight: 800; border-radius: 3px; padding: 0 1px; }
+    .success { margin-top: 0.8rem; padding: 0.7rem 1rem; border-radius: 6px; font-weight: 800; background: var(--correct-bg); border: 2px solid var(--correct-border); color: #14532d; }
+    .success[hidden] { display: none; }
+    @media (max-width: 700px) {
+      .table-card { padding: 1rem 0.6rem; }
+      .friends, .friends tbody, .friends tr, .friends td { display: block; }
+      .friends thead { display: none; }
+      .friends tr { border: 2.5px solid #111827; margin-bottom: 0.7rem; }
+      .friends td { border: none; padding: 0.5rem 0.65rem; }
+      .friends td + td { border-top: 2px dashed #111827; }
+      .friends td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+    }
+
+    .table-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .row-status { font-size: 0.88rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 600; border: none; border-radius: 5px;
+      background-color: var(--header-bg); color: #ffffff; cursor: pointer;
+    }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1rem;
+      font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main);
+    }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .total-score-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .btn-grade-all, .btn-clear { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .sync-status { font-size: 0.85rem; color: #1e323c; font-weight: 600; }
+    .sync-status.error { color: var(--wrong-border); }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">We Are Not Friends</h1>
+          <span class="difficulty-badge">hard</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">A linguist has been working on several different projects translating material between French, English and Italian. But you’ve spotted some confusion with the vocabulary in their translations. It looks like the linguist has been caught out by some false friends!</p>
+          <p class="desc-text">You have a table with the original text and the linguist’s translation. Can you figure out which words have been mistranslated?</p>
+          <p class="desc-text">For example, highlighted below is the word ‘library’ in English which has been translated to ‘libreria’ in Italian, which actually means ‘bookstore’ i.e. a place to buy books, not ‘library’ i.e. a place to borrow books. The translation here should be ‘biblioteca’ in Italian.</p>
+        </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">The Linguist’s Translations</h2>
+        <p class="answers-help">Click every mistranslated word in the Translation column to highlight it. Click it again to remove the highlight. A message appears when you have exactly the right words. The example ‘libreria’ is already highlighted for you.</p>
+        <table class="friends">
+          <thead><tr><th>Original</th><th>Translation</th></tr></thead>
+          <tbody>
+              <tr><td lang="fr" data-label="Original">Nous ne voulions pas fermer les yeux sur les faits; la lutte était nécessaire pour atteindre l’objectif. En même temps, nous devions garder nos secrets.</td><td lang="it" data-label="Translation"><button type="button" class="w" data-id="1-1" data-row="1" data-word="non" aria-pressed="false">Non</button> <button type="button" class="w" data-id="1-2" data-row="1" data-word="volevamo" aria-pressed="false">volevamo</button> <button type="button" class="w" data-id="1-3" data-row="1" data-word="fermare" aria-pressed="false">fermare</button> <button type="button" class="w" data-id="1-4" data-row="1" data-word="gli" aria-pressed="false">gli</button> <button type="button" class="w" data-id="1-5" data-row="1" data-word="occhi" aria-pressed="false">occhi</button> <button type="button" class="w" data-id="1-6" data-row="1" data-word="di" aria-pressed="false">di</button> <button type="button" class="w" data-id="1-7" data-row="1" data-word="fronte" aria-pressed="false">fronte</button> <button type="button" class="w" data-id="1-8" data-row="1" data-word="ai" aria-pressed="false">ai</button> <button type="button" class="w" data-id="1-9" data-row="1" data-word="fatti" aria-pressed="false">fatti</button>; <button type="button" class="w" data-id="1-10" data-row="1" data-word="il" aria-pressed="false">il</button> <button type="button" class="w" data-id="1-11" data-row="1" data-word="lutto" aria-pressed="false">lutto</button> <button type="button" class="w" data-id="1-12" data-row="1" data-word="era" aria-pressed="false">era</button> <button type="button" class="w" data-id="1-13" data-row="1" data-word="necessaria" aria-pressed="false">necessaria</button> <button type="button" class="w" data-id="1-14" data-row="1" data-word="per" aria-pressed="false">per</button> <button type="button" class="w" data-id="1-15" data-row="1" data-word="attendere" aria-pressed="false">attendere</button> <button type="button" class="w" data-id="1-16" data-row="1" data-word="l’" aria-pressed="false">l’</button><button type="button" class="w" data-id="1-17" data-row="1" data-word="obiettivo" aria-pressed="false">obiettivo</button>. <button type="button" class="w" data-id="1-18" data-row="1" data-word="allo" aria-pressed="false">Allo</button> <button type="button" class="w" data-id="1-19" data-row="1" data-word="stesso" aria-pressed="false">stesso</button> <button type="button" class="w" data-id="1-20" data-row="1" data-word="tempo" aria-pressed="false">tempo</button>, <button type="button" class="w" data-id="1-21" data-row="1" data-word="dovevamo" aria-pressed="false">dovevamo</button> <button type="button" class="w" data-id="1-22" data-row="1" data-word="guardare" aria-pressed="false">guardare</button> <button type="button" class="w" data-id="1-23" data-row="1" data-word="i" aria-pressed="false">i</button> <button type="button" class="w" data-id="1-24" data-row="1" data-word="nostri" aria-pressed="false">nostri</button> <button type="button" class="w" data-id="1-25" data-row="1" data-word="segreti" aria-pressed="false">segreti</button>.</td></tr>
+              <tr><td lang="en" data-label="Original">There are lots of people in the <mark class="example">library</mark> at the moment. Actually, they come here to chatter rather than to read!</td><td lang="it" data-label="Translation"><button type="button" class="w" data-id="2-1" data-row="2" data-word="ci" aria-pressed="false">Ci</button> <button type="button" class="w" data-id="2-2" data-row="2" data-word="sono" aria-pressed="false">sono</button> <button type="button" class="w" data-id="2-3" data-row="2" data-word="molte" aria-pressed="false">molte</button> <button type="button" class="w" data-id="2-4" data-row="2" data-word="persone" aria-pressed="false">persone</button> <button type="button" class="w" data-id="2-5" data-row="2" data-word="nella" aria-pressed="false">nella</button> <mark class="example" title="Example">libreria</mark> <button type="button" class="w" data-id="2-6" data-row="2" data-word="in" aria-pressed="false">in</button> <button type="button" class="w" data-id="2-7" data-row="2" data-word="questo" aria-pressed="false">questo</button> <button type="button" class="w" data-id="2-8" data-row="2" data-word="momento" aria-pressed="false">momento</button>. <button type="button" class="w" data-id="2-9" data-row="2" data-word="attualmente" aria-pressed="false">Attualmente</button>, <button type="button" class="w" data-id="2-10" data-row="2" data-word="vengono" aria-pressed="false">vengono</button> <button type="button" class="w" data-id="2-11" data-row="2" data-word="qui" aria-pressed="false">qui</button> <button type="button" class="w" data-id="2-12" data-row="2" data-word="per" aria-pressed="false">per</button> <button type="button" class="w" data-id="2-13" data-row="2" data-word="chiacchierare" aria-pressed="false">chiacchierare</button> <button type="button" class="w" data-id="2-14" data-row="2" data-word="piuttosto" aria-pressed="false">piuttosto</button> <button type="button" class="w" data-id="2-15" data-row="2" data-word="che" aria-pressed="false">che</button> <button type="button" class="w" data-id="2-16" data-row="2" data-word="per" aria-pressed="false">per</button> <button type="button" class="w" data-id="2-17" data-row="2" data-word="leggere" aria-pressed="false">leggere</button>!</td></tr>
+              <tr><td lang="it" data-label="Original">Nel contesto regionale, l’argomento del sostegno comunitario è pertinente. Non c’è posto per un approccio morbido.</td><td lang="en" data-label="Translation"><button type="button" class="w" data-id="3-1" data-row="3" data-word="in" aria-pressed="false">In</button> <button type="button" class="w" data-id="3-2" data-row="3" data-word="the" aria-pressed="false">the</button> <button type="button" class="w" data-id="3-3" data-row="3" data-word="regional" aria-pressed="false">regional</button> <button type="button" class="w" data-id="3-4" data-row="3" data-word="contest" aria-pressed="false">contest</button>, <button type="button" class="w" data-id="3-5" data-row="3" data-word="the" aria-pressed="false">the</button> <button type="button" class="w" data-id="3-6" data-row="3" data-word="argument" aria-pressed="false">argument</button> <button type="button" class="w" data-id="3-7" data-row="3" data-word="of" aria-pressed="false">of</button> <button type="button" class="w" data-id="3-8" data-row="3" data-word="community" aria-pressed="false">community</button> <button type="button" class="w" data-id="3-9" data-row="3" data-word="support" aria-pressed="false">support</button> <button type="button" class="w" data-id="3-10" data-row="3" data-word="is" aria-pressed="false">is</button> <button type="button" class="w" data-id="3-11" data-row="3" data-word="pertinent" aria-pressed="false">pertinent</button>. <button type="button" class="w" data-id="3-12" data-row="3" data-word="there" aria-pressed="false">There</button> <button type="button" class="w" data-id="3-13" data-row="3" data-word="is" aria-pressed="false">is</button> <button type="button" class="w" data-id="3-14" data-row="3" data-word="no" aria-pressed="false">no</button> <button type="button" class="w" data-id="3-15" data-row="3" data-word="place" aria-pressed="false">place</button> <button type="button" class="w" data-id="3-16" data-row="3" data-word="for" aria-pressed="false">for</button> <button type="button" class="w" data-id="3-17" data-row="3" data-word="a" aria-pressed="false">a</button> <button type="button" class="w" data-id="3-18" data-row="3" data-word="morbid" aria-pressed="false">morbid</button> <button type="button" class="w" data-id="3-19" data-row="3" data-word="approach" aria-pressed="false">approach</button>.</td></tr>
+              <tr><td lang="en" data-label="Original">This is a magnificent estate. However, we cannot ignore the rumours we hear in the village.</td><td lang="it" data-label="Translation"><button type="button" class="w" data-id="4-1" data-row="4" data-word="questa" aria-pressed="false">Questa</button> <button type="button" class="w" data-id="4-2" data-row="4" data-word="è" aria-pressed="false">è</button> <button type="button" class="w" data-id="4-3" data-row="4" data-word="un’" aria-pressed="false">un’</button><button type="button" class="w" data-id="4-4" data-row="4" data-word="estate" aria-pressed="false">estate</button> <button type="button" class="w" data-id="4-5" data-row="4" data-word="magnifica" aria-pressed="false">magnifica</button>. <button type="button" class="w" data-id="4-6" data-row="4" data-word="tuttavia" aria-pressed="false">Tuttavia</button>, <button type="button" class="w" data-id="4-7" data-row="4" data-word="non" aria-pressed="false">non</button> <button type="button" class="w" data-id="4-8" data-row="4" data-word="possiamo" aria-pressed="false">possiamo</button> <button type="button" class="w" data-id="4-9" data-row="4" data-word="ignorare" aria-pressed="false">ignorare</button> <button type="button" class="w" data-id="4-10" data-row="4" data-word="i" aria-pressed="false">i</button> <button type="button" class="w" data-id="4-11" data-row="4" data-word="rumori" aria-pressed="false">rumori</button> <button type="button" class="w" data-id="4-12" data-row="4" data-word="che" aria-pressed="false">che</button> <button type="button" class="w" data-id="4-13" data-row="4" data-word="sentiamo" aria-pressed="false">sentiamo</button> <button type="button" class="w" data-id="4-14" data-row="4" data-word="nel" aria-pressed="false">nel</button> <button type="button" class="w" data-id="4-15" data-row="4" data-word="villaggio" aria-pressed="false">villaggio</button>.</td></tr>
+              <tr><td lang="it" data-label="Original">Questa ragazza non si annoia mai ad aiutare gli altri studenti. È molto brava!</td><td lang="en" data-label="Translation"><button type="button" class="w" data-id="5-1" data-row="5" data-word="this" aria-pressed="false">This</button> <button type="button" class="w" data-id="5-2" data-row="5" data-word="girl" aria-pressed="false">girl</button> <button type="button" class="w" data-id="5-3" data-row="5" data-word="never" aria-pressed="false">never</button> <button type="button" class="w" data-id="5-4" data-row="5" data-word="gets" aria-pressed="false">gets</button> <button type="button" class="w" data-id="5-5" data-row="5" data-word="annoyed" aria-pressed="false">annoyed</button> <button type="button" class="w" data-id="5-6" data-row="5" data-word="with" aria-pressed="false">with</button> <button type="button" class="w" data-id="5-7" data-row="5" data-word="helping" aria-pressed="false">helping</button> <button type="button" class="w" data-id="5-8" data-row="5" data-word="other" aria-pressed="false">other</button> <button type="button" class="w" data-id="5-9" data-row="5" data-word="students" aria-pressed="false">students</button>. <button type="button" class="w" data-id="5-10" data-row="5" data-word="she" aria-pressed="false">She</button> <button type="button" class="w" data-id="5-11" data-row="5" data-word="is" aria-pressed="false">is</button> <button type="button" class="w" data-id="5-12" data-row="5" data-word="very" aria-pressed="false">very</button> <button type="button" class="w" data-id="5-13" data-row="5" data-word="brave" aria-pressed="false">brave</button>!</td></tr>
+              <tr><td lang="it" data-label="Original">Pensi che sia stato un anno terribile? Te lo chiedo perché hai un sorriso triste.</td><td lang="fr" data-label="Translation"><button type="button" class="w" data-id="6-1" data-row="6" data-word="pensez-vous" aria-pressed="false">Pensez-vous</button> <button type="button" class="w" data-id="6-2" data-row="6" data-word="que" aria-pressed="false">que</button> <button type="button" class="w" data-id="6-3" data-row="6" data-word="cela" aria-pressed="false">cela</button> <button type="button" class="w" data-id="6-4" data-row="6" data-word="a" aria-pressed="false">a</button> <button type="button" class="w" data-id="6-5" data-row="6" data-word="été" aria-pressed="false">été</button> <button type="button" class="w" data-id="6-6" data-row="6" data-word="un" aria-pressed="false">un</button> <button type="button" class="w" data-id="6-7" data-row="6" data-word="anneau" aria-pressed="false">anneau</button> <button type="button" class="w" data-id="6-8" data-row="6" data-word="terrible" aria-pressed="false">terrible</button>? <button type="button" class="w" data-id="6-9" data-row="6" data-word="je" aria-pressed="false">Je</button> <button type="button" class="w" data-id="6-10" data-row="6" data-word="te" aria-pressed="false">te</button> <button type="button" class="w" data-id="6-11" data-row="6" data-word="le" aria-pressed="false">le</button> <button type="button" class="w" data-id="6-12" data-row="6" data-word="demande" aria-pressed="false">demande</button> <button type="button" class="w" data-id="6-13" data-row="6" data-word="parce" aria-pressed="false">parce</button> <button type="button" class="w" data-id="6-14" data-row="6" data-word="que" aria-pressed="false">que</button> <button type="button" class="w" data-id="6-15" data-row="6" data-word="tu" aria-pressed="false">tu</button> <button type="button" class="w" data-id="6-16" data-row="6" data-word="as" aria-pressed="false">as</button> <button type="button" class="w" data-id="6-17" data-row="6" data-word="une" aria-pressed="false">une</button> <button type="button" class="w" data-id="6-18" data-row="6" data-word="souris" aria-pressed="false">souris</button> <button type="button" class="w" data-id="6-19" data-row="6" data-word="triste" aria-pressed="false">triste</button>.</td></tr>
+              <tr><td lang="it" data-label="Original">C’era una perdita e l’acqua ha cominciato a salire nel bagno. Non ero felice perché avevo speso un sacco di soldi per un’esperienza in un albergo di lusso!</td><td lang="fr" data-label="Translation"><button type="button" class="w" data-id="7-1" data-row="7" data-word="il" aria-pressed="false">Il</button> <button type="button" class="w" data-id="7-2" data-row="7" data-word="y" aria-pressed="false">y</button> <button type="button" class="w" data-id="7-3" data-row="7" data-word="a" aria-pressed="false">a</button> <button type="button" class="w" data-id="7-4" data-row="7" data-word="eu" aria-pressed="false">eu</button> <button type="button" class="w" data-id="7-5" data-row="7" data-word="une" aria-pressed="false">une</button> <button type="button" class="w" data-id="7-6" data-row="7" data-word="fuite" aria-pressed="false">fuite</button> <button type="button" class="w" data-id="7-7" data-row="7" data-word="et" aria-pressed="false">et</button> <button type="button" class="w" data-id="7-8" data-row="7" data-word="l’" aria-pressed="false">l’</button><button type="button" class="w" data-id="7-9" data-row="7" data-word="eau" aria-pressed="false">eau</button> <button type="button" class="w" data-id="7-10" data-row="7" data-word="a" aria-pressed="false">a</button> <button type="button" class="w" data-id="7-11" data-row="7" data-word="commencé" aria-pressed="false">commencé</button> <button type="button" class="w" data-id="7-12" data-row="7" data-word="à" aria-pressed="false">à</button> <button type="button" class="w" data-id="7-13" data-row="7" data-word="salir" aria-pressed="false">salir</button> <button type="button" class="w" data-id="7-14" data-row="7" data-word="la" aria-pressed="false">la</button> <button type="button" class="w" data-id="7-15" data-row="7" data-word="salle" aria-pressed="false">salle</button> <button type="button" class="w" data-id="7-16" data-row="7" data-word="de" aria-pressed="false">de</button> <button type="button" class="w" data-id="7-17" data-row="7" data-word="bain" aria-pressed="false">bain</button>. <button type="button" class="w" data-id="7-18" data-row="7" data-word="je" aria-pressed="false">Je</button> <button type="button" class="w" data-id="7-19" data-row="7" data-word="n’" aria-pressed="false">n’</button><button type="button" class="w" data-id="7-20" data-row="7" data-word="étais" aria-pressed="false">étais</button> <button type="button" class="w" data-id="7-21" data-row="7" data-word="pas" aria-pressed="false">pas</button> <button type="button" class="w" data-id="7-22" data-row="7" data-word="content" aria-pressed="false">content</button> <button type="button" class="w" data-id="7-23" data-row="7" data-word="car" aria-pressed="false">car</button> <button type="button" class="w" data-id="7-24" data-row="7" data-word="j’" aria-pressed="false">j’</button><button type="button" class="w" data-id="7-25" data-row="7" data-word="avais" aria-pressed="false">avais</button> <button type="button" class="w" data-id="7-26" data-row="7" data-word="dépensé" aria-pressed="false">dépensé</button> <button type="button" class="w" data-id="7-27" data-row="7" data-word="beaucoup" aria-pressed="false">beaucoup</button> <button type="button" class="w" data-id="7-28" data-row="7" data-word="d’" aria-pressed="false">d’</button><button type="button" class="w" data-id="7-29" data-row="7" data-word="argent" aria-pressed="false">argent</button> <button type="button" class="w" data-id="7-30" data-row="7" data-word="pour" aria-pressed="false">pour</button> <button type="button" class="w" data-id="7-31" data-row="7" data-word="une" aria-pressed="false">une</button> <button type="button" class="w" data-id="7-32" data-row="7" data-word="expérience" aria-pressed="false">expérience</button> <button type="button" class="w" data-id="7-33" data-row="7" data-word="dans" aria-pressed="false">dans</button> <button type="button" class="w" data-id="7-34" data-row="7" data-word="une" aria-pressed="false">une</button> <button type="button" class="w" data-id="7-35" data-row="7" data-word="auberge" aria-pressed="false">auberge</button> <button type="button" class="w" data-id="7-36" data-row="7" data-word="de" aria-pressed="false">de</button> <button type="button" class="w" data-id="7-37" data-row="7" data-word="luxe" aria-pressed="false">luxe</button>!</td></tr>
+          </tbody>
+        </table>
+        <div class="table-actions">
+          <button type="button" class="btn-clear" id="clear-table-btn">Clear Highlights</button>
+          <span id="word-count" class="row-status">0 words highlighted</span>
+        </div>
+        <p id="table-feedback" class="success" role="status" hidden>✓ All words are correct!</p>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Comprehension Questions</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q1-input" class="answer-label">1. Clue including the flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 40</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Enter the full clue including the flag</p>
+          <input type="text" id="q1-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q2-input" class="answer-label">2. Answer without the flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 40</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Remove the flag to get the actual clue</p>
+          <input type="text" id="q2-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q3-input" class="answer-label">3. Decoded clue, in English</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 40</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Write what the clue means in English.</p>
+          <input type="text" id="q3-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 120 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 120 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_STORAGE_KEY = 'we_are_not_friends_solved_v1';
+      let storageKey = null;
+      let resetMark = null;
+      const validated = {}; // Q1-Q3 answers exactly as they were confirmed correct
+      const PUZZLE_ID = 'we_are_not_friends';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 40, q2: 40, q3: 40 };
+      const MAX_POINTS = 120;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
+
+      // Box layout only (no answer strings stored in the client).
+      // b = black box, p = pink box, d = dash in black box, D = dash in pink box.
+      const CIPHER_ITEM_KEY = 't1';
+      const CIPHER_LINES = [
+        ['bbbpdbpbbbbb', 'bbpbbdpdbbbbbbpbbpbdbpb'],
+        ['bbp', 'bbbpbbbDbbbpbbbbbbbb', 'bbbbbDpdbpbbp']
+      ];
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: { q1: false, q2: false, q3: false }
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      // The whole selection is graded by the server as one item (key "words"). No answers are stored in the client.
+      // Format: row number and word, in reading order, e.g. "1:abc 3:def".
+      const lines = [...document.querySelectorAll('.w')];
+      const successMsg = document.getElementById('table-feedback');
+      let checkTimer = null;
+      const picked = () => lines.filter((w) => w.getAttribute('aria-pressed') === 'true');
+      const selection = () => picked().map((w) => `${w.dataset.row}:${w.dataset.word}`).join(' ');
+
+      function showResult(correct) {
+        lines.forEach((w) => w.classList.toggle('solved', correct && w.getAttribute('aria-pressed') === 'true'));
+        successMsg.hidden = !correct;
+      }
+      function updateCount() {
+        const n = picked().length;
+        document.getElementById('word-count').textContent = `${n} word${n === 1 ? '' : 's'} highlighted`;
+      }
+
+      async function checkSelection() {
+        const guess = selection();
+        if (!guess) return;
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: 'words',
+            guess,
+            practice: replayMode,
+            checkOnly: !replayMode
+          });
+          if (selection() !== guess) return;
+          showResult(Boolean(res.correct));
+          if (res.correct) saveDraft();
+          setSyncStatus('Verified against Supabase.');
+        } catch (err) {
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        }
+      }
+
+      lines.forEach((word) => {
+        word.addEventListener('click', () => {
+          word.setAttribute('aria-pressed', String(word.getAttribute('aria-pressed') !== 'true'));
+          showResult(false);
+          updateCount();
+          saveDraft();
+          clearTimeout(checkTimer);
+          checkTimer = setTimeout(checkSelection, 600);
+        });
+      });
+
+      function clearTable() {
+        clearTimeout(checkTimer);
+        lines.forEach((w) => w.setAttribute('aria-pressed', 'false'));
+        showResult(false);
+        updateCount();
+      }
+      document.getElementById('clear-table-btn').addEventListener('click', () => { clearTable(); saveDraft(); });
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const byKey = (fn) => ({ q1: fn('q1'), q2: fn('q2'), q3: fn('q3') });
+      const qInputs = byKey((k) => document.getElementById(`${k}-input`));
+      const qBoxes = byKey((k) => document.getElementById(`score-box-${k}`));
+      const qTexts = byKey((k) => document.getElementById(`score-text-${k}`));
+      const qStatuses = byKey((k) => document.getElementById(`status-${k}`));
+      const qButtons = byKey((k) => document.getElementById(`check-${k}-btn`));
+
+      function updateScoreSummaryUI() {
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = { q1: false, q2: false, q3: false };
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) && Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = earnedByQuestion;
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
+      }
+
+      async function gradeQuestion(key, opts = {}) {
+        const guess = qInputs[key].value.trim();
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = 'Please enter an answer first.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            validated[key] = guess;
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          saveDraft();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        await gradeQuestion('q1');
+        await gradeQuestion('q2');
+        await gradeQuestion('q3', { batchEnd: true });
+        gradeAllBtn.disabled = false;
+      });
+
+      ['q1', 'q2', 'q3'].forEach((k) => {
+        qButtons[k].addEventListener('click', () => gradeQuestion(k));
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Only validated answers are kept; anything unchecked is gone after a reload.
+      function saveDraft() {
+        if (replayMode || !storageKey) return;
+        const solved = {};
+        lines.forEach((i) => { if (i.classList.contains('solved')) solved[i.dataset.id] = true; });
+        try { localStorage.setItem(storageKey, JSON.stringify({ resetMark, solved, answers: validated })); } catch (_) {}
+      }
+
+      // Saved answers are dropped if an admin has reset the player's scores since.
+      async function loadDraft(client) {
+        if (replayMode) return;
+        try {
+          const { data: auth } = await client.auth.getUser();
+          if (!auth?.user) return;
+          const { data: profile, error } = await client.from('profiles').select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (error) return;
+          resetMark = profile?.scores_reset_at || null;
+          storageKey = `${BASE_STORAGE_KEY}_user_${auth.user.id}`;
+          const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!data || (data.resetMark || null) !== resetMark) return;
+          lines.forEach((i) => {
+            const v = data.solved?.[i.dataset.id];
+            if (v) { i.setAttribute('aria-pressed', 'true'); i.classList.add('solved'); }
+          });
+          successMsg.hidden = !picked().length;
+          updateCount();
+          Object.assign(validated, data.answers);
+          ['q1', 'q2', 'q3'].forEach((k) => { if (validated[k]) qInputs[k].value = validated[k]; });
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        ['q1', 'q2', 'q3'].forEach((k) => { delete validated[k]; });
+        clearTable();
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          qInputs[k].value = '';
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { if (storageKey && !replayMode) localStorage.removeItem(storageKey); } catch (_) {}
+      });
+
+      async function init() {
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await loadDraft(client);
+        await refreshCloudState({ initialLoad: true });
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(() => refreshCloudState(), 400);
+          });
+        }
+      }
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

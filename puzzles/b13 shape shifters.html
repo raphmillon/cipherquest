@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shape Shifters</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --header-bg: #00586F;
+      --sub-header-bg: #004557;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-amber: #d97706;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --important-green: #86efac;
+      --shape-blue: #3b6fb6;
+      --shape-green: #16a34a;
+      --shape-purple: #6b21a8;
+      --shape-red: #b91c1c;
+      --shape-gold: #eab308;
+      --shape-black: #111827;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 0.5rem 0.95rem;
+      background: #ffffff;
+      color: #00586F;
+      border: 1px solid #8fb3c2;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+
+    .instructions-card {
+      background-color: var(--header-bg);
+      color: var(--text-light);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .title-bar {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .title-bar h1 { font-size: 1.75rem; font-weight: 700; color: #ffffff; }
+
+    .difficulty-badge {
+      background-color: var(--badge-amber);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: lowercase;
+    }
+
+    .description-header {
+      background-color: var(--sub-header-bg);
+      padding: 0.5rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-desc-btn {
+      background: none;
+      border: none;
+      color: #e0f2fe;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .instructions-body { background-color: var(--header-bg); padding: 1.5rem; }
+    .instructions-body.collapsed p.desc-text { display: none; }
+    .instructions-body p.desc-text + p.desc-text { margin-top: 0.65rem; }
+
+    .section-card, .answers-card {
+      background-color: var(--surface-teal-light);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.shape-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+    }
+    table.shape-table th {
+      background-color: #4672b0;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 0.65rem 0.9rem;
+      text-align: left;
+      border: 1px solid #cbd5e1;
+    }
+    table.shape-table td {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+    }
+    table.shape-table tbody tr:nth-child(odd) td { background-color: #eef2f8; }
+    table.shape-table tbody tr:nth-child(even) td { background-color: #dce3f0; }
+
+    .phrase-cell { width: 46%; }
+    .translation-cell { width: 54%; font-weight: 600; color: #111827; }
+    .decode-input-cell { width: 42%; }
+    .decode-validate-cell { width: 12%; text-align: center; white-space: nowrap; }
+
+    .shape-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: nowrap;
+    }
+    .shape-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid #1e3a8a;
+      flex: 0 0 34px;
+    }
+    .shape-square {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #1e3a8a;
+      flex: 0 0 34px;
+    }
+    .shape-oval {
+      min-width: 96px;
+      height: 34px;
+      padding: 0 0.8rem;
+      border-radius: 999px;
+      background-color: var(--shape-blue);
+      border: 1.5px solid #1e3a8a;
+      color: #ffffff;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .shape-rect {
+      min-width: 96px;
+      height: 38px;
+      padding: 0 0.85rem;
+      background-color: var(--shape-blue);
+      border: 1.5px solid #1e3a8a;
+      color: #ffffff;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .shape-triangle {
+      width: 0;
+      height: 0;
+      border-left: 19px solid transparent;
+      border-right: 19px solid transparent;
+      border-bottom: 34px solid var(--shape-black);
+      flex: 0 0 auto;
+    }
+    .c-green { background-color: var(--shape-green); }
+    .c-purple { background-color: var(--shape-purple); }
+    .c-red { background-color: var(--shape-red); }
+    .c-gold { background-color: var(--shape-gold); }
+
+    /* Row 1 given preview */
+    .given-line {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.28rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .given-char {
+      display: inline-flex;
+      width: 1.15rem;
+      height: 1.75rem;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 2px solid #1f2937;
+    }
+    .given-char.key-char {
+      background-color: var(--important-green);
+      border-radius: 3px 3px 0 0;
+      font-weight: 900;
+    }
+    .given-gap { width: 0.65rem; flex: 0 0 0.65rem; }
+
+    /* Editable lined spaces for last 5 rows */
+    .letter-slots {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 0.2rem;
+    }
+    .slot-gap { width: 0.65rem; flex: 0 0 0.65rem; }
+    .letter-box {
+      width: 1.25rem;
+      height: 1.9rem;
+      border: none;
+      border-bottom: 2px solid #1f2937;
+      background-color: transparent;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #111827;
+    }
+    .letter-box.solved { background-color: var(--correct-bg); border-bottom-color: var(--correct-border); color: #15803d; }
+    .letter-box.wrong { background-color: var(--wrong-bg); border-bottom-color: var(--wrong-border); color: var(--wrong-border); }
+
+    .marked-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.8rem;
+      height: 2.05rem;
+      border-bottom: 2px solid #1f2937;
+      border-radius: 3px 3px 0 0;
+      background-color: var(--important-green);
+      overflow: hidden;
+    }
+    .marked-slot.solved {
+      background-color: #4ade80;
+      border-bottom: 3px solid #14532d;
+      box-shadow: inset 0 0 0 2px #15803d;
+    }
+    .marked-slot.wrong {
+      border-bottom-color: var(--wrong-border);
+      box-shadow: inset 0 0 0 2px var(--wrong-bg);
+    }
+    .slot-bg-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0 2px 1px 0;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.62rem;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(20, 83, 45, 0.8);
+      pointer-events: none;
+      user-select: none;
+      z-index: 4;
+    }
+    .marked-letter-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent !important;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #111827;
+    }
+
+    .row-validate-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+    .btn-check-row {
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .row-status { font-size: 0.74rem; font-weight: 700; min-height: 1em; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+
+    .table-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+    }
+    .table-feedback { font-size: 0.88rem; font-weight: 600; color: #004557; }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Questions Section */
+    .answer-subsection {
+      margin-bottom: 1.35rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid #94b8c7;
+    }
+    .answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.25rem;
+    }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+
+    .question-score-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: #d3e5ed;
+      border: 1px solid #8fb3c2;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+
+    .btn-check-q {
+      padding: 0.2rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 4px;
+      background-color: var(--header-bg);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+
+    .answer-input-single {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      background-color: #edf5f8;
+      color: var(--text-main);
+    }
+    .answer-input-single:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--header-bg);
+      box-shadow: 0 0 0 3px rgba(0, 88, 111, 0.18);
+    }
+
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .total-score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background-color: #a4c4d1;
+      border: 1px solid #7c9fae;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.1rem; color: var(--header-bg); }
+
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .answers-card .btn-clear,
+    .answers-card .btn-grade-all {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .btn-clear:disabled { background-color: #cbd5e1; color: #64748b; border-color: #94a3b8; opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+
+    .save-status { font-size: 0.85rem; color: #15803d; font-weight: 600; opacity: 0; transition: opacity 0.3s; }
+    .save-status.visible { opacity: 1; }
+
+    #hints-mount .hint-points,
+    #hints-mount .hint-cost { display: none; }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>html:not(.auth-verified) #puzzle-app { display: none !important; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <!-- TITLE AND DESCRIPTION -->
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Shape Shifters medium</h1>
+          <span class="difficulty-badge">medium</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">With the broad diversity of our linguists and their skills, we can nearly always find a translator to help us. However, our operators have stumbled across a new language involving basic shapes and seemingly random letters which they can’t seem to figure out!</p>
+          <p class="desc-text">A fellow linguist has got started on the translations. Can you use the given translations to decode the rest of the phrases?</p>
+        </div>
+      </section>
+
+      <!-- GIVEN TRANSLATIONS -->
+      <section class="section-card" aria-labelledby="given-heading">
+        <h2 id="given-heading" class="section-title">Given Translations</h2>
+        <div class="table-wrap">
+          <table class="shape-table">
+            <thead>
+              <tr>
+                <th>Phrase</th>
+                <th>Translation to English</th>
+              </tr>
+            </thead>
+            <tbody id="given-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- DECODE THE PHRASES -->
+      <section class="section-card" aria-labelledby="decode-heading">
+        <h2 id="decode-heading" class="section-title">Decode the Phrases</h2>
+        <div class="table-wrap">
+          <table class="shape-table">
+            <thead>
+              <tr>
+                <th>Phrase</th>
+                <th>Decoded Translation</th>
+                <th>Check</th>
+              </tr>
+            </thead>
+            <tbody id="decode-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-actions">
+          <span id="decode-feedback" class="table-feedback"></span>
+          <button type="button" class="btn-check-table" id="check-decode-btn">Check All Rows</button>
+        </div>
+      </section>
+
+      <!-- 3 QUESTIONS -->
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Your Answers</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-q1" class="answer-label">Q1: Clue including the flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Read the highlighted key letters in order (including the flag).</p>
+          <input type="text" id="answer-q1" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-q2" class="answer-label">Q2: Answer without the flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Remove the flag to get the actual clue.</p>
+          <input type="text" id="answer-q2" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="answer-q3" class="answer-label">Q3: What this word means in English</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 40</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Write what the clue means in English.</p>
+          <input type="text" id="answer-q3" class="answer-input-single" autocomplete="off" placeholder="Type your answer here...">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="total-score-banner">
+          <span>Total Final Answer Score:</span>
+          <span class="total-score-value" id="total-score-display">0 / 80 pts</span>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear All</button>
+          <span id="save-status" class="save-status">Saved to browser storage!</span>
+        </div>
+      </section>
+
+      <!-- 3 HINTS -->
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+  <script>
+    if (['localhost', '127.0.0.1', ''].includes(window.location.hostname)) {
+      const devScript = document.createElement('script');
+      devScript.src = '../assets/answers.dev.js';
+      document.currentScript.after(devScript);
+    }
+  </script>
+  <script>
+    (function () {
+      const PUZZLE_ID = 'shape_shifters';
+      const POINTS_Q1 = 20;
+      const POINTS_Q2 = 20;
+      const POINTS_Q3 = 40;
+      const PUZZLE_MAX_POINTS = POINTS_Q1 + POINTS_Q2 + POINTS_Q3;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+
+      const GIVEN_ROWS = [
+        { translation: 'I know', shapes: [{ kind: 'circle', color: 'green' }, { kind: 'oval', text: 'h k w' }, { kind: 'circle', color: 'green' }] },
+        { translation: 'He plays', shapes: [{ kind: 'circle', color: 'purple' }, { kind: 'oval', text: 'l 3 b' }, { kind: 'circle', color: 'purple' }] },
+        { translation: 'I will write', shapes: [{ kind: 'circle', color: 'green' }, { kind: 'oval', text: 't e w n' }, { kind: 'circle', color: 'green' }, { kind: 'triangle' }] },
+        { translation: 'We played', shapes: [{ kind: 'square', color: 'gold' }, { kind: 'oval', text: 'l 3 b' }] },
+        { translation: 'She travelled', shapes: [{ kind: 'square', color: 'red' }, { kind: 'rect', text: 's f r' }] },
+        { translation: 'He writes', shapes: [{ kind: 'circle', color: 'purple' }, { kind: 'oval', text: 't e w n' }, { kind: 'circle', color: 'purple' }] },
+        { translation: 'She will find', shapes: [{ kind: 'circle', color: 'red' }, { kind: 'oval', text: 'g k 8' }, { kind: 'circle', color: 'red' }, { kind: 'triangle' }] },
+        { translation: 'I brought', shapes: [{ kind: 'square', color: 'green' }, { kind: 'rect', text: 'j h l' }] }
+      ];
+
+      // Row 1 is pre-filled preview; rows 2-6 are editable lined spaces with white key slots from the screenshot
+      const DECODE_ROWS = [
+        {
+          itemKey: 's01',
+          readonlyPreview: true,
+          shapes: [{ kind: 'square', color: 'green' }, { kind: 'rect', text: 'g k 8' }],
+          previewChars: [
+            { ch: 'I' }, { ch: '' }, { ch: 'f', key: true }, { ch: 'o' }, { ch: 'u' }, { ch: 'n' }, { ch: 'd' },
+            { gap: true },
+            { ch: '' }, { ch: '' }, { ch: '' }, { ch: '' }, { ch: '' }, { ch: '' }, { ch: '' }, { ch: '' }
+          ]
+        },
+        {
+          itemKey: 's02',
+          shapes: [{ kind: 'circle', color: 'purple' }, { kind: 'oval', text: 's f r' }, { kind: 'circle', color: 'purple' }, { kind: 'triangle' }],
+          parts: [{ type: 'blanks', count: 6 }, { type: 'gap' }, { type: 'slot', num: 1 }, { type: 'blanks', count: 4 }, { type: 'gap' }, { type: 'slot', num: 2 }, { type: 'blanks', count: 2 }]
+        },
+        {
+          itemKey: 's03',
+          shapes: [{ kind: 'square', color: 'red' }, { kind: 'rect', text: 'j h l' }],
+          parts: [{ type: 'blanks', count: 9 }, { type: 'slot', num: 3 }, { type: 'gap' }, { type: 'blanks', count: 6 }]
+        },
+        {
+          itemKey: 's04',
+          shapes: [{ kind: 'square', color: 'purple' }, { kind: 'rect', text: 'h k w' }],
+          parts: [{ type: 'slot', num: 4 }, { type: 'blanks', count: 3 }, { type: 'gap' }, { type: 'slot', num: 5 }, { type: 'blanks', count: 10 }]
+        },
+        {
+          itemKey: 's05',
+          shapes: [{ kind: 'circle', color: 'gold' }, { kind: 'oval', text: 's f r' }, { kind: 'circle', color: 'gold' }],
+          parts: [{ type: 'slot', num: 6 }, { type: 'blanks', count: 3 }, { type: 'gap' }, { type: 'slot', num: 7 }, { type: 'blanks', count: 11 }]
+        },
+        {
+          itemKey: 's06',
+          shapes: [{ kind: 'circle', color: 'gold' }, { kind: 'oval', text: 'h k w' }, { kind: 'circle', color: 'gold' }, { kind: 'triangle' }],
+          parts: [{ type: 'slot', num: 8 }, { type: 'gap' }, { type: 'blanks', count: 2 }, { type: 'gap' }, { type: 'slot', num: 9 }, { type: 'blanks', count: 7 }, { type: 'gap' }, { type: 'slot', num: 10 }, { type: 'blanks', count: 3 }]
+        }
+      ];
+
+      function renderShapes(shapes) {
+        const wrap = document.createElement('div');
+        wrap.className = 'shape-row';
+        shapes.forEach((s) => {
+          const el = document.createElement('span');
+          if (s.kind === 'circle') el.className = `shape-circle c-${s.color}`;
+          else if (s.kind === 'square') el.className = `shape-square c-${s.color}`;
+          else if (s.kind === 'oval') { el.className = 'shape-oval'; el.textContent = s.text; }
+          else if (s.kind === 'rect') { el.className = 'shape-rect'; el.textContent = s.text; }
+          else if (s.kind === 'triangle') el.className = 'shape-triangle';
+          wrap.appendChild(el);
+        });
+        return wrap;
+      }
+
+      const givenTbody = document.getElementById('given-tbody');
+      GIVEN_ROWS.forEach((row) => {
+        const tr = document.createElement('tr');
+        const tdPhrase = document.createElement('td');
+        tdPhrase.className = 'phrase-cell';
+        tdPhrase.appendChild(renderShapes(row.shapes));
+        const tdTrans = document.createElement('td');
+        tdTrans.className = 'translation-cell';
+        tdTrans.textContent = row.translation;
+        tr.append(tdPhrase, tdTrans);
+        givenTbody.appendChild(tr);
+      });
+
+      const decodeTbody = document.getElementById('decode-tbody');
+      const letterBoxes = [];
+      const rowControls = [];
+
+      DECODE_ROWS.forEach((row, rowIndex) => {
+        const tr = document.createElement('tr');
+        const tdPhrase = document.createElement('td');
+        tdPhrase.className = 'phrase-cell';
+        tdPhrase.appendChild(renderShapes(row.shapes));
+
+        const tdInput = document.createElement('td');
+        tdInput.className = 'decode-input-cell';
+
+        if (row.readonlyPreview) {
+          const line = document.createElement('div');
+          line.className = 'given-line';
+          row.previewChars.forEach((item) => {
+            if (item.gap) {
+              const g = document.createElement('span');
+              g.className = 'given-gap';
+              line.appendChild(g);
+              return;
+            }
+            const c = document.createElement('span');
+            c.className = `given-char${item.key ? ' key-char' : ''}`;
+            c.textContent = item.ch;
+            line.appendChild(c);
+          });
+          tdInput.appendChild(line);
+
+          const tdCheck = document.createElement('td');
+          tdCheck.className = 'decode-validate-cell';
+          tdCheck.innerHTML = '<span class="row-status ok">Given</span>';
+          tr.append(tdPhrase, tdInput, tdCheck);
+          decodeTbody.appendChild(tr);
+          return;
+        }
+
+        const slotsWrap = document.createElement('div');
+        slotsWrap.className = 'letter-slots';
+        const rowBoxes = [];
+        let bIdx = 0;
+
+        row.parts.forEach((part) => {
+          if (part.type === 'gap') {
+            const g = document.createElement('span');
+            g.className = 'slot-gap';
+            slotsWrap.appendChild(g);
+            return;
+          }
+          if (part.type === 'blanks') {
+            for (let i = 0; i < part.count; i++) {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.maxLength = 1;
+              input.className = 'letter-box';
+              input.autocomplete = 'off';
+              input.dataset.id = `${rowIndex}-b-${bIdx}`;
+              slotsWrap.appendChild(input);
+              const entry = { input, slotEl: null, rowIndex };
+              letterBoxes.push(entry);
+              rowBoxes.push(entry);
+              bIdx += 1;
+            }
+            return;
+          }
+          if (part.type === 'slot') {
+            const slotEl = document.createElement('span');
+            slotEl.className = 'marked-slot';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.maxLength = 1;
+            input.className = 'marked-letter-input';
+            input.autocomplete = 'off';
+            input.dataset.id = `${rowIndex}-s-${part.num}`;
+            const bgNum = document.createElement('span');
+            bgNum.className = 'slot-bg-num';
+            bgNum.textContent = String(part.num);
+            slotEl.append(input, bgNum);
+            slotsWrap.appendChild(slotEl);
+            const entry = { input, slotEl, rowIndex };
+            letterBoxes.push(entry);
+            rowBoxes.push(entry);
+          }
+        });
+        tdInput.appendChild(slotsWrap);
+
+        const tdCheck = document.createElement('td');
+        tdCheck.className = 'decode-validate-cell';
+        const wrap = document.createElement('div');
+        wrap.className = 'row-validate-wrap';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-check-row';
+        btn.textContent = 'Check';
+        const statusEl = document.createElement('span');
+        statusEl.className = 'row-status';
+        wrap.append(btn, statusEl);
+        tdCheck.appendChild(wrap);
+
+        tr.append(tdPhrase, tdInput, tdCheck);
+        decodeTbody.appendChild(tr);
+
+        const ctrl = { row, rowIndex, boxes: rowBoxes, btn, statusEl };
+        rowControls.push(ctrl);
+        btn.addEventListener('click', () => checkDecodeRow(ctrl, true));
+        tr.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            checkDecodeRow(ctrl, true);
+          }
+        });
+      });
+
+      let puzzleSupabaseClient = null;
+      let puzzleUserId = null;
+      let congratsShown = false;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let replayVerified = false;
+      let cloudReady = false;
+      let resetMark = null;
+      const BASE_STORAGE_KEY = 'shape_shifters_medium_scored_answers_v1_guest';
+      let STORAGE_KEY = BASE_STORAGE_KEY;
+
+      function getPuzzleSupabaseClient() {
+        if (puzzleSupabaseClient) return puzzleSupabaseClient;
+        if (window.__puzzleHubSupabaseClient) {
+          puzzleSupabaseClient = window.__puzzleHubSupabaseClient;
+          return puzzleSupabaseClient;
+        }
+        if (window.supabase?.createClient) {
+          puzzleSupabaseClient = window.supabase.createClient(
+            SUPABASE_URL, SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = puzzleSupabaseClient;
+        }
+        return puzzleSupabaseClient;
+      }
+
+      function saveHubScore(id, perQuestion, max) {
+        try {
+          const all = JSON.parse(localStorage.getItem('puzzlehub_scores_v1') || '{}');
+          const prev = (all[id] && all[id].q) || {};
+          const merged = {};
+          let sum = 0;
+          Object.keys(perQuestion).forEach((k) => {
+            merged[k] = Math.max(Number(prev[k]) || 0, Number(perQuestion[k]) || 0);
+            sum += merged[k];
+          });
+          all[id] = { q: merged, points: sum, max };
+          localStorage.setItem('puzzlehub_scores_v1', JSON.stringify(all));
+        } catch (_) {}
+      }
+
+      const decodeFeedback = document.getElementById('decode-feedback');
+      const checkDecodeBtn = document.getElementById('check-decode-btn');
+
+      async function checkDecodeRow(ctrl, shouldSave = true) {
+        const guess = ctrl.boxes.map(({ input }) => input.value.trim().toLowerCase()).join('');
+        ctrl.boxes.forEach(({ input, slotEl }) => {
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+        });
+        if (!guess) {
+          ctrl.statusEl.textContent = 'Empty';
+          ctrl.statusEl.className = 'row-status bad';
+          return false;
+        }
+        if (!window.PuzzleGrader || typeof window.PuzzleGrader.check !== 'function') {
+          ctrl.statusEl.textContent = 'Unavailable';
+          ctrl.statusEl.className = 'row-status bad';
+          return false;
+        }
+        ctrl.btn.disabled = true;
+        ctrl.statusEl.textContent = 'Checking...';
+        ctrl.statusEl.className = 'row-status';
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: ctrl.row.itemKey,
+            guess,
+            practice: replayMode,
+            checkOnly: !replayMode
+          });
+          const ok = Boolean(res && res.correct);
+          ctrl.boxes.forEach(({ input, slotEl }) => {
+            input.classList.add(ok ? 'solved' : 'wrong');
+            if (slotEl) slotEl.classList.add(ok ? 'solved' : 'wrong');
+          });
+          ctrl.statusEl.textContent = ok ? 'Correct' : 'Incorrect';
+          ctrl.statusEl.className = `row-status ${ok ? 'ok' : 'bad'}`;
+          if (shouldSave) saveProgress();
+          return ok;
+        } catch (_) {
+          ctrl.statusEl.textContent = 'Error';
+          ctrl.statusEl.className = 'row-status bad';
+          return false;
+        } finally {
+          ctrl.btn.disabled = false;
+        }
+      }
+
+      checkDecodeBtn.addEventListener('click', async () => {
+        checkDecodeBtn.disabled = true;
+        let okCount = 0;
+        for (const ctrl of rowControls) {
+          if (await checkDecodeRow(ctrl, false)) okCount += 1;
+        }
+        decodeFeedback.textContent = `Checked rows: ${okCount} / ${rowControls.length} correct.`;
+        saveProgress();
+        checkDecodeBtn.disabled = false;
+      });
+
+      letterBoxes.forEach(({ input, slotEl, rowIndex }, idx) => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+          const ctrl = rowControls.find((r) => r.rowIndex === rowIndex);
+          if (ctrl) { ctrl.statusEl.textContent = ''; ctrl.statusEl.className = 'row-status'; }
+          const next = letterBoxes[idx + 1];
+          if (input.value && next && next.rowIndex === rowIndex) next.input.focus();
+          saveProgress();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !input.value && idx > 0) {
+            const prev = letterBoxes[idx - 1];
+            if (prev && prev.rowIndex === rowIndex) { e.preventDefault(); prev.input.focus(); prev.input.select(); }
+          }
+        });
+      });
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const inputQ1 = document.getElementById('answer-q1');
+      const inputQ2 = document.getElementById('answer-q2');
+      const inputQ3 = document.getElementById('answer-q3');
+      const checkQ1Btn = document.getElementById('check-q1-btn');
+      const checkQ2Btn = document.getElementById('check-q2-btn');
+      const checkQ3Btn = document.getElementById('check-q3-btn');
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      const scoreBoxQ1 = document.getElementById('score-box-q1');
+      const scoreBoxQ2 = document.getElementById('score-box-q2');
+      const scoreBoxQ3 = document.getElementById('score-box-q3');
+      const scoreTextQ1 = document.getElementById('score-text-q1');
+      const scoreTextQ2 = document.getElementById('score-text-q2');
+      const scoreTextQ3 = document.getElementById('score-text-q3');
+      const statusQ1 = document.getElementById('status-q1');
+      const statusQ2 = document.getElementById('status-q2');
+      const statusQ3 = document.getElementById('status-q3');
+      const totalScoreDisplay = document.getElementById('total-score-display');
+      const clearBtn = document.getElementById('clear-btn');
+      const saveStatus = document.getElementById('save-status');
+      const questionScores = { q1: 0, q2: 0, q3: 0 };
+
+      function updateScoreUI() {
+        scoreTextQ1.textContent = `Score: ${questionScores.q1} / ${POINTS_Q1}`;
+        scoreTextQ2.textContent = `Score: ${questionScores.q2} / ${POINTS_Q2}`;
+        scoreTextQ3.textContent = `Score: ${questionScores.q3} / ${POINTS_Q3}`;
+        scoreBoxQ1.classList.toggle('earned', questionScores.q1 === POINTS_Q1);
+        scoreBoxQ2.classList.toggle('earned', questionScores.q2 === POINTS_Q2);
+        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === POINTS_Q3);
+        const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
+        totalScoreDisplay.textContent = replayMode ? `${total} / ${PUZZLE_MAX_POINTS} (practice only)` : `${total} / ${PUZZLE_MAX_POINTS} pts`;
+        if (clearBtn) {
+          const isMaxed = total >= PUZZLE_MAX_POINTS;
+          clearBtn.disabled = isMaxed && !replayMode;
+          clearBtn.title = isMaxed && !replayMode ? 'Puzzle completed — answers locked' : '';
+        }
+        if (!replayMode) saveHubScore(PUZZLE_ID, questionScores, PUZZLE_MAX_POINTS);
+        window.PuzzleHints?.refresh();
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints) {
+        if (replayMode || congratsShown || earnedPoints < PUZZLE_MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') return;
+        const client = getPuzzleSupabaseClient();
+        let userId = puzzleUserId;
+        if (client && !userId) {
+          try { const { data } = await client.auth.getUser(); userId = data?.user?.id || null; puzzleUserId = userId; } catch (_) {}
+        }
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client, userId, puzzleId: PUZZLE_ID,
+            earnedPoints, maxPoints: PUZZLE_MAX_POINTS, totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html', exploreHref: '../index.html#puzzleGrid'
+          });
+        } catch (_) { congratsShown = false; }
+      }
+
+      async function gradeRemoteQuestion(n, input, scoreBox, status, points, itemKey, shouldSave) {
+        if (!input || (replayMode && !replayVerified)) return;
+        scoreBox.classList.remove('earned', 'wrong');
+        status.textContent = 'Checking...';
+        status.className = 'answer-status-line';
+        if (!window.PuzzleGrader || typeof window.PuzzleGrader.check !== 'function') {
+          status.textContent = 'Could not verify answer — check connection';
+          status.className = 'answer-status-line incorrect';
+          return;
+        }
+        try {
+          const result = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID, itemKey, guess: input.value.trim(),
+            fallbackPoints: points, practice: replayMode
+          });
+          const ok = Boolean(result && result.correct);
+          if (ok) {
+            const earned = !replayMode && result.points !== undefined ? Number(result.points) : points;
+            questionScores['q' + n] = Number.isFinite(earned) ? earned : points;
+            scoreBox.classList.add('earned');
+            status.textContent = `Correct (+${questionScores['q' + n]} pts)`;
+            status.className = 'answer-status-line correct';
+          } else {
+            scoreBox.classList.add('wrong');
+            status.textContent = `Incorrect (0 / ${points} pts)`;
+            status.className = 'answer-status-line incorrect';
+          }
+          updateScoreUI();
+          if (shouldSave) {
+            saveProgress();
+            await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2 + questionScores.q3);
+          }
+        } catch (_) {
+          status.textContent = 'Could not verify answer — check connection';
+          status.className = 'answer-status-line incorrect';
+        }
+      }
+
+      async function gradeQ1(s = true) { await gradeRemoteQuestion(1, inputQ1, scoreBoxQ1, statusQ1, POINTS_Q1, 'q1', s); }
+      async function gradeQ2(s = true) { await gradeRemoteQuestion(2, inputQ2, scoreBoxQ2, statusQ2, POINTS_Q2, 'q2', s); }
+      async function gradeQ3(s = true) { await gradeRemoteQuestion(3, inputQ3, scoreBoxQ3, statusQ3, POINTS_Q3, 'q3', s); }
+      async function gradeAllQuestions() {
+        await Promise.all([gradeQ1(false), gradeQ2(false), gradeQ3(false)]);
+        saveProgress();
+        await maybeShowPuzzleCongrats(questionScores.q1 + questionScores.q2 + questionScores.q3);
+      }
+
+      function resetQuestionFeedback(qNum) {
+        const map = { 1: [scoreBoxQ1, statusQ1], 2: [scoreBoxQ2, statusQ2], 3: [scoreBoxQ3, statusQ3] };
+        const [box, st] = map[qNum];
+        questionScores['q' + qNum] = 0;
+        box.classList.remove('earned', 'wrong');
+        st.textContent = '';
+        st.className = 'answer-status-line';
+        updateScoreUI();
+      }
+
+      function saveProgress() {
+        if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
+        const gridValues = {};
+        letterBoxes.forEach(({ input }) => {
+          const v = input.value.trim().toUpperCase();
+          if (v) gridValues[input.dataset.id] = v;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            resetMark, gridValues,
+            answers: { q1: inputQ1.value, q2: inputQ2.value, q3: inputQ3.value },
+            scores: { ...questionScores }
+          }));
+          saveStatus.classList.add('visible');
+          setTimeout(() => saveStatus.classList.remove('visible'), 1800);
+        } catch (_) {}
+      }
+
+      function resetPuzzleView() {
+        letterBoxes.forEach(({ input, slotEl }) => {
+          input.value = '';
+          input.classList.remove('solved', 'wrong');
+          if (slotEl) slotEl.classList.remove('solved', 'wrong');
+        });
+        rowControls.forEach((c) => { c.statusEl.textContent = ''; c.statusEl.className = 'row-status'; });
+        decodeFeedback.textContent = '';
+        inputQ1.value = ''; inputQ2.value = ''; inputQ3.value = '';
+        questionScores.q1 = 0; questionScores.q2 = 0; questionScores.q3 = 0;
+        [statusQ1, statusQ2, statusQ3].forEach((el) => { el.textContent = ''; el.className = 'answer-status-line'; });
+        [scoreBoxQ1, scoreBoxQ2, scoreBoxQ3].forEach((b) => b.classList.remove('earned', 'wrong'));
+        updateScoreUI();
+      }
+
+      function loadProgress() {
+        if (replayMode) return;
+        let saved = null;
+        try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+        if (!saved) { updateScoreUI(); return; }
+        try {
+          const data = JSON.parse(saved);
+          if (data.gridValues) {
+            letterBoxes.forEach(({ input }) => {
+              input.value = (data.gridValues[input.dataset.id] || '').trim().toUpperCase();
+            });
+          }
+          if (data.answers) {
+            inputQ1.value = data.answers.q1 || '';
+            inputQ2.value = data.answers.q2 || '';
+            inputQ3.value = data.answers.q3 || '';
+          }
+        } catch (_) {}
+        updateScoreUI();
+      }
+
+      inputQ1.addEventListener('input', () => { resetQuestionFeedback(1); saveProgress(); });
+      inputQ2.addEventListener('input', () => { resetQuestionFeedback(2); saveProgress(); });
+      inputQ3.addEventListener('input', () => { resetQuestionFeedback(3); saveProgress(); });
+      [[inputQ1, gradeQ1], [inputQ2, gradeQ2], [inputQ3, gradeQ3]].forEach(([inp, gr]) =>
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); gr(true); } })
+      );
+      checkQ1Btn.addEventListener('click', () => gradeQ1(true));
+      checkQ2Btn.addEventListener('click', () => gradeQ2(true));
+      checkQ3Btn.addEventListener('click', () => gradeQ3(true));
+      gradeAllBtn.addEventListener('click', gradeAllQuestions);
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          if (!replayMode && questionScores.q1 + questionScores.q2 + questionScores.q3 >= PUZZLE_MAX_POINTS) return;
+          if (confirm('Clear all your entries, answers, and scores?')) {
+            resetPuzzleView();
+            if (!replayMode) { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
+          }
+        });
+      }
+
+      async function restoreCloudScores() {
+        cloudReady = false;
+        const buttons = [checkQ1Btn, checkQ2Btn, checkQ3Btn, gradeAllBtn, checkDecodeBtn, clearBtn, ...rowControls.map((r) => r.btn)].filter(Boolean);
+        buttons.forEach((b) => { b.disabled = true; });
+        let notice = document.getElementById('cloud-score-status');
+        if (!notice) {
+          notice = document.createElement('p');
+          notice.id = 'cloud-score-status';
+          notice.setAttribute('role', 'status');
+          notice.style.cssText = 'margin:0 0 1rem;color:#075985;font-weight:600';
+          document.querySelector('.answers-card').prepend(notice);
+        }
+        notice.textContent = 'Loading saved scores from Supabase...';
+        try {
+          const client = getPuzzleSupabaseClient();
+          if (!client) throw new Error('Supabase unavailable');
+          const { data: auth, error: authErr } = await client.auth.getUser();
+          if (authErr || !auth?.user) throw new Error('Sign in required');
+          puzzleUserId = auth.user.id;
+          STORAGE_KEY = BASE_STORAGE_KEY + '_user_' + auth.user.id;
+
+          const { data: profileRow, error: resetError } = await client.from('profiles')
+            .select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (!resetError) {
+            resetMark = profileRow?.scores_reset_at || null;
+            try {
+              const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+              if (!replayMode && saved && (saved.resetMark || null) !== resetMark) localStorage.removeItem(STORAGE_KEY);
+            } catch (_) { if (!replayMode) localStorage.removeItem(STORAGE_KEY); }
+          }
+
+          if (replayMode) {
+            const { data: rows, error: replayErr } = await client.from('puzzle_item_scores')
+              .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+            if (replayErr) throw replayErr;
+            const earned = {};
+            (rows || []).forEach((r) => { earned[r.item_key] = Number(r.points) || 0; });
+            if (!(earned.q1 >= POINTS_Q1 && earned.q2 >= POINTS_Q2 && earned.q3 >= POINTS_Q3)) {
+              notice.textContent = 'Replay requires a previously completed puzzle.';
+              notice.style.color = '#991b1b';
+              return;
+            }
+            replayVerified = true;
+            resetPuzzleView();
+            notice.textContent = 'Replay Mode: practice only. Original scores and answers are preserved.';
+            buttons.forEach((b) => { b.disabled = false; });
+            return;
+          }
+
+          resetPuzzleView();
+          loadProgress();
+
+          const { data: scoresData, error: scoresErr } = await client.from('puzzle_item_scores')
+            .select('item_key,points').eq('user_id', auth.user.id).eq('puzzle_id', PUZZLE_ID);
+          if (scoresErr) throw scoresErr;
+
+          const byKey = {};
+          (scoresData || []).forEach((r) => { byKey[r.item_key] = Number(r.points) || 0; });
+          questionScores.q1 = byKey.q1 >= POINTS_Q1 ? POINTS_Q1 : 0;
+          questionScores.q2 = byKey.q2 >= POINTS_Q2 ? POINTS_Q2 : 0;
+          questionScores.q3 = byKey.q3 >= POINTS_Q3 ? POINTS_Q3 : 0;
+          updateScoreUI();
+          [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
+            if (el && questionScores[key] > 0) {
+              el.textContent = 'Already earned: ' + questionScores[key] + ' points (saved in Supabase)';
+              el.className = 'answer-status-line correct';
+            }
+          });
+          congratsShown = questionScores.q1 + questionScores.q2 + questionScores.q3 >= PUZZLE_MAX_POINTS;
+          cloudReady = true;
+          notice.textContent = 'Saved scores loaded from Supabase.';
+          buttons.forEach((b) => { b.disabled = false; });
+
+          await window.PuzzleHints?.mount({
+            client, puzzleId: PUZZLE_ID,
+            container: document.getElementById('hints-mount') || document.querySelector('main.container')
+          });
+        } catch (err) {
+          console.error('Score restoration failed:', err);
+          notice.textContent = 'Could not load saved scores. Reload or check your connection.';
+          notice.style.color = '#991b1b';
+        }
+      }
+
+      resetPuzzleView();
+      restoreCloudScores();
+    })();
+  </script>
+</body>
+</html>

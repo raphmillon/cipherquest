@@ -131,7 +131,7 @@
           <div class="answer-header">
             <label for="answer-2" class="answer-label">2. Message Without the Flag</label>
             <div class="question-score-box" id="score-box-q2">
-              <span id="score-text-q2">Score: 0 / 20</span>
+              <span id="score-text-q2">Score: 0 / 40</span>
               <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
             </div>
           </div>
@@ -144,7 +144,7 @@
           <div class="answer-header">
             <label for="answer-3" class="answer-label">3. Meaning in English</label>
             <div class="question-score-box" id="score-box-q3">
-              <span id="score-text-q3">Score: 0 / 60</span>
+              <span id="score-text-q3">Score: 0 / 40</span>
               <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
             </div>
           </div>
@@ -214,8 +214,8 @@
 
       const QUESTION_META = {
         1: { key: 'q1', max: 40 },
-        2: { key: 'q2', max: 20 },
-        3: { key: 'q3', max: 60 }
+        2: { key: 'q2', max: 40 },
+        3: { key: 'q3', max: 40 }
       };
 
       function saveHubScore(id, perQuestion, max) {
@@ -268,11 +268,11 @@
 
       function updateScoreUI() {
         scoreTextQ1.textContent = `Score: ${questionScores.q1} / 40`;
-        scoreTextQ2.textContent = `Score: ${questionScores.q2} / 20`;
-        scoreTextQ3.textContent = `Score: ${questionScores.q3} / 60`;
+        scoreTextQ2.textContent = `Score: ${questionScores.q2} / 40`;
+        scoreTextQ3.textContent = `Score: ${questionScores.q3} / 40`;
         scoreBoxQ1.classList.toggle('earned', questionScores.q1 === 40);
-        scoreBoxQ2.classList.toggle('earned', questionScores.q2 === 20);
-        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 60);
+        scoreBoxQ2.classList.toggle('earned', questionScores.q2 === 40);
+        scoreBoxQ3.classList.toggle('earned', questionScores.q3 === 40);
         const total = questionScores.q1 + questionScores.q2 + questionScores.q3;
         totalScoreDisplay.textContent = replayMode ? `${total} / ${MAX_POINTS} (replay - no points)` : `${total} / ${MAX_POINTS} pts`;
         if (clearBtn) {
@@ -431,12 +431,12 @@
       function saveProgress() {
         if (replayMode || !STORAGE_KEY || (!cloudReady && STORAGE_KEY !== BASE_STORAGE_KEY)) return;
         const q1Solved = questionScores.q1 === 40;
-        const q2Solved = questionScores.q2 === 20;
-        const q3Solved = questionScores.q3 === 60;
+        const q2Solved = questionScores.q2 === 40;
+        const q3Solved = questionScores.q3 === 40;
         const data = {
           resetMark,
           a1: ans1.value, a2: ans2.value, a3: ans3.value,
-          scores: { q1: q1Solved ? 40 : 0, q2: q2Solved ? 20 : 0, q3: q3Solved ? 60 : 0 },
+          scores: { q1: q1Solved ? 40 : 0, q2: q2Solved ? 40 : 0, q3: q3Solved ? 40 : 0 },
           feedback: {
             q1: q1Solved ? { text: statusQ1.textContent, cls: statusQ1.className } : { text: '', cls: 'answer-status-line' },
             q2: q2Solved ? { text: statusQ2.textContent, cls: statusQ2.className } : { text: '', cls: 'answer-status-line' },
@@ -477,16 +477,16 @@
           const data = JSON.parse(saved);
           if (data.scores) {
             questionScores.q1 = Number(data.scores.q1) === 40 ? 40 : 0;
-            questionScores.q2 = Number(data.scores.q2) === 20 ? 20 : 0;
-            questionScores.q3 = Number(data.scores.q3) === 60 ? 60 : 0;
+            questionScores.q2 = Number(data.scores.q2) === 40 ? 40 : 0;
+            questionScores.q3 = Number(data.scores.q3) === 40 ? 40 : 0;
           }
           ans1.value = data.a1 !== undefined ? data.a1 : '';
           ans2.value = data.a2 !== undefined ? data.a2 : '';
           ans3.value = data.a3 !== undefined ? data.a3 : '';
           if (data.feedback) {
             if (questionScores.q1 === 40) restoreFeedback(data.feedback.q1, statusQ1, scoreBoxQ1, 40, questionScores.q1);
-            if (questionScores.q2 === 20) restoreFeedback(data.feedback.q2, statusQ2, scoreBoxQ2, 20, questionScores.q2);
-            if (questionScores.q3 === 60) restoreFeedback(data.feedback.q3, statusQ3, scoreBoxQ3, 60, questionScores.q3);
+            if (questionScores.q2 === 40) restoreFeedback(data.feedback.q2, statusQ2, scoreBoxQ2, 40, questionScores.q2);
+            if (questionScores.q3 === 40) restoreFeedback(data.feedback.q3, statusQ3, scoreBoxQ3, 40, questionScores.q3);
           }
         } catch (_) {}
         updateScoreUI();
@@ -549,7 +549,7 @@
             if (replayErr) throw replayErr;
             const earned = {};
             (rows || []).forEach(r => { earned[r.item_key] = Number(r.points) || 0; });
-            if (!(earned.q1 >= 40 && earned.q2 >= 20 && earned.q3 >= 60)) {
+            if (!(earned.q1 >= 40 && earned.q2 >= 40 && earned.q3 >= 40)) {
               notice.textContent = 'Replay requires a previously completed puzzle.';
               notice.style.color = '#991b1b';
               return;
@@ -570,8 +570,8 @@
           const byKey = {};
           (data || []).forEach(r => { byKey[r.item_key] = Number(r.points) || 0; });
           questionScores.q1 = byKey.q1 === 40 ? 40 : 0;
-          questionScores.q2 = byKey.q2 === 20 ? 20 : 0;
-          questionScores.q3 = byKey.q3 === 60 ? 60 : 0;
+          questionScores.q2 = byKey.q2 === 40 ? 40 : 0;
+          questionScores.q3 = byKey.q3 === 40 ? 40 : 0;
           updateScoreUI();
           [['q1', statusQ1], ['q2', statusQ2], ['q3', statusQ3]].forEach(([key, el]) => {
             if (el && questionScores[key] > 0) {
