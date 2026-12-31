@@ -33,7 +33,7 @@
     ["wer_bin_ich", "Wer Bin Ich", "b01 wer bin ich.html", "Identify German sports personalities from their clues and name patterns.", "culture", 80, "medium"],
     ["join_the_dots", "Join The Dots", "b02 join the dots.html", "Join the dots and translate the Chinese characters to pinyin to reveal the target’s location?", "codes", 80, "medium"],
     ["street_talk", "Street Talk", "b03 street talk.html", "Explore French street talk in order to decipher the secret message", "languages", 80, "medium"],
-    ["getaway", "The Getaway", "b04 the getaway.html", "Decode Chinese vehicle names from their literal meanings and extract the final form of transport.", "codes", 120, "medium"],
+    ["getaway", "The Getaway", "b04 the getaway.html", "Decode Chinese vehicle names from their literal meanings and extract the final form of transport.", "codes", 80, "medium"],
     ["hidden_numbers", "H1dd3n Numb3r5", "b05 hidden numbers.html", "Crack the 10-digit safe code hidden in the cryptic poem and decode the clue.", "codes", 80, "medium"],
     ["old_macdonald", "Old MacDonald", "b06 old macdonald.html", "Match animals to their sounds in different languages and extract the bracketed key letters.", "languages", 80, "medium"],
     ["east_west_wheres_best", "East, West, Where's Best?", "b07 east west where is best.html", "Match Chinese place names to their positions on the map and extract the highlighted key letters.", "culture", 80, "medium"],
