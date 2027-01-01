@@ -152,6 +152,25 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
 .lock-mark{font-size:4.5rem;font-weight:800;line-height:1;color:#94a3b8}
 .lock-label{font-weight:700}.lock-hint{font-size:.9rem;color:#cbd5e1}
 .continue-quest-details{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.65rem}.continue-quest-details[hidden],.continue-quest-reason[hidden]{display:none}.quest-chip{display:inline-flex;align-items:center;padding:.3rem .6rem;border-radius:999px;background:#fff;border:1px solid #93c5fd;color:#075985;font-size:.78rem;font-weight:700}.continue-quest .continue-quest-reason{margin-top:.55rem;color:#075985;font-size:.85rem;line-height:1.4}
+
+.cq-preview-backdrop[hidden]{display:none!important}.cq-preview-backdrop{position:fixed;inset:0;z-index:2500;background:#050a18d9;display:grid;place-items:center;padding:1rem}.cq-preview-card{position:relative;width:min(100%,410px);max-height:90vh;overflow:auto;border:1px solid #a88b53;border-radius:18px;padding:1.4rem;background:#14213b;color:#f7f2e7;text-align:center;box-shadow:0 20px 60px #0009}.cq-preview-close{position:absolute;right:.7rem;top:.6rem;background:transparent;border:1px solid #9ca3af;color:inherit;border-radius:8px;padding:.25rem .6rem;cursor:pointer}.cq-preview-art{display:grid;place-items:center;min-height:170px;margin:1rem auto}.cq-preview-art img{width:150px;height:150px;object-fit:contain;max-width:100%}.cq-preview-art .cq-frame-card{width:210px;min-height:125px;display:grid;place-items:center;border:9px solid #d6b76c;border-radius:16px;background:#243655;color:white;font-weight:700}.cq-preview-badge{font-weight:700;color:#f7d889}.shop-row .cq-preview-btn{width:auto;white-space:nowrap;padding:.4rem .65rem}
+.cq-collection{padding:1rem;margin:.7rem 0 1rem;border:1px solid #a7b8c8;border-radius:12px;background:#eaf2f8;color:#18344b}.cq-collection h3{font-size:1rem;margin:0 0 .4rem}.cq-collection-line{display:flex;justify-content:space-between;gap:1rem;margin:.4rem 0;font-size:.88rem}.cq-collection progress{width:100%;height:12px;accent-color:#007e87}.cq-collection p{margin:.5rem 0 0;font-size:.85rem}
+
+/* Stage 14C: shop readability, touch targets and responsive layout */
+#cosmeticsShop.shop-drawer{scrollbar-gutter:stable;overscroll-behavior:contain}
+#cosmeticsShop .shop-head{position:sticky;top:0;z-index:5;background:#f8fafc;padding:.75rem .6rem;border-bottom:1px solid #cbd5e1}
+#cosmeticsShop .shop-tabs{position:sticky;top:65px;z-index:4;background:#f8fafc;padding:.5rem .25rem;gap:.35rem}
+#cosmeticsShop .shop-tab{min-height:42px;transition:background-color .15s ease}
+#cosmeticsShop .shop-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.8rem .55rem;border-bottom:1px solid #d6e0e9}
+#cosmeticsShop .shop-row .shop-meta{flex:1 1 145px;min-width:0;overflow-wrap:anywhere}
+#cosmeticsShop .shop-row .btn{min-height:40px;max-width:100%;white-space:normal}
+#cosmeticsShop .shop-row .shop-icon{flex-shrink:0}
+#cosmeticsShop .shop-row:hover{background:rgba(223,240,246,.5)}
+#cosmeticsShop .shop-tab:focus-visible,#cosmeticsShop .btn:focus-visible,#cqPreviewClose:focus-visible{outline:3px solid #d59b28;outline-offset:3px}
+#cosmeticsShop .cq-collection{margin:.85rem .25rem 1rem}
+#cosmeticsShop .cq-collection progress{display:block;margin-bottom:.45rem;border-radius:6px}
+@media(max-width:520px){#cosmeticsShop.shop-drawer{width:100vw;max-width:100vw}#cosmeticsShop .shop-head{gap:.45rem;flex-wrap:wrap}#cosmeticsShop .shop-tabs{top:80px;flex-wrap:wrap}#cosmeticsShop .shop-tab{flex:1 1 42%;font-size:.9rem}#cosmeticsShop .shop-row{padding:.8rem .3rem}#cosmeticsShop .shop-row .btn{flex:1 1 110px}#cosmeticsShop .shop-row .shop-meta{flex:1 1 calc(100% - 80px)}}
+@media(prefers-reduced-motion:reduce){#cosmeticsShop .shop-tab{transition:none}}
 </style>
 </head>
 <body>
@@ -273,8 +292,10 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
    <button type="button" class="shop-tab" data-shop-cat="unlocks" role="tab" aria-selected="false">Puzzles</button>
  </div>
  <div id="shopMessage" class="shop-msg" role="status" aria-live="polite"></div>
+ <section id="cqCollection" class="cq-collection" aria-label="Shop collection progress"><h3>My collection</h3><div id="cqCollectionDetails" aria-live="polite">Loading collection…</div></section>
  <div id="shopItems"></div>
 </aside>
+<div id="cqPreviewBackdrop" class="cq-preview-backdrop" hidden><div class="cq-preview-card" role="dialog" aria-modal="true" aria-labelledby="cqPreviewTitle" aria-describedby="cqPreviewDetails"><button type="button" id="cqPreviewClose" class="cq-preview-close" aria-label="Close preview">✕</button><h2 id="cqPreviewTitle">Cosmetic preview</h2><div id="cqPreviewArt" class="cq-preview-art"></div><p id="cqPreviewDetails"></p><p id="cqPreviewStatus" class="cq-preview-badge"></p></div></div>
 <div id="achCelebBackdrop" class="ach-celeb-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="achCelebTitle">
  <div class="ach-celeb-modal">
   <div class="ach-celeb-rays" aria-hidden="true"></div>
@@ -292,7 +313,7 @@ html.is-firefox .ach-celeb-modal,html.is-firefox .ach-celeb-kicker,html.is-firef
 </div>
 <script src="./assets/animations.js"></script>
 <script src="./assets/achievements.js"></script>
-<script src="./assets/shop.js"></script>
+<script src="./assets/shop.js?v=14b1"></script>
 <script src="./assets/progression.js"></script>
 <script src="./assets/leaderboard.js"></script>
 <script src="./assets/homepage.js?v=12b2"></script>
@@ -1012,6 +1033,21 @@ function resetCosmeticsUI(){
  $('shopItems').replaceChildren();
  shopMessage('');
 }
+let cqPreviewReturnFocus=null;
+function closeCosmeticPreview(){const b=$('cqPreviewBackdrop');if(b.hidden)return;b.hidden=true;if(cqPreviewReturnFocus?.isConnected)cqPreviewReturnFocus.focus();cqPreviewReturnFocus=null;}
+function openCosmeticPreview(item,owned,equipped,button){const b=$('cqPreviewBackdrop'),art=$('cqPreviewArt');art.replaceChildren();$('cqPreviewTitle').textContent=item.name||item.id;$('cqPreviewDetails').textContent=Number(item.price||0)+' Cipher Coins';$('cqPreviewStatus').textContent=equipped?'Equipped':owned?'Owned':'Not owned';const isFrame=isFrameCosmetic(item),visual=makeAssetNode(item.asset_ref,item.name||item.id,isFrame?'shop-icon frame-swatch':'shop-icon');if(isFrame){const card=node('div','cq-frame-card');card.appendChild(visual);art.appendChild(card);}else art.appendChild(visual);cqPreviewReturnFocus=button;b.hidden=false;$('cqPreviewClose').focus();}
+$('cqPreviewClose').addEventListener('click',closeCosmeticPreview);
+$('cqPreviewBackdrop').addEventListener('click',e=>{if(e.target.id==='cqPreviewBackdrop')closeCosmeticPreview();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCosmeticPreview();if(e.key==='Tab'&&!$('cqPreviewBackdrop').hidden){e.preventDefault();$('cqPreviewClose').focus();}});
+function renderShopCollection(){
+ const box=$('cqCollectionDetails');box.replaceChildren();
+ const ready=cosmeticsLoadedFor===currentUserId&&unlocksLoadedFor===currentUserId&&hasServerScores;
+ if(!currentUserId||!ready){box.textContent='Collection progress is loading…';return;}
+ const stats=window.CipherQuestShop.collectionProgress(cosmeticsState,isPurchasableCosmetic,isAvatarCosmetic,isFrameCosmetic,puzzleUnlocks.offers,puzzleUnlocks.bought,serverPoints,getPuzzleMax,safeNumber);
+ const sections=[['All items',stats.all],['Avatars',stats.avatars],['Frames',stats.frames],['Puzzle unlocks',stats.puzzles]];
+ for(const [label,v] of sections){const line=node('div','cq-collection-line');line.appendChild(node('span','',label));line.appendChild(node('strong','',v.owned+' / '+v.total));box.appendChild(line);const bar=document.createElement('progress');bar.max=Math.max(1,v.total);bar.value=v.owned;bar.setAttribute('aria-label',label+' collection progress');box.appendChild(bar);}
+ box.appendChild(node('p','',stats.all.total?Math.round(stats.all.owned/stats.all.total*100)+'% of the shop collection acquired':'No collection items available yet.'));
+}
 function buildShopRow(item,bal){
  const id=item.id;
  const isOwned=cosmeticsState.owned.has(id);
@@ -1028,6 +1064,7 @@ function buildShopRow(item,bal){
  meta.appendChild(node('div','shop-name',item.name||id));
  meta.appendChild(node('div','shop-sub',cost+' coins'+(isOwned?' · Owned':'')));
  row.appendChild(meta);
+ const previewBtn=node('button','btn btn-secondary cq-preview-btn','Preview');previewBtn.type='button';previewBtn.addEventListener('click',()=>openCosmeticPreview(item,isOwned,isEquipped,previewBtn));row.appendChild(previewBtn);
 
  if(!isOwned){
   const buyBtn=node('button','btn btn-primary','Buy ('+cost+')');
@@ -1120,7 +1157,7 @@ function buildUnlockRow(offer,bal){
  row.appendChild(btn);
  return row;
 }
-function renderCosmeticsUI(){const bal=cosmeticsState.walletBalance;
+function renderCosmeticsUI(){renderShopCollection();const bal=cosmeticsState.walletBalance;
  const balText=bal===null||bal===undefined?'--':Number(bal).toLocaleString();
  $('walletBalance').textContent=balText;
  $('shopWalletBalance').textContent=balText;
