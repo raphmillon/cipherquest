@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sierra The Spider</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-medium: #d97706;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --cipher-black: #1c1c1c;
+      --cipher-pink: #fbc4e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link {
+      display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff;
+      color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg); color: var(--text-light); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-medium); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { padding: 1.1rem 1.5rem 1.35rem; }
+    .instructions-body.collapsed .desc-text { display: none; }
+    .desc-text { margin-bottom: 0.75rem; }
+    .desc-quote { font-style: italic; padding-left: 1rem; }
+    .examples-box {
+      margin-top: 1rem; background-color: var(--sub-header-bg); border-radius: 6px;
+      overflow-x: auto; border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; background-color: rgba(0, 0, 0, 0.18); color: #e0f2fe;
+    }
+    .examples-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #111827; }
+    .examples-table th, .examples-table td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.9rem; text-align: left; }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);
+      border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .need-table { width: 100%; border-collapse: collapse; background: #ffffff; }
+    .need-table th, .need-table td { border: 1.5px solid #9ca3af; padding: 0.55rem 0.6rem; text-align: center; }
+    .need-table thead th { background: #f1f5f9; font-weight: 800; }
+    .word { display: inline-flex; gap: 0.2rem; }
+    .slot { display: flex; }
+    .line {
+      width: 1.45rem; min-width: 0; height: 2.1rem; padding: 0; border: none; border-bottom: 2.5px solid #334155; border-radius: 3px 3px 0 0; background: #f1f5f9;
+      text-align: center; text-transform: uppercase; font: 800 1rem "Courier New", Courier, monospace; color: #111827;
+    }
+    .slot.key .line { background: #86efac; border-bottom-color: #15803d; }
+    .line:focus { outline: 2px solid var(--header-bg); }
+    .slot .line.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); color: #14532d; }
+    .slot.key .line.solved { box-shadow: inset 0 0 0 3px #86efac; }
+    .slot .line.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); color: #7f1d1d; }
+    .check-cell { min-width: 5rem; text-align: center; }
+    .check-cell .row-status { display: block; font-size: 0.74rem; }
+    .btn-check-row { padding: 0.28rem 0.6rem; font-size: 0.78rem; font-weight: 600; border: none; border-radius: 4px; background: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-row:disabled { opacity: 0.6; }
+    .bank-banner { margin-top: 1.2rem; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--sub-header-bg); color: #ffffff; }
+    .banks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.8rem; }
+    .bank { background: var(--header-bg); color: #ffffff; border-radius: 6px; padding: 0.8rem 1rem; }
+    .bank h3 { font-size: 1.05rem; }
+    .bank p { font-size: 0.85rem; color: #e0f2fe; margin-bottom: 0.4rem; }
+    .bank ul { padding-left: 1.2rem; columns: 2 7rem; }
+    @media (max-width: 700px) {
+      .table-card { padding: 1rem 0.6rem; }
+      .need-table, .need-table tbody { display: block; }
+      .need-table thead { display: none; }
+      .need-table tr { display: grid; grid-template-columns: 1fr auto; border: 1.5px solid #9ca3af; margin-bottom: 0.6rem; }
+      .need-table tbody th, .need-table tbody td { border: none; padding: 0.35rem 0.4rem; }
+      .need-table tbody th { grid-area: 1 / 1; text-align: left; }
+      .need-table .check-cell { grid-area: 1 / 2; }
+      .need-table td[data-label] { grid-column: 1 / -1; text-align: left; }
+      .need-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+      .check-cell .row-status { display: inline; margin-left: 0.4rem; }
+      .word { gap: 2px; }
+      .banks { grid-template-columns: 1fr; }
+    }
+
+    .table-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .row-status { font-size: 0.88rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 600; border: none; border-radius: 5px;
+      background-color: var(--header-bg); color: #ffffff; cursor: pointer;
+    }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1rem;
+      font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main);
+    }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .total-score-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .btn-grade-all, .btn-clear { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .sync-status { font-size: 0.85rem; color: #1e323c; font-weight: 600; }
+    .sync-status.error { color: var(--wrong-border); }
+    .message { background: #ffffff; color: #111827; border-radius: 6px; padding: 0.9rem 1.1rem; }
+    .message ul { list-style: none; margin: 0.4rem 0 0.6rem 1.4rem; font-weight: 700; }
+    table.alpha { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 0.5rem; }
+    table.alpha th, table.alpha td { border: 1px solid #9ca3af; padding: 0.25rem 0.5rem; text-align: center; }
+    table.alpha th { background: #f1f5f9; }
+    @media (max-width: 500px) { table.alpha th, table.alpha td { font-size: 0.82rem; padding: 0.2rem; } }
+    .need-table th img { max-width: 260px; width: 100%; max-height: 190px; object-fit: contain; display: block; margin: 0 auto; }
+    .need-table .note { font-weight: 600; font-size: 0.85rem; margin-top: 0.35rem; }
+    .answer { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 2px; }
+    .answer .word { display: flex; gap: 2px; }
+    .answer .dash { font-weight: 800; font-size: 1.3rem; padding: 0 3px; }
+    .answer .gap { width: 14px; }
+    @media (max-width: 700px) { .need-table tbody th { grid-area: 1 / 1; } .need-table th img { max-height: 160px; } }
+    .route { margin: 0 0 1.4rem; padding-left: 1.8rem; }
+    .route li { padding: 0.3rem 0; border-bottom: 1px solid #e2e8f0; }
+    .ins { display: inline-block; min-width: 22rem; max-width: 100%; font-style: italic; }
+    .lang { font-size: 0.78rem; font-weight: 700; color: #475569; }
+    .lang-line { width: 10rem; border: none; border-bottom: 2px solid #334155; background: #f1f5f9; font: inherit; font-size: 0.9rem; padding: 0 0.3rem; color: #111827; }
+    .web { position: relative; width: 100%; max-width: 520px; margin: 0 auto 0.8rem; }
+    .grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1px solid #7c9fae; }
+    .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; position: relative; border: 1px solid #cbd5e1; background: #fff; color: #111827; font: 700 1.15rem "Times New Roman", Times, serif; padding: 0; min-width: 0; }
+    .cell.start { font-size: clamp(0.6rem, 2.4vw, 0.9rem); background: var(--header-bg); color: #fff; }
+    button.cell { cursor: pointer; }
+    button.cell:hover { background: #f1f5f9; }
+    .cell small { position: absolute; top: 1px; left: 3px; font: 700 0.62rem sans-serif; color: #92400e; }
+    button.cell.visited { background: #fef3c7; }
+    button.cell.current { box-shadow: inset 0 0 0 3px #d97706; }
+    button.cell.solved { background: var(--correct-bg); box-shadow: inset 0 0 0 2px var(--correct-border); }
+    button.cell.wrong { background: var(--wrong-bg); box-shadow: inset 0 0 0 2px var(--wrong-border); }
+    .web svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #thread { fill: none; stroke: #64748b; stroke-width: 1.5; stroke-opacity: 0.55; vector-effect: non-scaling-stroke; }
+    .pw-title { margin: 1.2rem 0 0.4rem; font-size: 1rem; text-align: center; }
+    .password { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; }
+    .password label { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: #64748b; }
+    .letter-line { width: 1.7rem; border: none; border-bottom: 2.5px solid #334155; background: #f1f5f9; text-align: center; font: 800 1.15rem "Courier New", Courier, monospace; color: #111827; }
+    @media (max-width: 600px) { .ins { display: block; min-width: 0; } }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Sierra The Spider</h1>
+          <span class="difficulty-badge">medium</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">Sierra the Spanish spider is on the loose. She plans to increase her web to start taking over the largest web of all - the world wide web. We have no idea where she will strike next. Can you help us string this puzzle together?</p>
+          <p class="desc-text">Sierra has been informing her international friends of a route she will be taking to get into one of our sites. Thankfully, she’s not been very quiet about it, and we have managed to intercept her instructions. We need you to translate these instructions, plot a path through the grid shown, and along the way keep an eye out for Sierra’s master password.</p>
+          <p class="desc-text">Below is a list of clues that will help you navigate the grid and map out Sierra’s path. Don’t forget to note where she stops!</p>
+          <p class="desc-text"><strong>Tip:</strong> It might be useful to note the language each of the instructions have been written in.</p>
+        </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">Sierra’s Instructions</h2>
+        <ol class="route">
+          <li><span class="ins" lang="fr">Allez à droite de deux et descendez de un</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 1"></label></li>
+          <li><span class="ins" lang="lv">Ejiet pa labi trīs soļus</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 2"></label></li>
+          <li><span class="ins" lang="sq">Lëvizni poshtë katër, lëvizni majtas tre</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 3"></label></li>
+          <li><span class="ins" lang="de">Eins oben, zwei rechts</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 4"></label></li>
+          <li><span class="ins" lang="en">Three down, one to the left</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 5"></label></li>
+          <li><span class="ins" lang="eo">Iru kvin supren, iru tri dekstren</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 6"></label></li>
+          <li><span class="ins" lang="sw">Kwenda chini tano</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 7"></label></li>
+          <li><span class="ins" lang="pl">Pójdź cztery w lewo, cztery w górę</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 8"></label></li>
+          <li><span class="ins" lang="it">Fai tre passi a destra</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 9"></label></li>
+          <li><span class="ins" lang="ne">दायाँ तिर एक कदम लिनुहोस्, एक तल जानुहोस्</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 10"></label></li>
+          <li><span class="ins" lang="no">Gå to ned, fem venstre</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 11"></label></li>
+          <li><span class="ins" lang="et">Minge kaks üles, üks vasakule</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 12"></label></li>
+          <li><span class="ins" lang="ru">Иди три вправо, иди один вниз</span><label class="lang">Language <input type="text" class="lang-line" autocomplete="off" aria-label="Language of instruction 13"></label></li>
+        </ol>
+        <h2 class="section-title">Sierra’s Web</h2>
+        <p class="answers-help">Begin at START. Click the square where Sierra stops after each instruction and her thread will follow. Click her latest stop again to take it back. The letters you land on appear in the password spaces, which you can also edit yourself. Check Path shows which stops are right.</p>
+        <div class="web">
+          <div class="grid">
+            <div class="cell start">START</div>
+            <button type="button" class="cell" data-cell="1-0" data-letter="Q" aria-label="Q, row 1, column 2"><span>Q</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-0" data-letter="O" aria-label="O, row 1, column 3"><span>O</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-0" data-letter="J" aria-label="J, row 1, column 4"><span>J</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-0" data-letter="X" aria-label="X, row 1, column 5"><span>X</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-0" data-letter="Q" aria-label="Q, row 1, column 6"><span>Q</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-0" data-letter="A" aria-label="A, row 1, column 7"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-0" data-letter="K" aria-label="K, row 1, column 8"><span>K</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-1" data-letter="W" aria-label="W, row 2, column 1"><span>W</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-1" data-letter="P" aria-label="P, row 2, column 2"><span>P</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-1" data-letter="F" aria-label="F, row 2, column 3"><span>F</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-1" data-letter="V" aria-label="V, row 2, column 4"><span>V</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-1" data-letter="E" aria-label="E, row 2, column 5"><span>E</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-1" data-letter="L" aria-label="L, row 2, column 6"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-1" data-letter="L" aria-label="L, row 2, column 7"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-1" data-letter="B" aria-label="B, row 2, column 8"><span>B</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-2" data-letter="G" aria-label="G, row 3, column 1"><span>G</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-2" data-letter="G" aria-label="G, row 3, column 2"><span>G</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-2" data-letter="C" aria-label="C, row 3, column 3"><span>C</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-2" data-letter="H" aria-label="H, row 3, column 4"><span>H</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-2" data-letter="Q" aria-label="Q, row 3, column 5"><span>Q</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-2" data-letter="L" aria-label="L, row 3, column 6"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-2" data-letter="A" aria-label="A, row 3, column 7"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-2" data-letter="G" aria-label="G, row 3, column 8"><span>G</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-3" data-letter="J" aria-label="J, row 4, column 1"><span>J</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-3" data-letter="K" aria-label="K, row 4, column 2"><span>K</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-3" data-letter="A" aria-label="A, row 4, column 3"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-3" data-letter="P" aria-label="P, row 4, column 4"><span>P</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-3" data-letter="B" aria-label="B, row 4, column 5"><span>B</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-3" data-letter="R" aria-label="R, row 4, column 6"><span>R</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-3" data-letter="F" aria-label="F, row 4, column 7"><span>F</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-3" data-letter="C" aria-label="C, row 4, column 8"><span>C</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-4" data-letter="A" aria-label="A, row 5, column 1"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-4" data-letter="X" aria-label="X, row 5, column 2"><span>X</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-4" data-letter="Z" aria-label="Z, row 5, column 3"><span>Z</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-4" data-letter="P" aria-label="P, row 5, column 4"><span>P</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-4" data-letter="G" aria-label="G, row 5, column 5"><span>G</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-4" data-letter="N" aria-label="N, row 5, column 6"><span>N</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-4" data-letter="A" aria-label="A, row 5, column 7"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-4" data-letter="L" aria-label="L, row 5, column 8"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-5" data-letter="D" aria-label="D, row 6, column 1"><span>D</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-5" data-letter="N" aria-label="N, row 6, column 2"><span>N</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-5" data-letter="A" aria-label="A, row 6, column 3"><span>A</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-5" data-letter="S" aria-label="S, row 6, column 4"><span>S</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-5" data-letter="I" aria-label="I, row 6, column 5"><span>I</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-5" data-letter="C" aria-label="C, row 6, column 6"><span>C</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-5" data-letter="F" aria-label="F, row 6, column 7"><span>F</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-5" data-letter="G" aria-label="G, row 6, column 8"><span>G</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-6" data-letter="B" aria-label="B, row 7, column 1"><span>B</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-6" data-letter="Ñ" aria-label="Ñ, row 7, column 2"><span>Ñ</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-6" data-letter="H" aria-label="H, row 7, column 3"><span>H</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-6" data-letter="C" aria-label="C, row 7, column 4"><span>C</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-6" data-letter="E" aria-label="E, row 7, column 5"><span>E</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-6" data-letter="S" aria-label="S, row 7, column 6"><span>S</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-6" data-letter="S" aria-label="S, row 7, column 7"><span>S</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-6" data-letter="V" aria-label="V, row 7, column 8"><span>V</span><small></small></button>
+            <button type="button" class="cell" data-cell="0-7" data-letter="X" aria-label="X, row 8, column 1"><span>X</span><small></small></button>
+            <button type="button" class="cell" data-cell="1-7" data-letter="V" aria-label="V, row 8, column 2"><span>V</span><small></small></button>
+            <button type="button" class="cell" data-cell="2-7" data-letter="M" aria-label="M, row 8, column 3"><span>M</span><small></small></button>
+            <button type="button" class="cell" data-cell="3-7" data-letter="L" aria-label="L, row 8, column 4"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="4-7" data-letter="L" aria-label="L, row 8, column 5"><span>L</span><small></small></button>
+            <button type="button" class="cell" data-cell="5-7" data-letter="C" aria-label="C, row 8, column 6"><span>C</span><small></small></button>
+            <button type="button" class="cell" data-cell="6-7" data-letter="S" aria-label="S, row 8, column 7"><span>S</span><small></small></button>
+            <button type="button" class="cell" data-cell="7-7" data-letter="Y" aria-label="Y, row 8, column 8"><span>Y</span><small></small></button>
+          </div>
+          <svg viewBox="0 0 80 80" preserveAspectRatio="none" aria-hidden="true"><polyline id="thread" points=""/></svg>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="btn-check-table" id="check-table-btn">Check Path</button>
+          <button type="button" class="btn-clear" id="undo-btn">Undo Last Stop</button>
+          <button type="button" class="btn-clear" id="clear-table-btn">Clear Path</button>
+          <span id="table-feedback" class="row-status" role="status"></span>
+        </div>
+        <h3 class="pw-title">Sierra’s master password</h3>
+        <div class="password"><label><span>1</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 1"></label><label><span>2</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 2"></label><label><span>3</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 3"></label><label><span>4</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 4"></label><label><span>5</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 5"></label><label><span>6</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 6"></label><label><span>7</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 7"></label><label><span>8</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 8"></label><label><span>9</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 9"></label><label><span>10</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 10"></label><label><span>11</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 11"></label><label><span>12</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 12"></label><label><span>13</span><input type="text" class="letter-line" maxlength="1" autocomplete="off" aria-label="Password letter 13"></label></div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Comprehension Questions</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q1-input" class="answer-label">1. Clue including the flag</label>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Read the letters where Sierra stops, in order, including the FLAG at the start.</p>
+          <input type="text" id="q1-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q2-input" class="answer-label">2. Clue without the flag</label>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 20</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Remove the flag to get the actual clue.</p>
+          <input type="text" id="q2-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q2" class="answer-status-line"></div>
+        </div>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <label for="q3-input" class="answer-label">3. What the clue means in English</label>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 40</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">Translate the clue into English.</p>
+          <input type="text" id="q3-input" class="answer-input-single" autocomplete="off" placeholder="Enter your answer">
+          <div id="status-q3" class="answer-status-line"></div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 80 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 80 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_STORAGE_KEY = 'sierra_the_spider_solved_v1';
+      let storageKey = null;
+      let resetMark = null;
+      const validated = {}; // Q1-Q3 answers exactly as they were confirmed correct
+      const PUZZLE_ID = 'sierra_the_spider';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 20, q2: 20, q3: 40 };
+      const MAX_POINTS = 80;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
+
+      // Box layout only (no answer strings stored in the client).
+      // b = black box, p = pink box, d = dash in black box, D = dash in pink box.
+      const CIPHER_ITEM_KEY = 't1';
+      const CIPHER_LINES = [
+        ['bbbpdbpbbbbb', 'bbpbbdpdbbbbbbpbbpbdbpb'],
+        ['bbp', 'bbbpbbbDbbbpbbbbbbbb', 'bbbbbDpdbpbbp']
+      ];
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: { q1: false, q2: false, q3: false }
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      // Each stop is graded by the server (items s01 to s13: column-row of the square, counted from 0).
+      // No answers are stored in the client.
+      const tableFeedback = document.getElementById('table-feedback');
+      const cells = [...document.querySelectorAll('button.cell')];
+      const cellById = Object.fromEntries(cells.map((c) => [c.dataset.cell, c]));
+      const boxes = [...document.querySelectorAll('.letter-line')];
+      const thread = document.getElementById('thread');
+      const MAX_STOPS = boxes.length;
+      let path = [];      // cell ids, in order
+      let marks = [];     // 'solved' | 'wrong' | undefined, per stop
+
+      function renderPath() {
+        cells.forEach((c) => {
+          const stops = path.map((id, i) => (id === c.dataset.cell ? i : -1)).filter((i) => i >= 0);
+          const last = stops.length ? stops[stops.length - 1] : -1;
+          c.classList.toggle('visited', stops.length > 0);
+          c.classList.toggle('current', stops.length > 0 && last === path.length - 1);
+          c.classList.toggle('solved', marks[last] === 'solved');
+          c.classList.toggle('wrong', marks[last] === 'wrong');
+          c.querySelector('small').textContent = stops.map((i) => i + 1).join(',');
+        });
+        const centre = (id) => id.split('-').map((v) => Number(v) * 10 + 5).join(',');
+        thread.setAttribute('points', path.length ? ['5,5', ...path.map(centre)].join(' ') : '');
+      }
+      function fillBox(i) {
+        boxes[i].value = path[i] ? cellById[path[i]].dataset.letter : '';
+      }
+      function changed() {
+        tableFeedback.textContent = '';
+        tableFeedback.className = 'row-status';
+        renderPath();
+        saveDraft();
+      }
+      function undo() {
+        if (!path.length) return;
+        path.pop();
+        marks.length = path.length;
+        fillBox(path.length);
+        changed();
+      }
+      cells.forEach((c) => c.addEventListener('click', () => {
+        const id = c.dataset.cell;
+        if (path[path.length - 1] === id) return undo();
+        if (path.length >= MAX_STOPS) {
+          tableFeedback.textContent = 'All the instructions are used up. Undo a stop to change the path.';
+          return;
+        }
+        path.push(id);
+        fillBox(path.length - 1);
+        changed();
+      }));
+      boxes.forEach((box, i) => {
+        box.addEventListener('focus', () => box.select());
+        box.addEventListener('input', () => {
+          box.value = box.value.replace(/[^a-zñA-ZÑ]/g, '').toUpperCase().slice(-1);
+          if (box.value && boxes[i + 1]) boxes[i + 1].focus();
+        });
+      });
+
+      function clearTable() {
+        path = [];
+        marks = [];
+        boxes.forEach((b) => { b.value = ''; });
+        document.querySelectorAll('.lang-line').forEach((l) => { l.value = ''; });
+        changed();
+      }
+      document.getElementById('undo-btn').addEventListener('click', undo);
+      document.getElementById('clear-table-btn').addEventListener('click', clearTable);
+
+      document.getElementById('check-table-btn').addEventListener('click', async (e) => {
+        if (!path.length) {
+          tableFeedback.textContent = 'Click a square to start the path.';
+          tableFeedback.className = 'row-status bad';
+          return;
+        }
+        const btn = e.target;
+        btn.disabled = true;
+        const checked = [...path];
+        try {
+          const results = await Promise.all(checked.map((id, i) => window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID, itemKey: 's' + String(i + 1).padStart(2, '0'), guess: id, practice: replayMode, checkOnly: !replayMode
+          })));
+          if (checked.join() !== path.join()) return;
+          marks = results.map((r) => (r.correct ? 'solved' : 'wrong'));
+          renderPath();
+          const good = results.filter((r) => r.correct).length;
+          tableFeedback.textContent = `${good} / ${MAX_STOPS} stops correct.`;
+          tableFeedback.className = 'row-status ' + (good === MAX_STOPS ? 'ok' : 'bad');
+          setSyncStatus('Verified against Supabase.');
+          saveDraft();
+        } catch (err) {
+          tableFeedback.textContent = 'Not checked';
+          tableFeedback.className = 'row-status bad';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const byKey = (fn) => ({ q1: fn('q1'), q2: fn('q2'), q3: fn('q3') });
+      const qInputs = byKey((k) => document.getElementById(`${k}-input`));
+      const qBoxes = byKey((k) => document.getElementById(`score-box-${k}`));
+      const qTexts = byKey((k) => document.getElementById(`score-text-${k}`));
+      const qStatuses = byKey((k) => document.getElementById(`status-${k}`));
+      const qButtons = byKey((k) => document.getElementById(`check-${k}-btn`));
+
+      function updateScoreSummaryUI() {
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = { q1: false, q2: false, q3: false };
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) && Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = earnedByQuestion;
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
+      }
+
+      async function gradeQuestion(key, opts = {}) {
+        const guess = qInputs[key].value.trim();
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = 'Please enter an answer first.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            validated[key] = guess;
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          saveDraft();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        await gradeQuestion('q1');
+        await gradeQuestion('q2');
+        await gradeQuestion('q3', { batchEnd: true });
+        gradeAllBtn.disabled = false;
+      });
+
+      ['q1', 'q2', 'q3'].forEach((k) => {
+        qButtons[k].addEventListener('click', () => gradeQuestion(k));
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Only validated answers are kept; anything unchecked is gone after a reload.
+      function saveDraft() {
+        if (replayMode || !storageKey) return;
+        const solved = {};
+        path.forEach((id, i) => { if (marks[i] === 'solved') solved[i] = id; });
+        try { localStorage.setItem(storageKey, JSON.stringify({ resetMark, solved, answers: validated })); } catch (_) {}
+      }
+
+      // Saved answers are dropped if an admin has reset the player's scores since.
+      async function loadDraft(client) {
+        if (replayMode) return;
+        try {
+          const { data: auth } = await client.auth.getUser();
+          if (!auth?.user) return;
+          const { data: profile, error } = await client.from('profiles').select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (error) return;
+          resetMark = profile?.scores_reset_at || null;
+          storageKey = `${BASE_STORAGE_KEY}_user_${auth.user.id}`;
+          const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!data || (data.resetMark || null) !== resetMark) return;
+          // Restore checked stops, up to the first gap.
+          for (let i = 0; cellById[data.solved?.[i]]; i += 1) {
+            path[i] = data.solved[i];
+            marks[i] = 'solved';
+            fillBox(i);
+          }
+          renderPath();
+          Object.assign(validated, data.answers);
+          ['q1', 'q2', 'q3'].forEach((k) => { if (validated[k]) qInputs[k].value = validated[k]; });
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        ['q1', 'q2', 'q3'].forEach((k) => { delete validated[k]; });
+        clearTable();
+        ['q1', 'q2', 'q3'].forEach((k) => {
+          qInputs[k].value = '';
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { if (storageKey && !replayMode) localStorage.removeItem(storageKey); } catch (_) {}
+      });
+
+      async function init() {
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await loadDraft(client);
+        await refreshCloudState({ initialLoad: true });
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(() => refreshCloudState(), 400);
+          });
+        }
+      }
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
