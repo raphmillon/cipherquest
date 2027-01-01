@@ -31,7 +31,7 @@
 
   var id = row[0];
   var rule = UNLOCK_RULES[row[6] || 'easy'];
-  /* An easy puzzle (no rule) is locked only while it is for sale in the shop and not bought. */
+  /* A puzzle for sale in the shop, of any difficulty, is locked until bought. */
 
   /* Keep the puzzle hidden until we know it is open. */
   var root = document.documentElement;
@@ -115,12 +115,11 @@
     if (points[id] > 0) return open();
     if ((bought.data || []).some(function (b) { return b.puzzle_id === id; })) return open();
 
-    if (!rule) {
-      var offers = results[2];
-      if (offers.error) throw offers.error;
-      var offer = (offers.data || []).filter(function (o) { return o.puzzle_id === id; })[0];
-      return offer ? showScreen('This puzzle is locked', 'Buy it in the shop for ' + offer.price + ' coins to unlock.') : open();
-    }
+    var offers = results[2];
+    if (offers.error) throw offers.error;
+    var offer = (offers.data || []).filter(function (o) { return o.puzzle_id === id; })[0];
+    if (offer) return showScreen('This puzzle is locked', 'Buy it in the shop for ' + offer.price + ' coins to unlock.');
+    if (!rule) return open();
 
     var solved = 0, hardSolved = 0;
     puzzles.forEach(function (p) {

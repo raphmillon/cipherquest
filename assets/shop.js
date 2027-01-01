@@ -21,8 +21,16 @@
   }).length;
   return {total:items.length+offerIds.size,owned:owned(items)+purchased,avatars:avatars.length,avatarsOwned:owned(avatars),ready:!!ready};
  }
+ function collectionProgress(state,isPurchasable,isAvatar,isFrame,offers,bought,points,getMax,safeNumber){
+  const items=(state.catalog||[]).filter(isPurchasable);
+  const count=list=>({owned:list.filter(x=>state.owned.has(x.id)).length,total:list.length});
+  const unique=new Set((offers||[]).map(o=>String(o.puzzle_id||'')).filter(Boolean));
+  const puzzles={total:unique.size,owned:[...unique].filter(id=>(bought&&bought.has(id))||(getMax(id)>0&&safeNumber((points||{})[id],getMax(id))>=getMax(id))).length};
+  const cosmetics=count(items);
+  return {all:{total:cosmetics.total+puzzles.total,owned:cosmetics.owned+puzzles.owned},avatars:count(items.filter(isAvatar)),frames:count(items.filter(isFrame)),puzzles};
+ }
  window.CipherQuestShop = {
-  shopMessage,shopStats,
+  shopMessage,shopStats,collectionProgress,
   create({node}){
 function isImageAssetRef(ref){
  if(!ref)return false;

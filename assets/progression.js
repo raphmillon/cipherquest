@@ -12,8 +12,10 @@ function lockReason(id,points,solved,hardSolved,{UNLOCK_RULES,DIFFICULTY_BY_ID,p
  const rule=UNLOCK_RULES[DIFFICULTY_BY_ID[id]];
  /* never lock a puzzle the player has bought or already scored on */
  if(points>0||puzzleUnlocks.bought.has(id))return '';
- /* an easy puzzle that is for sale in the shop stays locked until bought */
- if(!rule){const offer=puzzleUnlocks.offers.find(o=>o.puzzle_id===id);return offer?'Buy it in the shop for '+offer.price+' coins to unlock':'';}
+ /* any puzzle for sale in the shop stays locked until bought, whatever its difficulty */
+ const offer=puzzleUnlocks.offers.find(o=>o.puzzle_id===id);
+ if(offer)return 'Buy it in the shop for '+offer.price+' coins to unlock';
+ if(!rule)return '';
  const more=Math.max(0,rule.solved-solved),needHard=Math.max(0,(rule.hard||0)-hardSolved);
  const parts=[];
  if(more)parts.push(more+' more puzzle'+(more===1?'':'s'));
