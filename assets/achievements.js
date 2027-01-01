@@ -17,26 +17,26 @@ const ACHIEVEMENTS=[
  ach('polyglot_trio',4,'🌐','Polyglot Trio','Solve 1 puzzle from each category',s=>eachCategory(s,1)),
  ach('polyglot_explorer',5,'🧭','Polyglot Explorer','Solve 2 puzzles from each category',s=>eachCategory(s,2)),
  ach('momentum_starter',6,'⚡','Momentum Starter','Score 200+ points',s=>s.totalPoints>=200),
- ach('score_hunter',7,'🎯','Score Hunter','Score 500+ points',s=>s.totalPoints>=500),
- ach('shopaholic',19,'🛍️','Shopaholic','Buy every item in the shop',s=>s.shop.ready&&s.shop.total>0&&reached(s.shop.owned,s.shop.total)),
- ach('double_digits',16,'🔟','Double Digits','Solve 10 puzzles',s=>s.solvedCount>=10),
- ach('polyglot_ambassador',8,'🤝','Polyglot Ambassador','Solve 3 puzzles from each category',s=>eachCategory(s,3)),
- ach('polyglot_master',21,'🌍','Polyglot Master','Solve 5 puzzles from each category',s=>eachCategory(s,5)),
- ach('thousand_point_club',15,'💯','Thousand-Point Club','Score 1000+ points',s=>s.totalPoints>=1000),
- ach('culture_master',22,'🏛️','Culture Master','Solve all Culture puzzles',s=>reached(s.byCategory.culture,CATEGORY_TOTALS.culture)),
- ach('culture_explorer',21,'🎭','Culture Explorer','Solve half of the Culture puzzles',s=>reached(s.byCategory.culture,half(CATEGORY_TOTALS.culture))),
+ ach('thousand_point_club',11,'💯','Thousand-Point Club','Score 1000+ points',s=>s.totalPoints>=1000),
+ ach('score_hunter',7,'🎯','Score Hunter','Score 3000+ points',s=>s.totalPoints>=3000),
+ ach('shopaholic',28,'🛍️','Shopaholic','Buy every item in the shop',s=>s.shop.ready&&s.shop.total>0&&reached(s.shop.owned,s.shop.total)),
+ ach('double_digits',8,'🔟','Double Digits','Solve 10 puzzles',s=>s.solvedCount>=10),
+ ach('polyglot_ambassador',9,'🤝','Polyglot Ambassador','Solve 3 puzzles from each category',s=>eachCategory(s,3)),
+ ach('polyglot_master',10,'🌍','Polyglot Master','Solve 5 puzzles from each category',s=>eachCategory(s,5)),
+ ach('culture_master',29,'🏛️','Culture Master','Solve all Culture puzzles',s=>reached(s.byCategory.culture,CATEGORY_TOTALS.culture)),
+ ach('culture_explorer',20,'🎭','Culture Explorer','Solve half of the Culture puzzles',s=>reached(s.byCategory.culture,half(CATEGORY_TOTALS.culture))),
  ach('language_explorer',21,'🔤','Language Explorer','Solve half of the Languages puzzles',s=>reached(s.byCategory.languages,half(CATEGORY_TOTALS.languages))),
- ach('language_master',22,'📚','Language Master','Solve all Languages puzzles',s=>reached(s.byCategory.languages,CATEGORY_TOTALS.languages)),
- ach('cipher_explorer',21,'🔐','Script and Cipher Explorer','Solve half of the Scripts & Codes puzzles',s=>reached(s.byCategory.codes,half(CATEGORY_TOTALS.codes))),
- ach('cipher_master',22,'🗝️','Script and Cipher Master','Solve all Scripts & Codes puzzles',s=>reached(s.byCategory.codes,CATEGORY_TOTALS.codes)),
- ach('halfway_hero',22,'💎','Halfway Hero','Solve half of all puzzles',s=>reached(s.solvedCount,half(PUZZLES.length))),
- ach('puzzle_master',23,'👑','Puzzle Master','Solve all puzzles',s=>reached(s.solvedCount,PUZZLES.length)),
- ach('perfect_solver',24,'⭐','Perfect Solver','Solve all puzzles without using any hints',s=>s.noHints&&reached(s.solvedCount,PUZZLES.length))
+ ach('language_master',30,'📚','Language Master','Solve all Languages puzzles',s=>reached(s.byCategory.languages,CATEGORY_TOTALS.languages)),
+ ach('cipher_explorer',22,'🔐','Script and Cipher Explorer','Solve half of the Scripts & Codes puzzles',s=>reached(s.byCategory.codes,half(CATEGORY_TOTALS.codes))),
+ ach('cipher_master',31,'🗝️','Script and Cipher Master','Solve all Scripts & Codes puzzles',s=>reached(s.byCategory.codes,CATEGORY_TOTALS.codes)),
+ ach('halfway_hero',23,'💎','Halfway Hero','Solve half of all puzzles',s=>reached(s.solvedCount,half(PUZZLES.length))),
+ ach('puzzle_master',36,'👑','Puzzle Master','Solve all puzzles',s=>reached(s.solvedCount,PUZZLES.length)),
+ ach('perfect_solver',37,'⭐','Perfect Solver','Solve all puzzles without using any hints',s=>s.noHints&&reached(s.solvedCount,PUZZLES.length))
 ];
 [
- ['medium',[['stepping_up','Stepping Up',9],['steady_climber','Steady Climber',10],['medium_trailblazer','Medium Trailblazer',22],['medium_conqueror','Medium Conqueror',23]]],
- ['hard',[['into_the_deep','Into the Deep',11],['hardened_solver','Hardened Solver',12],['hard_trailblazer','Hard Trailblazer',22],['hard_conqueror','Hard Conqueror',23]]],
- ['extreme',[['edge_of_madness','Edge of Madness',13],['beyond_limits','Beyond Limits',14],['extreme_trailblazer','Extreme Trailblazer',22],['extreme_conqueror','Extreme Conqueror',23]]]
+ ['medium',[['stepping_up','Stepping Up',12],['steady_climber','Steady Climber',13],['medium_trailblazer','Medium Trailblazer',24],['medium_conqueror','Medium Conqueror',34]]],
+ ['hard',[['into_the_deep','Into the Deep',14],['hardened_solver','Hardened Solver',25],['hard_trailblazer','Hard Trailblazer',32],['hard_conqueror','Hard Conqueror',35]]],
+ ['extreme',[['edge_of_madness','Edge of Madness',15],['beyond_limits','Beyond Limits',26],['extreme_trailblazer','Extreme Trailblazer',33],['extreme_conqueror','Extreme Conqueror',36]]]
 ].forEach(([level,[first,three,most,all]])=>{
  const total=DIFFICULTY_TOTALS[level],done=s=>s.byDifficulty[level];
  ACHIEVEMENTS.push(
@@ -49,8 +49,8 @@ const ACHIEVEMENTS=[
 ACHIEVEMENTS.push(
  ach('first_purchase',17,'🪙','First Purchase','Buy your first item from the shop',s=>s.shop.owned>=1),
  ach('window_shopper',18,'🪟','Window Shopper','Buy half of the items in the shop',s=>reached(s.shop.owned,half(s.shop.total))),
- ach('animal_lover',21,'🐾','Animal lover','Buy every avatar in the shop',s=>reached(s.shop.avatarsOwned,s.shop.avatars)),
- ach('perfectionist',24,'🏅','Perfectionist','Unlock every other achievement',s=>ACHIEVEMENTS.every(a=>a.id==='perfectionist'||a.check(s)))
+ ach('animal_lover',16,'🐾','Animal lover','Buy every avatar in the shop',s=>reached(s.shop.avatarsOwned,s.shop.avatars)),
+ ach('perfectionist',37,'🏅','Perfectionist','Unlock every other achievement',s=>ACHIEVEMENTS.every(a=>a.id==='perfectionist'||a.check(s)))
 );
 
 function achievementProgress(a,s){
