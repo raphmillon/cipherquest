@@ -30,6 +30,7 @@
     ["tradition_but_simplified", "Tradition, But Simplified", "a25 tradition but simplified.html", "Match Traditional Chinese characters to their simplified equivalents and extract the clue.", "codes", 40],
     ["mozambique_field_guidebook", "Mozambique Field Guidebook", "a26 mozambique field guidebook.html", "Fill in the missing words in the field guidebook, extract the bracketed letters, and submit your answers.", "culture", 40],
     ["postcard_phonetic_coast", "Postcard from the Phonetic Coast", "a27 postcard from the phonetic coast.html", "Spot the NATO phonetic codewords hidden inside a holiday letter to extract a 4-letter puzzle word.", "codes", 40],
+    ["le_zoo_de_lyon", "Le Zoo de Lyon", "a28 le zoo de lyon.html", "Give each animal its French adjective back, making sure they agree.", "languages", 40, "easy"],
     ["wer_bin_ich", "Wer Bin Ich", "b01 wer bin ich.html", "Identify German sports personalities from their clues and name patterns.", "culture", 80, "medium"],
     ["join_the_dots", "Join The Dots", "b02 join the dots.html", "Join the dots and translate the Chinese characters to pinyin to reveal the target’s location?", "codes", 80, "medium"],
     ["street_talk", "Street Talk", "b03 street talk.html", "Explore French street talk in order to decipher the secret message", "languages", 80, "medium"],
@@ -75,6 +76,9 @@
     ["mangled", "Mangled", "d03 mangled.html", "Complete the Manglish and English conversation transcript and translation using the given phrases to extract the clue.", "languages", 240, "extreme"],
     ["miskvit_mayhem", "Miskvit Mayhem", "d04 miskvit mayhem.html", "Translate sentences between Miskvit and English using the example keys, extract the numbered key letters, and uncover the password.", "languages", 240, "extreme"],
     ["ethiopian_excursion", "Ethiopian Excursion", "d05 ethiopian excursion.html", "Translate Ge’ez country names on the airport gates grid using the departures board and read the highlighted column to find the clue.", "languages", 240, "extreme"],
+    ["ultimate_chess", "Ultimate Chess", "d06 ultimate chess.html", "Fill in the promotion table of the largest chess game in history and uncover its hidden message.", "languages", 240, "extreme"],
+    ["manam_talk", "Manam Talk", "d07 manam talk.html", "Find out who lives where on a volcanic island, describe a new house in Manam Pile and uncover a hidden flag.", "languages", 240, "extreme"],
+
   ];
 
   const PUZZLE_MAX = Object.fromEntries(PUZZLES.map(row => {
@@ -104,4 +108,16 @@
     getPuzzleMax(id) { return PUZZLE_MAX[id] || DEFAULT_MAX_POINTS; }
   };
   console.log('Cipher Quest configuration loaded:', PUZZLES.length, 'puzzles,', TOTAL_MAX_POINTS, 'maximum points');
+  // One badge colour per difficulty on every puzzle page.
+  const BADGE_COLOURS = { easy: '#15803d', medium: '#d97706', hard: '#b91c1c', extreme: '#000000' };
+  document.addEventListener('DOMContentLoaded', () => {
+    const badge = document.querySelector('.difficulty-badge');
+    if (!badge) return;
+    const file = decodeURIComponent(location.pathname.split('/').pop());
+    const row = PUZZLES.find(r => r[2] === file);
+    const level = row ? (row[6] || 'easy') : badge.textContent.trim().toLowerCase();
+    if (!BADGE_COLOURS[level]) return;
+    badge.textContent = level;
+    badge.style.cssText += `;background:${BADGE_COLOURS[level]};color:#fff;border:1px solid rgba(255,255,255,.45)`;
+  });
 })();
