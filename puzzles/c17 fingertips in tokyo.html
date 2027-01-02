@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fingertips in Tokyo</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-medium: #d97706;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --cipher-black: #1c1c1c;
+      --cipher-pink: #fbc4e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link {
+      display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff;
+      color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg); color: var(--text-light); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-medium); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { padding: 1.1rem 1.5rem 1.35rem; }
+    .instructions-body.collapsed .desc-text { display: none; }
+    .desc-text { margin-bottom: 0.75rem; }
+    .desc-quote { font-style: italic; padding-left: 1rem; }
+    .examples-box {
+      margin-top: 1rem; background-color: var(--sub-header-bg); border-radius: 6px;
+      overflow-x: auto; border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; background-color: rgba(0, 0, 0, 0.18); color: #e0f2fe;
+    }
+    .examples-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #111827; }
+    .examples-table th, .examples-table td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.9rem; text-align: left; }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);
+      border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .need-table { width: 100%; border-collapse: collapse; background: #ffffff; }
+    .need-table th, .need-table td { border: 1.5px solid #9ca3af; padding: 0.55rem 0.6rem; text-align: center; }
+    .need-table thead th { background: #f1f5f9; font-weight: 800; }
+    .word { display: inline-flex; gap: 0.2rem; }
+    .slot { display: flex; }
+    .line {
+      width: 1.45rem; min-width: 0; height: 2.1rem; padding: 0; border: none; border-bottom: 2.5px solid #334155; border-radius: 3px 3px 0 0; background: #f1f5f9;
+      text-align: center; text-transform: uppercase; font: 800 1rem "Courier New", Courier, monospace; color: #111827;
+    }
+    .slot.key .line { background: #86efac; border-bottom-color: #15803d; }
+    .line:focus { outline: 2px solid var(--header-bg); }
+    .slot .line.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); color: #14532d; }
+    .slot.key .line.solved { box-shadow: inset 0 0 0 3px #86efac; }
+    .slot .line.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); color: #7f1d1d; }
+    .check-cell { min-width: 5rem; text-align: center; }
+    .check-cell .row-status { display: block; font-size: 0.74rem; }
+    .btn-check-row { padding: 0.28rem 0.6rem; font-size: 0.78rem; font-weight: 600; border: none; border-radius: 4px; background: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-row:disabled { opacity: 0.6; }
+    .bank-banner { margin-top: 1.2rem; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--sub-header-bg); color: #ffffff; }
+    .banks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.8rem; }
+    .bank { background: var(--header-bg); color: #ffffff; border-radius: 6px; padding: 0.8rem 1rem; }
+    .bank h3 { font-size: 1.05rem; }
+    .bank p { font-size: 0.85rem; color: #e0f2fe; margin-bottom: 0.4rem; }
+    .bank ul { padding-left: 1.2rem; columns: 2 7rem; }
+    @media (max-width: 700px) {
+      .table-card { padding: 1rem 0.6rem; }
+      .need-table, .need-table tbody { display: block; }
+      .need-table thead { display: none; }
+      .need-table tr { display: grid; grid-template-columns: 1fr auto; border: 1.5px solid #9ca3af; margin-bottom: 0.6rem; }
+      .need-table tbody th, .need-table tbody td { border: none; padding: 0.35rem 0.4rem; }
+      .need-table tbody th { grid-area: 1 / 1; text-align: left; }
+      .need-table .check-cell { grid-area: 1 / 2; }
+      .need-table td[data-label] { grid-column: 1 / -1; text-align: left; }
+      .need-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+      .check-cell .row-status { display: inline; margin-left: 0.4rem; }
+      .word { gap: 2px; }
+      .banks { grid-template-columns: 1fr; }
+    }
+
+    .table-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .row-status { font-size: 0.88rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 600; border: none; border-radius: 5px;
+      background-color: var(--header-bg); color: #ffffff; cursor: pointer;
+    }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1rem;
+      font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main);
+    }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .total-score-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .btn-grade-all, .btn-clear { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .sync-status { font-size: 0.85rem; color: #1e323c; font-weight: 600; }
+    .sync-status.error { color: var(--wrong-border); }
+    .message { background: #ffffff; color: #111827; border-radius: 6px; padding: 0.9rem 1.1rem; }
+    .message ul { list-style: none; margin: 0.4rem 0 0.6rem 1.4rem; font-weight: 700; }
+    table.alpha { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 0.5rem; }
+    table.alpha th, table.alpha td { border: 1px solid #9ca3af; padding: 0.25rem 0.5rem; text-align: center; }
+    table.alpha th { background: #f1f5f9; }
+    @media (max-width: 500px) { table.alpha th, table.alpha td { font-size: 0.82rem; padding: 0.2rem; } }
+    .need-table th img { max-width: 260px; width: 100%; max-height: 190px; object-fit: contain; display: block; margin: 0 auto; }
+    .need-table .note { font-weight: 600; font-size: 0.85rem; margin-top: 0.35rem; }
+    .answer { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 2px; }
+    .answer .word { display: flex; gap: 2px; }
+    .answer .dash { font-weight: 800; font-size: 1.3rem; padding: 0 3px; }
+    .answer .gap { width: 14px; }
+    @media (max-width: 700px) { .need-table tbody th { grid-area: 1 / 1; } .need-table th img { max-height: 160px; } }
+    .difficulty-badge.hard { background-color: #c2410c; }
+    .cell { width: 1.7rem; height: 2.55rem; flex: none; overflow: visible; }
+    .cell .up { fill: url(#bump); filter: drop-shadow(1px 2px 1px rgba(0,0,0,0.35)); }
+    .cell .flat { fill: #6b7280; }
+    .tenji { display: inline-flex; gap: 0.6rem; padding: 0.25rem; }
+    .clue { background: #fffdf5; border-radius: 8px; padding: 0.9rem; display: flex; justify-content: center; align-items: center; gap: 1.5rem; flex-wrap: wrap; font-size: 1.3rem; }
+    .letter { font-weight: 800; }
+    .tray { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
+    .chip { padding: 0.4rem 0.9rem; font-weight: 700; font-size: 1rem; background: #fff; color: #111827; border: 2px solid var(--header-bg); border-radius: 999px; cursor: grab; }
+    .chip[aria-pressed="true"] { background: #fde68a; }
+    .chip:disabled { opacity: 0.35; cursor: default; }
+    .labels { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.6rem; }
+    .label-card { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; background: #fffdf5; color: #111827; border: 2px solid #d6d3d1; border-radius: 10px; padding: 0.6rem; cursor: pointer; font: inherit; }
+    .label-card .letter { align-self: flex-start; }
+    .drop { width: 85%; min-height: 1.8rem; border-bottom: 3px solid #334155; font-weight: 700; font-size: 1.1rem; }
+    .label-card.solved { background: var(--correct-bg); border-color: var(--correct-border); }
+    .label-card.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+    .sign { background: #fff; color: #111827; border-radius: 8px; padding: 0.6rem 0.8rem; margin-bottom: 0.6rem; }
+    .sign-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
+    .sign-row .question-score-box { margin-left: auto; }
+    .letters { display: flex; gap: 0.35rem; }
+    .letters input { width: 1.9rem; height: 2.4rem; text-align: center; font-size: 1.2rem; font-weight: 700; background: #fff; border: none; border-bottom: 3px solid #334155; border-radius: 0; padding: 0; }
+    .letters input:focus { outline: none; background: #fffbeb; border-bottom-color: #f59e0b; }
+    .letters input.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); }
+    .letters input.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); }
+    .dominoes { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+    .domino-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+    .domino { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, 2.2rem); grid-auto-columns: 2.2rem; gap: 0.2rem; padding: 0.45rem; background: #fdf6e3; border: 2px solid #a8a29e; border-radius: 10px; box-shadow: 0 3px 0 #a8a29e; }
+    .domino.solved { background: var(--correct-bg); border-color: var(--correct-border); }
+    .domino.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+    .dot { position: relative; border: none; background: transparent; cursor: pointer; border-radius: 50%; padding: 0; }
+    .dot::after { content: ""; position: absolute; top: 50%; left: 50%; width: 0.45rem; height: 0.45rem; transform: translate(-50%, -50%); border-radius: 50%; background: #9ca3af; }
+    .dot:hover::after { background: #f59e0b; }
+    .dot[aria-pressed="true"]::after { width: 1.6rem; height: 1.6rem; background: radial-gradient(circle at 35% 30%, #6b7280, #1f2937 45%, #030712); box-shadow: 1px 3px 3px rgba(0,0,0,0.35); }
+    .dot:focus-visible { outline: 2px solid #f59e0b; }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Fingertips in Tokyo</h1>
+          <span class="difficulty-badge hard">hard</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text"><strong>Braille</strong> is a tactile writing system, based on a series of raised dots, that is widely used by the blind. It was invented in 1821 by Louis Braille to write French, but has since been adapted to many other languages. English, which uses the Roman alphabet just as French does, required very little adaptation, but languages that do not use the Roman alphabet, such as Japanese, Korean, or Chinese, are often organised in a very different manner!</p>
+          <p class="desc-text">You have just landed in Tokyo, and you start noticing little bumps everywhere: on lift buttons, ticket machines and handrails. This is <em>tenji</em> (“dot characters”), the Japanese writing system for touch. Crack it in three stops: sort out the labels, read two mystery signs, then punch your own message.</p>
+          <p class="desc-text">Large dots are raised bumps; tiny dots are empty positions. You don’t need to know Japanese or Braille: the system is highly logical.</p>
+        </div>
+      </section>
+
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="bump" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#6b7280"/><stop offset="0.45" stop-color="#1f2937"/><stop offset="1" stop-color="#030712"/></radialGradient></defs></svg>
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">Your Only Clue</h2>
+        <div class="clue"><em>karaoke</em><span class="tenji" role="img" aria-label="4 cells: dots 1 6, dots 1 5, dots 2 4, dots 1 2 4 6"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="flat" cx="8" cy="8" r="1.6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg></span></div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Your Answers</h2>
+
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <p class="answer-label">Stop 1: The muddled labels</p>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 30</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">A gust of wind has blown the names off six labels. The words are below. Click a word and then its label (or drag it there). Click a filled label to take the word back. All six must be right.</p>
+          <div class="tray" aria-label="Words"><button type="button" class="chip" draggable="true" data-word="atari" aria-pressed="false">atari</button><button type="button" class="chip" draggable="true" data-word="haiku" aria-pressed="false">haiku</button><button type="button" class="chip" draggable="true" data-word="katana" aria-pressed="false">katana</button><button type="button" class="chip" draggable="true" data-word="kimono" aria-pressed="false">kimono</button><button type="button" class="chip" draggable="true" data-word="koi" aria-pressed="false">koi</button><button type="button" class="chip" draggable="true" data-word="sake" aria-pressed="false">sake</button></div>
+          <div class="labels">
+            <button type="button" class="label-card" data-card="a">
+              <span class="letter">a.</span><span class="tenji" role="img" aria-label="3 cells: dots 1 3 6, dots 1 2, dots 1 4 6"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg></span><span class="drop"></span>
+            </button>
+            <button type="button" class="label-card" data-card="b">
+              <span class="letter">b.</span><span class="tenji" role="img" aria-label="2 cells: dots 1 5 6, dots 1 2 4 6"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg></span><span class="drop"></span>
+            </button>
+            <button type="button" class="label-card" data-card="c">
+              <span class="letter">c.</span><span class="tenji" role="img" aria-label="3 cells: dots 1 6, dots 1 3 5, dots 1 3"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg></span><span class="drop"></span>
+            </button>
+            <button type="button" class="label-card" data-card="d">
+              <span class="letter">d.</span><span class="tenji" role="img" aria-label="3 cells: dots 1 2 6, dots 2 3 4 5 6, dots 2 3 4"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="flat" cx="8" cy="8" r="1.6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="flat" cx="8" cy="8" r="1.6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg></span><span class="drop"></span>
+            </button>
+            <button type="button" class="label-card" data-card="e">
+              <span class="letter">e.</span><span class="tenji" role="img" aria-label="2 cells: dots 2 4 6, dots 1 2"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="flat" cx="8" cy="8" r="1.6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg></span><span class="drop"></span>
+            </button>
+            <button type="button" class="label-card" data-card="f">
+              <span class="letter">f.</span><span class="tenji" role="img" aria-label="3 cells: dots 1, dots 1 3 5, dots 1 2 5"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg></span><span class="drop"></span>
+            </button>
+          </div>
+          <input type="hidden" id="q1-input">
+          <div id="status-q1" class="answer-status-line"></div>
+        </div>
+        <div class="answer-subsection">
+          <p class="answer-label">Stop 2: The mystery signs</p>
+          <p class="answers-help">Two signs have no translation. What are these words? Type one letter on each line.</p>
+          <div class="sign">
+            <div class="sign-row"><span class="letter">g.</span><span class="tenji" role="img" aria-label="3 cells: dots 1 6, dots 1 5, dots 1 2 3 4 5"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="up" cx="24" cy="40" r="6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg></span><div class="letters" data-key="q2"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 1 of 6"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 2 of 6"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 3 of 6"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 4 of 6"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 5 of 6"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign g, letter 6 of 6"></div><div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 30</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div></div>
+            <input type="hidden" id="q2-input">
+          <div id="status-q2" class="answer-status-line"></div>
+          </div>
+          <div class="sign">
+            <div class="sign-row"><span class="letter">h.</span><span class="tenji" role="img" aria-label="3 cells: dots 1, dots 1 2 3, dots 1 2 3 4 5 6"><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="flat" cx="8" cy="24" r="1.6"/><circle class="flat" cx="8" cy="40" r="1.6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="flat" cx="24" cy="8" r="1.6"/><circle class="flat" cx="24" cy="24" r="1.6"/><circle class="flat" cx="24" cy="40" r="1.6"/></svg><svg class="cell" viewBox="0 0 32 48" aria-hidden="true"><circle class="up" cx="8" cy="8" r="6"/><circle class="up" cx="8" cy="24" r="6"/><circle class="up" cx="8" cy="40" r="6"/><circle class="up" cx="24" cy="8" r="6"/><circle class="up" cx="24" cy="24" r="6"/><circle class="up" cx="24" cy="40" r="6"/></svg></span><div class="letters" data-key="q3"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign h, letter 1 of 5"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign h, letter 2 of 5"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign h, letter 3 of 5"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign h, letter 4 of 5"><input type="text" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Sign h, letter 5 of 5"></div><div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 30</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div></div>
+            <input type="hidden" id="q3-input">
+          <div id="status-q3" class="answer-status-line"></div>
+          </div>
+        </div>
+        <div class="answer-subsection">
+          <p class="answer-label">Stop 3: Punch your own message</p>
+          <p class="answers-help">Now write these words in tenji. Each domino is one syllable. Click the dots to raise them; click again to flatten them.</p>
+          <div class="sign">
+            <div class="answer-header"><p class="answer-label">i. <em>samurai</em></p><div class="question-score-box" id="score-box-q4">
+              <span id="score-text-q4">Score: 0 / 30</span>
+              <button type="button" class="btn-check-q" id="check-q4-btn">Check</button>
+            </div></div>
+            <div class="dominoes" data-key="q4"><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="sa: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="sa: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="sa: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="sa: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="sa: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="sa: dot 6"></button></div><b>sa</b></div><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="mu: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="mu: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="mu: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="mu: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="mu: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="mu: dot 6"></button></div><b>mu</b></div><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="ra: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="ra: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="ra: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="ra: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="ra: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="ra: dot 6"></button></div><b>ra</b></div><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="i: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="i: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="i: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="i: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="i: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="i: dot 6"></button></div><b>i</b></div></div>
+            <input type="hidden" id="q4-input">
+          <div id="status-q4" class="answer-status-line"></div>
+          </div>
+          <div class="sign">
+            <div class="answer-header"><p class="answer-label">j. <em>miso</em></p><div class="question-score-box" id="score-box-q5">
+              <span id="score-text-q5">Score: 0 / 30</span>
+              <button type="button" class="btn-check-q" id="check-q5-btn">Check</button>
+            </div></div>
+            <div class="dominoes" data-key="q5"><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="mi: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="mi: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="mi: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="mi: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="mi: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="mi: dot 6"></button></div><b>mi</b></div><div class="domino-wrap"><div class="domino"><button type="button" class="dot" data-n="1" aria-pressed="false" aria-label="so: dot 1"></button><button type="button" class="dot" data-n="2" aria-pressed="false" aria-label="so: dot 2"></button><button type="button" class="dot" data-n="3" aria-pressed="false" aria-label="so: dot 3"></button><button type="button" class="dot" data-n="4" aria-pressed="false" aria-label="so: dot 4"></button><button type="button" class="dot" data-n="5" aria-pressed="false" aria-label="so: dot 5"></button><button type="button" class="dot" data-n="6" aria-pressed="false" aria-label="so: dot 6"></button></div><b>so</b></div></div>
+            <input type="hidden" id="q5-input">
+          <div id="status-q5" class="answer-status-line"></div>
+          </div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 150 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 150 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_STORAGE_KEY = 'fingertips_tokyo_solved_v1';
+      let storageKey = null;
+      let resetMark = null;
+      const validated = {}; // answers exactly as they were confirmed correct
+      const PUZZLE_ID = 'fingertips_in_tokyo';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 30, q2: 30, q3: 30, q4: 30, q5: 30 };
+      const KEYS = Object.keys(Q_POINTS);
+      const MAX_POINTS = 150;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
+
+      // Box layout only (no answer strings stored in the client).
+      // b = black box, p = pink box, d = dash in black box, D = dash in pink box.
+      const CIPHER_ITEM_KEY = 't1';
+      const CIPHER_LINES = [
+        ['bbbpdbpbbbbb', 'bbpbbdpdbbbbbbpbbpbdbpb'],
+        ['bbp', 'bbbpbbbDbbbpbbbbbbbb', 'bbbbbDpdbpbbp']
+      ];
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: {}
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      // All answers are graded by the server; none are stored in the client.
+      const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+      const chips = $$('.chip');
+      const cards = $$('.label-card');
+      let picked = null;
+      const setInput = (key, value) => {
+        const hidden = document.getElementById(`${key}-input`);
+        hidden.value = value;
+        hidden.dispatchEvent(new Event('input'));
+      };
+      const groupOf = (key) => (key === 'q1' ? cards
+        : key === 'q2' || key === 'q3' ? $$(`.letters[data-key="${key}"] input`)
+        : $$(`.dominoes[data-key="${key}"] .domino`));
+      function markAnswer(key, state) {
+        groupOf(key).forEach((el) => {
+          el.classList.remove('solved', 'wrong');
+          if (state) el.classList.add(state);
+        });
+      }
+
+      // Stop 1: words onto labels
+      function pick(word) {
+        picked = word;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.word === word)));
+      }
+      function drawCards() {
+        const used = cards.map((c) => c.dataset.placed).filter(Boolean);
+        cards.forEach((c) => {
+          const w = c.dataset.placed || '';
+          c.querySelector('.drop').textContent = w;
+          c.setAttribute('aria-label', `Label ${c.dataset.card}: ${w || 'empty'}`);
+        });
+        chips.forEach((c) => { c.disabled = used.includes(c.dataset.word); });
+      }
+      function place(card, word) {
+        cards.forEach((c) => { if (c.dataset.placed === word) delete c.dataset.placed; });
+        if (word) card.dataset.placed = word; else delete card.dataset.placed;
+        pick(null);
+        drawCards();
+        markAnswer('q1');
+        setInput('q1', cards.every((c) => c.dataset.placed) ? cards.map((c) => c.dataset.placed).join(' ') : '');
+      }
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => pick(picked === chip.dataset.word ? null : chip.dataset.word));
+        chip.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', chip.dataset.word));
+      });
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          if (picked) place(card, picked);
+          else if (card.dataset.placed) place(card, null);
+        });
+        card.addEventListener('dragover', (e) => e.preventDefault());
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const word = e.dataTransfer.getData('text/plain');
+          if (chips.some((c) => c.dataset.word === word)) place(card, word);
+        });
+      });
+
+      // Stop 2: lined letter spaces
+      ['q2', 'q3'].forEach((key) => {
+        const boxes = groupOf(key);
+        const sync = () => {
+          markAnswer(key);
+          setInput(key, boxes.every((b) => b.value) ? boxes.map((b) => b.value).join('') : '');
+        };
+        boxes.forEach((box, i) => {
+          box.addEventListener('input', () => {
+            box.value = box.value.slice(-1).toLowerCase();
+            if (box.value && boxes[i + 1]) boxes[i + 1].focus();
+            sync();
+          });
+          box.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !box.value && boxes[i - 1]) {
+              e.preventDefault(); boxes[i - 1].value = ''; boxes[i - 1].focus(); sync();
+            }
+            if (e.key === 'ArrowLeft' && boxes[i - 1]) boxes[i - 1].focus();
+            if (e.key === 'ArrowRight' && boxes[i + 1]) boxes[i + 1].focus();
+            if (e.key === 'Enter') { e.preventDefault(); gradeQuestion(key); }
+          });
+        });
+      });
+
+      // Stop 3: six-dot dominoes
+      const raised = (domino) => $$('.dot[aria-pressed="true"]', domino).map((d) => d.dataset.n).join('');
+      ['q4', 'q5'].forEach((key) => {
+        const dominoes = groupOf(key);
+        dominoes.forEach((domino) => $$('.dot', domino).forEach((dot) => dot.addEventListener('click', () => {
+          dot.setAttribute('aria-pressed', String(dot.getAttribute('aria-pressed') !== 'true'));
+          markAnswer(key);
+          const cells = dominoes.map(raised);
+          setInput(key, cells.every(Boolean) ? cells.join(' ') : '');
+        })));
+      });
+
+      function fillAnswer(key) {
+        const value = document.getElementById(`${key}-input`).value;
+        if (key === 'q1') {
+          value.split(' ').forEach((w, i) => { if (cards[i]) cards[i].dataset.placed = w; });
+          drawCards();
+        } else if (key === 'q2' || key === 'q3') {
+          groupOf(key).forEach((b, i) => { b.value = value[i] || ''; });
+        } else {
+          const cells = value.split(' ');
+          groupOf(key).forEach((domino, i) => $$('.dot', domino).forEach((dot) => {
+            dot.setAttribute('aria-pressed', String((cells[i] || '').includes(dot.dataset.n)));
+          }));
+        }
+        markAnswer(key, 'solved');
+      }
+      function clearBoard() {
+        cards.forEach((c) => { delete c.dataset.placed; });
+        pick(null);
+        drawCards();
+        $$('.letters input').forEach((b) => { b.value = ''; });
+        $$('.dot').forEach((d) => d.setAttribute('aria-pressed', 'false'));
+        KEYS.forEach((k) => markAnswer(k));
+      }
+      const EMPTY_MESSAGE = {
+        q1: 'Put a word on all six labels first.',
+        q2: 'Fill in every letter first.',
+        q3: 'Fill in every letter first.',
+        q4: 'Raise at least one dot in every domino first.',
+        q5: 'Raise at least one dot in every domino first.'
+      };
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const byKey = (fn) => Object.fromEntries(KEYS.map((k) => [k, fn(k)]));
+      const qInputs = byKey((k) => document.getElementById(`${k}-input`));
+      const qBoxes = byKey((k) => document.getElementById(`score-box-${k}`));
+      const qTexts = byKey((k) => document.getElementById(`score-text-${k}`));
+      const qStatuses = byKey((k) => document.getElementById(`status-${k}`));
+      const qButtons = byKey((k) => document.getElementById(`check-${k}-btn`));
+
+      function updateScoreSummaryUI() {
+        KEYS.forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = {};
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) && Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = earnedByQuestion;
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
+      }
+
+      async function gradeQuestion(key, opts = {}) {
+        const guess = qInputs[key].value;
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = EMPTY_MESSAGE[key];
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            validated[key] = guess;
+            markAnswer(key, 'solved');
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            markAnswer(key, 'wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          saveDraft();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        for (const k of KEYS) await gradeQuestion(k, { batchEnd: k === 'q5' });
+        gradeAllBtn.disabled = false;
+      });
+
+      KEYS.forEach((k) => {
+        qButtons[k].addEventListener('click', () => gradeQuestion(k));
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Only validated answers are kept; anything unchecked is gone after a reload.
+      function saveDraft() {
+        if (replayMode || !storageKey) return;
+        try { localStorage.setItem(storageKey, JSON.stringify({ resetMark, answers: validated })); } catch (_) {}
+      }
+
+      // Saved answers are dropped if an admin has reset the player's scores since.
+      async function loadDraft(client) {
+        if (replayMode) return;
+        try {
+          const { data: auth } = await client.auth.getUser();
+          if (!auth?.user) return;
+          const { data: profile, error } = await client.from('profiles').select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (error) return;
+          resetMark = profile?.scores_reset_at || null;
+          storageKey = `${BASE_STORAGE_KEY}_user_${auth.user.id}`;
+          const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!data || (data.resetMark || null) !== resetMark) return;
+          Object.assign(validated, data.answers);
+          KEYS.forEach((k) => { if (validated[k]) qInputs[k].value = validated[k]; });
+          KEYS.forEach((k) => { if (validated[k]) fillAnswer(k); });
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        KEYS.forEach((k) => { delete validated[k]; });
+        clearBoard();
+        KEYS.forEach((k) => {
+          qInputs[k].value = '';
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { if (storageKey && !replayMode) localStorage.removeItem(storageKey); } catch (_) {}
+      });
+
+      async function init() {
+        drawCards();
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await loadDraft(client);
+        await refreshCloudState({ initialLoad: true });
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(() => refreshCloudState(), 400);
+          });
+        }
+      }
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

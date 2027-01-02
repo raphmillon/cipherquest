@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Counting in the Arctic</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --header-bg: #1e323c;
+      --sub-header-bg: #2c434f;
+      --surface-teal-light: #B9D2DC;
+      --text-main: #1f2937;
+      --text-light: #f0f9ff;
+      --badge-medium: #d97706;
+      --border-color: #8fb3c2;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --cipher-black: #1c1c1c;
+      --cipher-pink: #fbc4e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
+    .back-link {
+      display: inline-block; align-self: flex-start; padding: 0.5rem 0.95rem; background: #ffffff;
+      color: var(--header-bg); border: 1px solid #8fb3c2; border-radius: 6px;
+      font-size: 0.9rem; font-weight: 600; text-decoration: none;
+    }
+    .back-link:hover { background: #edf5f8; }
+    .instructions-card {
+      background-color: var(--header-bg); color: var(--text-light); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .title-bar { padding: 1.15rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+    .title-bar h1 { font-size: 1.85rem; font-weight: 800; color: #ffffff; }
+    .difficulty-badge {
+      background-color: var(--badge-medium); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 1rem; font-weight: 700; padding: 0.12rem 0.55rem; border-radius: 3px; text-transform: lowercase;
+    }
+    .description-header {
+      background-color: var(--sub-header-bg); padding: 0.45rem 1.5rem; font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .toggle-desc-btn { background: none; border: none; color: #e0f2fe; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+    .instructions-body { padding: 1.1rem 1.5rem 1.35rem; }
+    .instructions-body.collapsed .desc-text { display: none; }
+    .desc-text { margin-bottom: 0.75rem; }
+    .desc-quote { font-style: italic; padding-left: 1rem; }
+    .examples-box {
+      margin-top: 1rem; background-color: var(--sub-header-bg); border-radius: 6px;
+      overflow-x: auto; border: 1px solid rgba(185, 210, 220, 0.25);
+    }
+    .examples-title {
+      padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; background-color: rgba(0, 0, 0, 0.18); color: #e0f2fe;
+    }
+    .examples-table { width: 100%; border-collapse: collapse; background-color: #ffffff; color: #111827; }
+    .examples-table th, .examples-table td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.9rem; text-align: left; }
+    .examples-table th { background-color: #edf5f8; color: var(--header-bg); font-weight: 700; }
+    .examples-table td.lang-cell { font-family: "Courier New", Courier, monospace; font-weight: 600; color: #0f172a; }
+
+    .table-card, .answers-card {
+      background-color: var(--surface-teal-light); border-radius: 8px; padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color);
+    }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-main);
+      border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    .need-table { width: 100%; border-collapse: collapse; background: #ffffff; }
+    .need-table th, .need-table td { border: 1.5px solid #9ca3af; padding: 0.55rem 0.6rem; text-align: center; }
+    .need-table thead th { background: #f1f5f9; font-weight: 800; }
+    .word { display: inline-flex; gap: 0.2rem; }
+    .slot { display: flex; }
+    .line {
+      width: 1.45rem; min-width: 0; height: 2.1rem; padding: 0; border: none; border-bottom: 2.5px solid #334155; border-radius: 3px 3px 0 0; background: #f1f5f9;
+      text-align: center; text-transform: uppercase; font: 800 1rem "Courier New", Courier, monospace; color: #111827;
+    }
+    .slot.key .line { background: #86efac; border-bottom-color: #15803d; }
+    .line:focus { outline: 2px solid var(--header-bg); }
+    .slot .line.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); color: #14532d; }
+    .slot.key .line.solved { box-shadow: inset 0 0 0 3px #86efac; }
+    .slot .line.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); color: #7f1d1d; }
+    .check-cell { min-width: 5rem; text-align: center; }
+    .check-cell .row-status { display: block; font-size: 0.74rem; }
+    .btn-check-row { padding: 0.28rem 0.6rem; font-size: 0.78rem; font-weight: 600; border: none; border-radius: 4px; background: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-row:disabled { opacity: 0.6; }
+    .bank-banner { margin-top: 1.2rem; padding: 0.7rem 0.9rem; border-radius: 6px; background: var(--sub-header-bg); color: #ffffff; }
+    .banks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.8rem; }
+    .bank { background: var(--header-bg); color: #ffffff; border-radius: 6px; padding: 0.8rem 1rem; }
+    .bank h3 { font-size: 1.05rem; }
+    .bank p { font-size: 0.85rem; color: #e0f2fe; margin-bottom: 0.4rem; }
+    .bank ul { padding-left: 1.2rem; columns: 2 7rem; }
+    @media (max-width: 700px) {
+      .table-card { padding: 1rem 0.6rem; }
+      .need-table, .need-table tbody { display: block; }
+      .need-table thead { display: none; }
+      .need-table tr { display: grid; grid-template-columns: 1fr auto; border: 1.5px solid #9ca3af; margin-bottom: 0.6rem; }
+      .need-table tbody th, .need-table tbody td { border: none; padding: 0.35rem 0.4rem; }
+      .need-table tbody th { grid-area: 1 / 1; text-align: left; }
+      .need-table .check-cell { grid-area: 1 / 2; }
+      .need-table td[data-label] { grid-column: 1 / -1; text-align: left; }
+      .need-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+      .check-cell .row-status { display: inline; margin-left: 0.4rem; }
+      .word { gap: 2px; }
+      .banks { grid-template-columns: 1fr; }
+    }
+
+    .table-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+    .row-status { font-size: 0.88rem; font-weight: 700; }
+    .row-status.ok { color: #15803d; }
+    .row-status.bad { color: var(--wrong-border); }
+    .btn-check-table {
+      padding: 0.45rem 0.95rem; font-size: 0.88rem; font-weight: 600; border: none; border-radius: 5px;
+      background-color: var(--header-bg); color: #ffffff; cursor: pointer;
+    }
+    .btn-check-table:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .answer-subsection { margin-bottom: 1.35rem; padding-bottom: 1.1rem; border-bottom: 1px solid #94b8c7; }
+    .answer-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+    .answer-label { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+    .question-score-box {
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background-color: #d3e5ed; border: 1px solid #8fb3c2; font-size: 0.85rem; font-weight: 700; color: #1f2937;
+    }
+    .question-score-box.earned { background-color: var(--correct-bg); border-color: var(--correct-border); color: #15803d; }
+    .question-score-box.wrong { background-color: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-border); }
+    .btn-check-q { padding: 0.2rem 0.55rem; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 4px; background-color: var(--header-bg); color: #ffffff; cursor: pointer; }
+    .btn-check-q:disabled { opacity: 0.6; cursor: not-allowed; }
+    .answers-help { font-size: 0.9rem; color: #374151; margin-bottom: 0.55rem; }
+    .answer-input-single {
+      width: 100%; padding: 0.7rem 0.85rem; font-family: "Courier New", Courier, monospace; font-size: 1rem;
+      font-weight: 700; border: 1px solid #7c9fae; border-radius: 6px; background-color: #edf5f8; color: var(--text-main);
+    }
+    .answer-input-single:focus { outline: none; background-color: #ffffff; border-color: var(--header-bg); box-shadow: 0 0 0 3px rgba(30, 50, 60, 0.18); }
+    .answer-status-line { margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; min-height: 1.15em; }
+    .answer-status-line.correct { color: #15803d; }
+    .answer-status-line.incorrect { color: var(--wrong-border); }
+
+    .score-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .total-score-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background-color: #a4c4d1; border: 1px solid #7c9fae; border-radius: 6px; padding: 0.75rem 1rem;
+      font-weight: 700; color: var(--text-main);
+    }
+    .total-score-value { font-size: 1.05rem; color: var(--header-bg); }
+    .button-group { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+    .btn-grade-all, .btn-clear { padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-grade-all { background-color: var(--header-bg); color: #ffffff; }
+    .btn-grade-all:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-clear { background-color: #edf5f8; color: #1f2937; border: 1px solid #7c9fae; }
+    .sync-status { font-size: 0.85rem; color: #1e323c; font-weight: 600; }
+    .sync-status.error { color: var(--wrong-border); }
+    .message { background: #ffffff; color: #111827; border-radius: 6px; padding: 0.9rem 1.1rem; }
+    .message ul { list-style: none; margin: 0.4rem 0 0.6rem 1.4rem; font-weight: 700; }
+    table.alpha { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 0.5rem; }
+    table.alpha th, table.alpha td { border: 1px solid #9ca3af; padding: 0.25rem 0.5rem; text-align: center; }
+    table.alpha th { background: #f1f5f9; }
+    @media (max-width: 500px) { table.alpha th, table.alpha td { font-size: 0.82rem; padding: 0.2rem; } }
+    .need-table th img { max-width: 260px; width: 100%; max-height: 190px; object-fit: contain; display: block; margin: 0 auto; }
+    .need-table .note { font-weight: 600; font-size: 0.85rem; margin-top: 0.35rem; }
+    .answer { display: flex; justify-content: center; align-items: flex-end; flex-wrap: wrap; gap: 2px; }
+    .answer .word { display: flex; gap: 2px; }
+    .answer .dash { font-weight: 800; font-size: 1.3rem; padding: 0 3px; }
+    .answer .gap { width: 14px; }
+    @media (max-width: 700px) { .need-table tbody th { grid-area: 1 / 1; } .need-table th img { max-height: 160px; } }
+    .difficulty-badge.hard { background-color: #c2410c; }
+    .num { width: 1.7rem; height: 2.55rem; flex: none; overflow: visible; }
+    .num path { fill: none; stroke: #0b0b0b; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+    .num rect { fill: none; stroke: #d97706; stroke-width: 2; stroke-dasharray: 4 4; }
+    .number { display: inline-flex; gap: 2px; }
+    .sum { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .sum b { font: 400 1.5rem serif; position: relative; top: 0.5rem; }
+    .known { background: #fff; border-radius: 8px; padding: 0.8rem 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem 2rem; }
+    .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; background: #fff; border-radius: 8px; padding: 0.5rem 0.8rem; margin-bottom: 0.5rem; }
+    .ask .answer-status-line { width: 100%; margin: 0; min-height: 0; }
+    .slot { min-width: 6rem; min-height: 3.4rem; display: inline-flex; align-items: center; justify-content: center; gap: 2px; padding: 0.3rem 0.5rem; background: #f1f5f9; border: none; border-bottom: 3px solid #334155; border-radius: 4px 4px 0 0; cursor: pointer; }
+    .slot.active { outline: 3px solid #f59e0b; background: #fffbeb; }
+    .slot.solved { background: var(--correct-bg); border-bottom-color: var(--correct-border); }
+    .slot.wrong { background: var(--wrong-bg); border-bottom-color: var(--wrong-border); }
+    .date { display: flex; flex-wrap: wrap; gap: 1rem; background: #fff; border-radius: 8px; padding: 0.7rem 0.8rem; }
+    .datepart { display: flex; flex-direction: column; align-items: center; font-weight: 700; }
+    .pad { position: sticky; bottom: 0; z-index: 5; background: var(--header-bg); color: #fff; border-radius: 8px; padding: 0.5rem 0.7rem; margin-bottom: 1rem; box-shadow: 0 -3px 10px rgba(0,0,0,0.25); }
+    .pad p { font-size: 0.85rem; font-weight: 700; margin: 0 0 0.3rem; }
+    .padrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.3rem; }
+    .padrow > span { width: 6.5rem; font-size: 0.8rem; }
+    .key { min-width: 2.8rem; height: 2.9rem; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #111827; border: none; border-radius: 6px; cursor: pointer; }
+    .key .num { width: 1.6rem; height: 2.4rem; }
+    .key.word { padding: 0 0.6rem; font-weight: 700; font-size: 0.85rem; }
+    .key:active { background: #fde68a; }
+    @media (max-width: 500px) { .padrow > span { width: 100%; } .key { height: 2.5rem; min-width: 2.4rem; } .key .num { height: 2rem; } }
+  </style>
+  <!-- Puzzle Hub authentication guard -->
+  <style>
+    html:not(.auth-verified) #puzzle-app { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+  <script src="../assets/auth-guard.js"></script>
+  <script src="../assets/game-config.js"></script>
+  <script src="../assets/lock-guard.js"></script>
+  <script src="../assets/grader.js"></script>
+  <script src="../assets/puzzlehub-congrats.js"></script>
+  <script src="../assets/hints.js"></script>
+</head>
+<body>
+  <div id="puzzle-app">
+    <main class="container">
+      <a class="back-link" href="../index.html">&larr; Back to homepage</a>
+
+      <section class="instructions-card" aria-labelledby="puzzle-title">
+        <div class="title-bar">
+          <h1 id="puzzle-title">Counting in the Arctic</h1>
+          <span class="difficulty-badge hard">hard</span>
+        </div>
+        <div class="description-header">
+          <span>Description</span>
+          <button type="button" class="toggle-desc-btn" id="toggle-desc-btn">Hide Description</button>
+        </div>
+        <div class="instructions-body" id="instructions-body">
+          <p class="desc-text">Inuktitut is one of the main languages of the Inuit people, which lives in several areas in the northern Canada and Alaska. Few years ago, students from a school in the small town of Kaktovik invented a new way of writing numbers, more appropriate for the way numbers are expressed in the Inuktitut language.</p>
+          <p class="desc-text">Imagine that you are travelling through northern Canada and find some Inuit students that know nothing about English, Latin script or Indo-Arabic numerals. Then, in order to start communication, one of the students offers you a list of mathematical operations, shown below. This version of the table uses the Indo-Arabic symbols for the operations.</p>
+        </div>
+      </section>
+
+      <section class="table-card" aria-labelledby="table-heading">
+        <h2 id="table-heading" class="section-title">The Student’s Table</h2>
+        <div class="known">
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M10 32 L20 55 L30 32"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M10 32 L20 55 L30 32"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L8 27"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L6 31 L13 55 L20 32 L27 55 L34 32"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L10 31 L20 55 L30 32"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L14 31 L26 55"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L8 31 L15 55 L25 32 L32 55"/></svg></span><b>−</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L8 27"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>×</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L8 27"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L8 27"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L6 31 L13 55 L20 32 L27 55 L34 32"/></svg></span><b>×</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L10 31 L20 55 L30 32"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span></div>
+          <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M6 32 L13 55 L20 32 L27 55 L34 32"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M9 32 L27 49 C33 55 28 57 20 57 C12 57 7 55 13 49 L31 32"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L14 31 L26 55"/></svg></span><b>=</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M6 32 L13 55 L20 32 L27 55 L34 32"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L14 31 L26 55"/></svg></span></div>
+        </div>
+      </section>
+
+      <section class="answers-card" aria-labelledby="answers-heading">
+        <h2 id="answers-heading" class="section-title">Your Answers</h2>
+
+        <div class="answer-subsection">
+          <p class="answer-label">1. The student’s challenge</p>
+          <p class="answers-help">Seeing that you understood the table, the student challenges you to write down the answers of another series of operations. Give the answers in Inuktitut numerals. Click an answer box, then build your numeral with the keypad.</p>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q1" data-key="q1" aria-label="Answer to sum 1: empty"></button></div>
+            <div class="question-score-box" id="score-box-q1">
+              <span id="score-text-q1">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q1-btn">Check</button>
+            </div>
+            <input type="hidden" id="q1-input">
+            <div id="status-q1" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M9 32 L27 49 C33 55 28 57 20 57 C12 57 7 55 13 49 L31 32"/></svg></span><b>×</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L8 27"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L8 27"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L8 27"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q2" data-key="q2" aria-label="Answer to sum 2: empty"></button></div>
+            <div class="question-score-box" id="score-box-q2">
+              <span id="score-text-q2">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q2-btn">Check</button>
+            </div>
+            <input type="hidden" id="q2-input">
+            <div id="status-q2" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M9 32 L27 49 C33 55 28 57 20 57 C12 57 7 55 13 49 L31 32"/></svg></span><b>−</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q3" data-key="q3" aria-label="Answer to sum 3: empty"></button></div>
+            <div class="question-score-box" id="score-box-q3">
+              <span id="score-text-q3">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q3-btn">Check</button>
+            </div>
+            <input type="hidden" id="q3-input">
+            <div id="status-q3" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L8 27"/></svg></span><b>×</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L8 27"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q4" data-key="q4" aria-label="Answer to sum 4: empty"></button></div>
+            <div class="question-score-box" id="score-box-q4">
+              <span id="score-text-q4">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q4-btn">Check</button>
+            </div>
+            <input type="hidden" id="q4-input">
+            <div id="status-q4" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L8 31 L15 55 L25 32 L32 55"/></svg></span><b>−</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q5" data-key="q5" aria-label="Answer to sum 5: empty"></button></div>
+            <div class="question-score-box" id="score-box-q5">
+              <span id="score-text-q5">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q5-btn">Check</button>
+            </div>
+            <input type="hidden" id="q5-input">
+            <div id="status-q5" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L10 31 L20 55 L30 32"/></svg></span><b>+</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L6 31 L13 55 L20 32 L27 55 L34 32"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q6" data-key="q6" aria-label="Answer to sum 6: empty"></button></div>
+            <div class="question-score-box" id="score-box-q6">
+              <span id="score-text-q6">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q6-btn">Check</button>
+            </div>
+            <input type="hidden" id="q6-input">
+            <div id="status-q6" class="answer-status-line"></div>
+          </div>
+          <div class="ask">
+            <div class="sum"><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L10 31 L20 55 L30 32"/></svg></span><b>÷</b><span class="number"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></span><b>=</b><button type="button" class="slot" data-slot="q7" data-key="q7" aria-label="Answer to sum 7: empty"></button></div>
+            <div class="question-score-box" id="score-box-q7">
+              <span id="score-text-q7">Score: 0 / 10</span>
+              <button type="button" class="btn-check-q" id="check-q7-btn">Check</button>
+            </div>
+            <input type="hidden" id="q7-input">
+            <div id="status-q7" class="answer-status-line"></div>
+          </div>
+        </div>
+        <div class="answer-subsection">
+          <div class="answer-header">
+            <p class="answer-label">2. Write the date</p>
+            <div class="question-score-box" id="score-box-q8">
+              <span id="score-text-q8">Score: 0 / 50</span>
+              <button type="button" class="btn-check-q" id="check-q8-btn">Check</button>
+            </div>
+          </div>
+          <p class="answers-help">To assure the student that you understood the system, write down the date on which the territory of Nunavut was created, <strong>1 April 1999</strong> (day, month and year), in Inuktitut numerals.</p>
+          <div class="date"><span class="datepart"><small>Day</small><button type="button" class="slot" data-slot="d0" data-key="q8" aria-label="Day: empty"></button></span><span class="datepart"><small>Month</small><button type="button" class="slot" data-slot="d1" data-key="q8" aria-label="Month: empty"></button></span><span class="datepart"><small>Year</small><button type="button" class="slot" data-slot="d2" data-key="q8" aria-label="Year: empty"></button></span></div>
+          <input type="hidden" id="q8-input">
+          <div id="status-q8" class="answer-status-line"></div>
+        </div>
+        <div class="pad" role="group" aria-label="Numeral keypad">
+          <p id="pad-status" role="status">Click an answer box to start writing.</p>
+          <div class="padrow"><span>Upper strokes</span><button type="button" class="key" data-part="up" data-v="1" aria-label="Upper part with 1 stroke"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 17 L8 27"/></svg></button><button type="button" class="key" data-part="up" data-v="2" aria-label="Upper part with 2 strokes"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 8 L32 17 L8 27"/></svg></button><button type="button" class="key" data-part="up" data-v="3" aria-label="Upper part with 3 strokes"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M32 3 L8 10 L32 18 L8 27"/></svg></button><button type="button" class="key word" data-part="up" data-v="0">none</button></div>
+          <div class="padrow"><span>Lower strokes</span><button type="button" class="key" data-part="low" data-v="1" aria-label="Lower part with 1 stroke"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M14 32 L26 55"/></svg></button><button type="button" class="key" data-part="low" data-v="2" aria-label="Lower part with 2 strokes"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M10 32 L20 55 L30 32"/></svg></button><button type="button" class="key" data-part="low" data-v="3" aria-label="Lower part with 3 strokes"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M8 32 L15 55 L25 32 L32 55"/></svg></button><button type="button" class="key" data-part="low" data-v="4" aria-label="Lower part with 4 strokes"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M6 32 L13 55 L20 32 L27 55 L34 32"/></svg></button><button type="button" class="key word" data-part="low" data-v="0">none</button></div>
+          <div class="padrow"><span>Other</span><button type="button" class="key" data-part="zero" aria-label="The looped symbol"><svg class="num" viewBox="0 0 40 60" aria-hidden="true"><path d="M9 32 L27 49 C33 55 28 57 20 57 C12 57 7 55 13 49 L31 32"/></svg></button><button type="button" class="key word" data-part="next">Next symbol →</button><button type="button" class="key word" data-part="del">⌫ Delete</button></div>
+        </div>
+
+        <div class="score-summary-grid">
+          <div class="total-score-banner">
+            <span>Cloud Gross Score:</span>
+            <span class="total-score-value" id="gross-score-display">0 / 120 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Hint Penalties:</span>
+            <span class="total-score-value" id="hint-penalty-display">-0 pts</span>
+          </div>
+          <div class="total-score-banner">
+            <span>Cloud Net Score:</span>
+            <span class="total-score-value" id="net-score-display">0 / 120 pts</span>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" class="btn-grade-all" id="grade-all-btn">Check All Answers</button>
+          <button type="button" class="btn-clear" id="clear-btn">Clear Inputs</button>
+          <span id="sync-status" class="sync-status" role="status" aria-live="polite">Syncing with Supabase...</span>
+        </div>
+      </section>
+
+      <div id="hints-mount"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BASE_STORAGE_KEY = 'counting_arctic_solved_v1';
+      let storageKey = null;
+      let resetMark = null;
+      const validated = {}; // answers exactly as they were confirmed correct
+      const PUZZLE_ID = 'counting_in_the_arctic';
+      const SUPABASE_URL = 'https://gxhqaeybkjplooscyuat.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_etaGzcWAjNqkKDM5XB8hsQ_UBnDmwA5';
+      const Q_POINTS = { q1: 10, q2: 10, q3: 10, q4: 10, q5: 10, q6: 10, q7: 10, q8: 50 };
+      const KEYS = Object.keys(Q_POINTS);
+      const MAX_POINTS = 120;
+      const TOTAL_HUB_MAX_POINTS = window.CipherQuestConfig.totalMaxPoints;
+      const replayMode = new URLSearchParams(location.search).get('replay') === '1';
+      let congratsShown = false;
+
+      // Box layout only (no answer strings stored in the client).
+      // b = black box, p = pink box, d = dash in black box, D = dash in pink box.
+      const CIPHER_ITEM_KEY = 't1';
+      const CIPHER_LINES = [
+        ['bbbpdbpbbbbb', 'bbpbbdpdbbbbbbpbbpbdbpb'],
+        ['bbp', 'bbbpbbbDbbbpbbbbbbbb', 'bbbbbDpdbpbbp']
+      ];
+
+      const serverState = {
+        userId: null,
+        grossPoints: 0,
+        hintPenalty: 0,
+        questionEarned: {}
+      };
+
+      let supaClient = null;
+      function getSupabaseClient() {
+        if (supaClient) return supaClient;
+        if (window.__puzzleHubSupabaseClient) {
+          supaClient = window.__puzzleHubSupabaseClient;
+          return supaClient;
+        }
+        if (window.supabase?.createClient) {
+          supaClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY,
+            { auth: { storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } }
+          );
+          window.__puzzleHubSupabaseClient = supaClient;
+        }
+        return supaClient;
+      }
+
+      function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      }
+
+      // All answers are graded by the server; none are stored in the client.
+      // A numeral is a list of symbols; each symbol is { up: 0-3, low: 0-4 } or { zero: true }.
+      // Its code is up * 5 + low. A blank symbol (waiting to be built) is ignored.
+      const LOWER = {"1": [[14, 32], [26, 55]], "2": [[10, 32], [20, 55], [30, 32]], "3": [[8, 32], [15, 55], [25, 32], [32, 55]], "4": [[6, 32], [13, 55], [20, 32], [27, 55], [34, 32]]};
+      const UPPER = {"1": [[32, 17], [8, 27]], "2": [[8, 8], [32, 17], [8, 27]], "3": [[32, 3], [8, 10], [32, 18], [8, 27]]};
+      const ZERO = 'M9 32 L27 49 C33 55 28 57 20 57 C12 57 7 55 13 49 L31 32';
+      function glyphPath(code) {
+        if (code === 0) return ZERO;
+        const pts = (UPPER[Math.floor(code / 5)] || []).slice();
+        const low = LOWER[code % 5] || [];
+        if (pts.length && low.length) { pts[pts.length - 1] = [low[0][0], low[0][1] - 1]; pts.push(...low.slice(1)); }
+        else pts.push(...low);
+        return pts.length ? 'M' + pts.map((p) => p.join(' ')).join(' L') : '';
+      }
+      const slots = [...document.querySelectorAll('.slot')];
+      const values = Object.fromEntries(slots.map((el) => [el.dataset.slot, []]));
+      let active = null;
+      const codeOf = (d) => (d.zero ? 0 : d.up * 5 + d.low);
+      const isBlank = (d) => !d.zero && !d.up && !d.low;
+      const codes = (id) => values[id].filter((d) => !isBlank(d)).map(codeOf);
+
+      function drawSlot(el) {
+        const id = el.dataset.slot;
+        el.innerHTML = values[id].map((d) => `<svg class="num${isBlank(d) ? ' blank' : ''}" viewBox="0 0 40 60" aria-hidden="true">`
+          + (isBlank(d) ? '<rect x="5" y="4" width="30" height="53" rx="3"/>' : `<path d="${glyphPath(codeOf(d))}"/>`) + '</svg>').join('');
+        const name = el.getAttribute('aria-label').split(':')[0];
+        const n = codes(id).length;
+        el.setAttribute('aria-label', `${name}: ${n ? n + ' symbol' + (n > 1 ? 's' : '') : 'empty'}`);
+      }
+      // Rebuild the hidden answer of one question from its slots.
+      function syncAnswer(key) {
+        const parts = slots.filter((el) => el.dataset.key === key).map((el) => codes(el.dataset.slot).join(' '));
+        const hidden = document.getElementById(`${key}-input`);
+        hidden.value = parts.every(Boolean) ? parts.join('/') : '';
+        hidden.dispatchEvent(new Event('input'));
+      }
+      function markSlots(key, state) {
+        slots.filter((el) => el.dataset.key === key).forEach((el) => {
+          el.classList.remove('solved', 'wrong');
+          if (state) el.classList.add(state);
+        });
+      }
+      function select(el) {
+        active = el;
+        slots.forEach((x) => x.classList.toggle('active', x === el));
+        document.getElementById('pad-status').textContent = el
+          ? `Writing: ${el.getAttribute('aria-label').split(':')[0]}`
+          : 'Click an answer box to start writing.';
+      }
+      slots.forEach((el) => el.addEventListener('click', () => select(el)));
+      document.querySelectorAll('.key').forEach((btn) => btn.addEventListener('click', () => {
+        if (!active) {
+          document.getElementById('pad-status').textContent = 'First click an answer box.';
+          return;
+        }
+        const id = active.dataset.slot;
+        const list = values[id];
+        const part = btn.dataset.part;
+        if (part === 'del') list.pop();
+        else if (part === 'next') {
+          if (list.length && !isBlank(list[list.length - 1]) && list.length < 4) list.push({ up: 0, low: 0 });
+        } else {
+          if (!list.length) list.push({ up: 0, low: 0 });
+          const d = list[list.length - 1];
+          if (part === 'zero') list[list.length - 1] = { zero: true, up: 0, low: 0 };
+          else {
+            if (d.zero) d.zero = false;
+            d[part] = Number(btn.dataset.v);
+          }
+        }
+        drawSlot(active);
+        markSlots(active.dataset.key);
+        syncAnswer(active.dataset.key);
+      }));
+      function fillSlots(key) {
+        const parts = document.getElementById(`${key}-input`).value.split('/');
+        slots.filter((el) => el.dataset.key === key).forEach((el, i) => {
+          values[el.dataset.slot] = (parts[i] || '').split(' ').filter((c) => c !== '').map(Number)
+            .map((c) => (c === 0 ? { zero: true, up: 0, low: 0 } : { up: Math.floor(c / 5), low: c % 5 }));
+          drawSlot(el);
+        });
+        markSlots(key, 'solved');
+      }
+      function clearTable() {
+        slots.forEach((el) => { values[el.dataset.slot] = []; drawSlot(el); el.classList.remove('solved', 'wrong'); });
+        select(null);
+      }
+
+      const toggleDescBtn = document.getElementById('toggle-desc-btn');
+      const instructionsBody = document.getElementById('instructions-body');
+      toggleDescBtn.addEventListener('click', () => {
+        const collapsed = instructionsBody.classList.toggle('collapsed');
+        toggleDescBtn.textContent = collapsed ? 'Show Description' : 'Hide Description';
+      });
+
+      const byKey = (fn) => Object.fromEntries(KEYS.map((k) => [k, fn(k)]));
+      const qInputs = byKey((k) => document.getElementById(`${k}-input`));
+      const qBoxes = byKey((k) => document.getElementById(`score-box-${k}`));
+      const qTexts = byKey((k) => document.getElementById(`score-text-${k}`));
+      const qStatuses = byKey((k) => document.getElementById(`status-${k}`));
+      const qButtons = byKey((k) => document.getElementById(`check-${k}-btn`));
+
+      function updateScoreSummaryUI() {
+        KEYS.forEach((k) => {
+          const max = Q_POINTS[k];
+          const earned = Boolean(serverState.questionEarned[k]);
+          qTexts[k].textContent = `Score: ${earned ? max : 0} / ${max}`;
+          qBoxes[k].classList.toggle('earned', earned);
+        });
+        const gross = serverState.grossPoints;
+        const penalty = serverState.hintPenalty;
+        const net = Math.max(0, gross - penalty);
+        document.getElementById('gross-score-display').textContent = `${gross} / ${MAX_POINTS} pts`;
+        document.getElementById('hint-penalty-display').textContent = `-${penalty} pts`;
+        document.getElementById('net-score-display').textContent = replayMode
+          ? `${net} / ${MAX_POINTS} (replay - no points)`
+          : `${net} / ${MAX_POINTS} pts`;
+      }
+
+      async function maybeShowPuzzleCongrats(earnedPoints, allowModal = true) {
+        if (replayMode || congratsShown || earnedPoints < MAX_POINTS || typeof window.showPuzzleCongrats !== 'function') {
+          return;
+        }
+        const client = getSupabaseClient();
+        const userId = serverState.userId;
+        if (!client || !userId || !allowModal) return;
+
+        congratsShown = true;
+        try {
+          await window.showPuzzleCongrats({
+            supabaseClient: client,
+            userId,
+            puzzleId: PUZZLE_ID,
+            earnedPoints,
+            maxPoints: MAX_POINTS,
+            totalMax: TOTAL_HUB_MAX_POINTS,
+            homeHref: '../index.html'
+          });
+        } catch (err) {
+          congratsShown = false;
+          console.warn('Could not display completion modal:', err);
+        }
+      }
+
+      async function refreshCloudState(opts = {}) {
+        const client = getSupabaseClient();
+        if (!client) return;
+        const { data: authData } = await client.auth.getUser();
+        const userId = authData?.user?.id;
+        if (!userId) {
+          setSyncStatus('Sign in on the homepage to sync with Supabase.', true);
+          return;
+        }
+        serverState.userId = userId;
+
+        const [scoreRes, hintsRes, itemsRes] = await Promise.all([
+          client.from('puzzle_scores').select('points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID).maybeSingle(),
+          client.from('puzzle_hint_uses').select('cost').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID),
+          client.from('puzzle_item_scores').select('item_key,points').eq('user_id', userId).eq('puzzle_id', PUZZLE_ID)
+        ]);
+
+        if (scoreRes.error || hintsRes.error || itemsRes.error) {
+          setSyncStatus('Could not read cloud scores or question results from Supabase.', true);
+          return;
+        }
+
+        const gross = Math.max(0, Math.min(MAX_POINTS, Number(scoreRes.data?.points) || 0));
+        const penalty = (hintsRes.data || []).reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+        const earnedByQuestion = {};
+        for (const row of (itemsRes.data || [])) {
+          const key = row.item_key;
+          if (Object.prototype.hasOwnProperty.call(Q_POINTS, key) && Number(row.points) >= Q_POINTS[key]) {
+            earnedByQuestion[key] = true;
+          }
+        }
+
+        serverState.grossPoints = gross;
+        serverState.hintPenalty = penalty;
+        serverState.questionEarned = earnedByQuestion;
+        updateScoreSummaryUI();
+        setSyncStatus('Synced with Supabase.');
+
+        if (opts.initialLoad && gross >= MAX_POINTS) {
+          congratsShown = true;
+        } else if (opts.celebrate && gross >= MAX_POINTS) {
+          await maybeShowPuzzleCongrats(gross, true);
+        }
+      }
+
+      async function gradeQuestion(key, opts = {}) {
+        const guess = qInputs[key].value;
+        const btn = qButtons[key];
+        qBoxes[key].classList.remove('earned', 'wrong');
+
+        if (!guess) {
+          qBoxes[key].classList.add('wrong');
+          qStatuses[key].textContent = key === 'q8' ? 'Fill in the day, month and year first.' : 'Write a numeral first.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          return;
+        }
+
+        btn.disabled = true;
+        setSyncStatus(`Checking ${key} with Supabase...`);
+        try {
+          const res = await window.PuzzleGrader.check({
+            puzzleId: PUZZLE_ID,
+            itemKey: key,
+            guess,
+            practice: replayMode,
+            fallbackPoints: Q_POINTS[key]
+          });
+          if (res.correct) {
+            validated[key] = guess;
+            markSlots(key, 'solved');
+            qBoxes[key].classList.add('earned');
+            qStatuses[key].textContent = replayMode
+              ? 'Correct (replay - 0 pts)'
+              : `Correct (+${Number(res.points) || Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line correct';
+          } else {
+            qBoxes[key].classList.add('wrong');
+            markSlots(key, 'wrong');
+            qStatuses[key].textContent = `Incorrect (0 / ${Q_POINTS[key]} pts)`;
+            qStatuses[key].className = 'answer-status-line incorrect';
+          }
+          saveDraft();
+          await refreshCloudState({ celebrate: !replayMode && (Boolean(res.correct) || Boolean(opts.batchEnd)) });
+        } catch (err) {
+          qStatuses[key].textContent = 'Could not verify answer.';
+          qStatuses[key].className = 'answer-status-line incorrect';
+          setSyncStatus(err?.message || 'Supabase grading failed.', true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      const gradeAllBtn = document.getElementById('grade-all-btn');
+      gradeAllBtn.addEventListener('click', async () => {
+        gradeAllBtn.disabled = true;
+        for (const k of KEYS) await gradeQuestion(k, { batchEnd: k === 'q8' });
+        gradeAllBtn.disabled = false;
+      });
+
+      KEYS.forEach((k) => {
+        qButtons[k].addEventListener('click', () => gradeQuestion(k));
+        qInputs[k].addEventListener('input', () => {
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+          saveDraft();
+        });
+        qInputs[k].addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            gradeQuestion(k);
+          }
+        });
+      });
+
+      // Only validated answers are kept; anything unchecked is gone after a reload.
+      function saveDraft() {
+        if (replayMode || !storageKey) return;
+        try { localStorage.setItem(storageKey, JSON.stringify({ resetMark, answers: validated })); } catch (_) {}
+      }
+
+      // Saved answers are dropped if an admin has reset the player's scores since.
+      async function loadDraft(client) {
+        if (replayMode) return;
+        try {
+          const { data: auth } = await client.auth.getUser();
+          if (!auth?.user) return;
+          const { data: profile, error } = await client.from('profiles').select('scores_reset_at').eq('id', auth.user.id).maybeSingle();
+          if (error) return;
+          resetMark = profile?.scores_reset_at || null;
+          storageKey = `${BASE_STORAGE_KEY}_user_${auth.user.id}`;
+          const data = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          if (!data || (data.resetMark || null) !== resetMark) return;
+          Object.assign(validated, data.answers);
+          KEYS.forEach((k) => { if (validated[k]) qInputs[k].value = validated[k]; });
+          KEYS.forEach((k) => { if (validated[k]) fillSlots(k); });
+        } catch (_) {}
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        KEYS.forEach((k) => { delete validated[k]; });
+        clearTable();
+        KEYS.forEach((k) => {
+          qInputs[k].value = '';
+          qBoxes[k].classList.remove('wrong');
+          qStatuses[k].textContent = '';
+          qStatuses[k].className = 'answer-status-line';
+        });
+        try { if (storageKey && !replayMode) localStorage.removeItem(storageKey); } catch (_) {}
+      });
+
+      async function init() {
+        updateScoreSummaryUI();
+        const client = getSupabaseClient();
+        if (!client) return;
+        await loadDraft(client);
+        await refreshCloudState({ initialLoad: true });
+        const hintsMount = document.getElementById('hints-mount');
+        if (window.PuzzleHints?.mount) {
+          await window.PuzzleHints.mount({
+            client,
+            puzzleId: PUZZLE_ID,
+            container: hintsMount,
+            puzzleScope: true
+          });
+          hintsMount.addEventListener('click', () => {
+            setTimeout(() => refreshCloudState(), 400);
+          });
+        }
+      }
+
+      // Coming back with the browser's Back button must not revive unchecked entries.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

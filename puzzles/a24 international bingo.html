@@ -845,19 +845,5 @@
       });
     })();
   </script>
-  <script>
-    (function(){
-      const TABS_KEY='puzzlehub_active_tabs_v1', LOGOUT_SIGNAL_KEY='puzzlehub_logout_signal_v1', NAV_KEY='puzzlehub_navigating_v1';
-      const TAB_ID='puzzle_'+Date.now()+'_'+Math.random().toString(36).slice(2,9);
-      function touch(){try{sessionStorage.removeItem(NAV_KEY);const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');const now=Date.now();const c={};Object.keys(t).forEach(k=>{if(now-Number(t[k])<6000)c[k]=Number(t[k]);});c[TAB_ID]=now;localStorage.setItem(TABS_KEY,JSON.stringify(c));}catch(_){}}
-      document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a.back-link,a[href]');if(!a)return;try{sessionStorage.setItem(NAV_KEY,String(Date.now()));}catch(_){}},true);
-      function onClose(e){if(e&&e.persisted)return;try{const navTs=Number(sessionStorage.getItem(NAV_KEY)||'0');if(navTs&&Date.now()-navTs<4000)return;const t=JSON.parse(localStorage.getItem(TABS_KEY)||'{}');delete t[TAB_ID];localStorage.setItem(TABS_KEY,JSON.stringify(t));if(!Object.keys(t).length){localStorage.setItem(LOGOUT_SIGNAL_KEY,String(Date.now()));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('puzzlehub_')||k.startsWith('plague_of_rats_')||k.endsWith('_guest')||k.startsWith('sb-')))localStorage.removeItem(k);}for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&(k.startsWith('sb-')||k.startsWith('puzzlehub_')))sessionStorage.removeItem(k);}}}catch(_){}}
-      touch();
-      setInterval(touch,2000);
-      window.addEventListener('pageshow',touch);
-      window.addEventListener('pagehide',onClose);
-      window.addEventListener('beforeunload',onClose);
-    })();
-  </script>
 </body>
 </html>
