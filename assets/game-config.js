@@ -71,6 +71,8 @@
     ["code_switching_it_up", "Code-switching It Up", "c13 code switching it up.html", "Deduce the code-switching rules between Languages A and B and translate the target sentence.", "languages", 120, "hard"],
     ["give_me_a_sign", "Give Me A Sign", "c14 give me a sign.html", "Three silent films, three signed codes. Can you unlock them all?", "languages", 120, "hard"],
     ["selkanth_patrol", "Selkanth Patrol", "c15 selkanth patrol.html", "A patrol is missing. Follow their orders across the grid before nightfall.", "languages", 120, "hard"],
+    ["counting_in_the_arctic", "Counting in the Arctic", "c16 counting in the arctic.html", "Crack the Kaktovik numerals and answer an Inuit student's sums.", "codes", 120, "hard"],
+    ["fingertips_in_tokyo", "Fingertips in Tokyo", "c17 fingertips in tokyo.html", "Read and write Japanese braille, one fingertip at a time.", "codes", 150, "hard"],
     ["made_up_meats", "Made-Up Meats", "d01 made up meats.html", "Deduce vocabulary, word order, and comparison markers from example translations, complete the lined table, and answer the comprehension questions.", "languages", 240, "extreme"],
     ["sneaky_spies", "Sneaky Spies", "d02 sneaky spies.html", "Work out some of the words in a made-up language and translate the coded message.", "codes", 320, "extreme"],
     ["mangled", "Mangled", "d03 mangled.html", "Complete the Manglish and English conversation transcript and translation using the given phrases to extract the clue.", "languages", 240, "extreme"],
