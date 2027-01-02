@@ -18,6 +18,7 @@
  }
 })();
 </script>
+<script src="./assets/tab-guard.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="./assets/game-config.js"></script>
 <script>if(/Firefox\//.test(navigator.userAgent))document.documentElement.classList.add('is-firefox');</script>
@@ -381,7 +382,9 @@ document.querySelectorAll('[data-count]').forEach(el=>{el.textContent=COUNTS[el.
 function rankThreshold(i){return window.CipherQuestProgression.rankThreshold(i,TOTAL_MAX,RANKS.length);}
 const $=id=>document.getElementById(id);
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
-function markInternalNav(){window.CipherQuestAuth.markInternalNav(NAV_KEY);}
+/* Kept in memory: the 2-second tab heartbeat cannot erase it before the page unloads. */
+let leavingAt=0;
+function markInternalNav(){leavingAt=Date.now();window.CipherQuestAuth.markInternalNav(NAV_KEY);}
 
 const DIFFICULTY_TAB_KEY='cipherquest_selected_difficulty_v1';
 const {bindDetailsToggle,restoreDifficultyTab,rememberDifficultyTab,matchesFilter,comparePuzzleCards,updateTrackerToggle,updateFilterButtons}=window.CipherQuestHomepage.create({KEY:DIFFICULTY_TAB_KEY,names:DIFFICULTY_NAMES});
@@ -745,19 +748,20 @@ const {readTabs,touchTab,removeTab,asEmail,clearAllLocalSiteData,emitLogoutSigna
 });
 
 function noteWindowClose(){
- if(isRecentInternalNav()||!currentUserId)return;
+ if(Date.now()-leavingAt<30000||isRecentInternalNav()||!currentUserId)return;
  if(removeTab()===0){
-  try{sessionStorage.setItem(CLOSED_KEY,'1');localStorage.setItem(CLOSED_KEY,'1');}catch(_){}
+  try{localStorage.setItem(CLOSED_KEY,String(Date.now()));}catch(_){}
  }
 }
 function finishCloseLogout(){
  try{
   const reloaded=performance.getEntriesByType('navigation')[0]?.type==='reload';
   const hasSession=Object.keys(sessionStorage).some(k=>k.startsWith('sb-'));
-  const closed=sessionStorage.getItem(CLOSED_KEY)||(!hasSession&&localStorage.getItem(CLOSED_KEY)&&!Object.keys(readTabs()).length);
-  sessionStorage.removeItem(CLOSED_KEY);
+  const expired=sessionStorage.getItem('puzzlehub_expired_v1'); /* set by assets/tab-guard.js */
+  const closed=!hasSession&&!Object.keys(readTabs()).length&&localStorage.getItem(CLOSED_KEY);
+  sessionStorage.removeItem('puzzlehub_expired_v1');
   localStorage.removeItem(CLOSED_KEY);
-  if(closed&&!reloaded)clearAllLocalSiteData(false);
+  if(expired||(closed&&!reloaded))clearAllLocalSiteData(false);
  }catch(_){}
 }
 
